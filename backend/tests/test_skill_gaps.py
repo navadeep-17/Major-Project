@@ -152,3 +152,78 @@ def test_failed_requests(client, tmp_path):
     assert client.post("/careers/00-0000.00/skill-gaps", json={}).status_code == 404
     (tmp_path / "CURRENT.json").unlink()
     assert client.post(URL, json={}).status_code == 503
+
+
+def test_priority_is_explained_and_unknown_is_never_a_gap(client):
+    data = analyze(client)
+    (skill,), (tool,) = data["comparisons"], data["technical"]
+    assert skill["status"] == tool["status"] == "unknown" and data["learning_need_ids"] == []
+    # Suggestions are open questions, listed even though nothing was reported.
+    assert data["suggested_goal_ids"] == [skill["element_id"], tool["element_id"]]
+    assert skill["priority"]["rank"] == tool["priority"]["rank"] == 1
+    assert f"{skill['evidence']['importance']:g} out of 5" in skill["priority"]["basis"][0]
+    assert skill["priority"]["shared_by"] == skill["priority"]["careers"] == 1
+    assert tool["priority"]["in_demand"] is True and tool["priority"]["level"] == "high"
+    assert "US job postings" in tool["priority"]["basis"][0]
+    assert (
+        skill["element_id"]
+        not in analyze(client, report(possession="has_skill"))["suggested_goal_ids"]
+    )
+
+
+def test_reported_absence_leads_suggestions(client):
+    tool = analyze(client)["technical"][0]
+    data = analyze(client, report(tool["name"]))
+    assert data["suggested_goal_ids"][0] == tool["element_id"]
+
+
+def test_priority_order_from_public_counts():
+    from backend.app.services.career_counts import CareerCounts, ranked, skill_priority
+    from backend.app.services.career_counts import tool_priority as tool
+
+    counts = CareerCounts(
+        listed={("", "common"): 90, ("11", "common"): 9, ("", "own"): 9, ("11", "own"): 8},
+        careers={("", "tool"): 100, ("11", "tool"): 10, ("", "skill"): 100, ("11", "skill"): 10},
+        typical={"usual": 4.0, "special": 2.5},
+    )
+    rows = [
+        (*tool(counts, "11-0000.00", "common", False, False), "A common tool", "common"),
+        (*tool(counts, "11-0000.00", "own", False, False), "Own tool", "own"),
+        (*tool(counts, "11-0000.00", "wanted", True, False), "Wanted tool", "wanted"),
+    ]
+    found = ranked(rows)
+    assert sorted(found, key=lambda uid: found[uid].rank) == ["wanted", "own", "common"]
+    assert [found[u].level for u in ("wanted", "own", "common")] == ["high", "medium", "low"]
+    assert "80% of careers in the same job family" in found["own"].basis[0]
+    order = {
+        uid: skill_priority(counts, "11-0000.00", uid, value)
+        for uid, value in [("usual", 4.0), ("special", 3.8), ("minor", 2.0)]
+    }
+    # A skill this career needs far more than most is distinctive, at a similar rating.
+    assert order["special"][0] > order["usual"][0] > order["minor"][0]
+    assert order["special"][1]["level"] == "high" and order["minor"][1]["level"] == "low"
+
+
+def test_task_links_nest_and_core_tasks_lead(monkeypatch):
+    from types import SimpleNamespace
+
+    from backend.app.services import career_tasks as module
+
+    def linked(key, task_id, kind="Core"):
+        return dict(key=key, task_id=task_id, task_type=kind)
+
+    rows = [
+        linked("Task:1", "1", "Supplemental"),
+        linked("Task:2", "2"),
+        linked("DWA:4.A.1.a.1.I01.D01", "2"),
+    ]
+    monkeypatch.setattr(module, "graph", lambda: {"rows": {"11-0000.00": rows}})
+    monkeypatch.setattr(module, "available", lambda row: True)
+    facts = tuple(SimpleNamespace(element_id=f"Task:{i}", text=f"Fixture {i}") for i in (1, 2))
+    pairs = [(SimpleNamespace(topic="tasks"), facts)]
+    snapshot = SimpleNamespace(generation=module.GEN)
+    first, second = module.career_tasks(snapshot, "11-0000.00", pairs)
+    assert first.fact.element_id == "Task:2" and first.core and not second.core
+    assert first.performs("4.A.1.a.1") and first.performs("4.A.1.a.1.I01.D01")
+    assert not second.performs("4.A.1.a.1")
+    assert module.career_tasks(SimpleNamespace(generation="other"), "11-0000.00", pairs) == []

@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from backend.app.schemas.careers import OccupationSource
 from backend.app.schemas.common import LongText, Schema, ShortText
+from backend.app.schemas.evidence import SourceReference
 from backend.app.schemas.gaps import GapRequest, SkillComparison, TechnicalComparison
 
 Kind = Literal["course", "guide", "documentation"]
@@ -20,6 +21,25 @@ PROVIDERS = {
     "learn.saylor.org": "Saylor University",
     "developers.google.com": "Google for Developers",
     "pressbooks.ccconline.org": "Colorado Community Colleges Online",
+    "openstax.org": "OpenStax",
+    "www.itl.nist.gov": "NIST",
+    "support.microsoft.com": "Microsoft Support",
+    "learn.microsoft.com": "Microsoft Learn",
+    "cran.r-project.org": "The R Project",
+    "ubuntu.com": "Canonical",
+    "git-scm.com": "Git Project",
+    "developer.mozilla.org": "MDN Web Docs",
+    "learn.arcgis.com": "Esri",
+    "learn.sas.com": "SAS Institute",
+    "help.tableau.com": "Tableau",
+    "trailhead.salesforce.com": "Salesforce Trailhead",
+    "pandas.pydata.org": "pandas",
+    "numpy.org": "NumPy",
+    "www.tensorflow.org": "TensorFlow",
+    "docs.pytorch.org": "PyTorch",
+    "docs.docker.com": "Docker",
+    "kubernetes.io": "Kubernetes",
+    "docs.aws.amazon.com": "Amazon Web Services",
 }
 Identifier = Annotated[str, Field(pattern=r"^[a-z0-9-]{1,60}$")]
 
@@ -71,17 +91,34 @@ class PlanRequest(GapRequest):
     preferences: Preferences = Field(default_factory=Preferences)
 
 
+class Practice(Schema):
+    """A step tied to one published task of the career. It works without any resource."""
+
+    text: str
+    # The exact O*NET statement and its source row.
+    task: str
+    reference: SourceReference
+    # O*NET does not link skills to tasks. Say how this task was chosen.
+    basis: Literal["closest_wording", "leading_task"]
+
+
 class Objective(Schema):
     skill: SkillComparison | TechnicalComparison
     basis: Literal["reported_need", "student_choice"]
     resource_id: str | None
     issue: str | None
+    practice: Practice | None = None
 
 
 class Step(Schema):
     resource: Resource
     prerequisite_for: list[str]
     end_week: int | None
+    start_week: int | None = None
+    # Titles this plan leaves out because the student reports the skills they teach.
+    assumes: list[str] = Field(default_factory=list)
+    # The last review is more than 90 days old. Check that the page still fits.
+    needs_recheck: bool = False
 
 
 class Roadmap(Schema):

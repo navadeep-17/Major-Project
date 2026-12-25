@@ -93,26 +93,76 @@ def test_tool_claims_and_roadmap(client):
     assert client.post(BASE + "/roadmap", json={"objective_ids": ["sw:invalid"]}).status_code == 422
 
 
-def test_semantic_review_only(monkeypatch):
+@pytest.fixture
+def lookup(monkeypatch):
     np = pytest.importorskip("numpy")
+    torch = pytest.importorskip("torch")
+    from backend.app.schemas.careers import OccupationSource
+
     nodes = [
         dict(kind="Skill", name="Writing", element_id="id"),
         dict(kind="Activity", name="Unrelated"),
+        dict(kind="Software", name="Rare Python tool", element_id="e", uid="Software:rare"),
+        dict(kind="Software", name="Python", element_id="e", uid="Software:python"),
     ]
-    from backend.app.schemas.careers import OccupationSource
-
     snapshot = SimpleNamespace(
         generation="fixture",
         source=OccupationSource.model_construct(),
         attribution="fixture",
         software_concepts={},
     )
-    monkeypatch.setattr(concepts, "bundle", lambda *_: (None, dict(nodes=nodes), "fixture"))
-    monkeypatch.setattr(concepts, "vectors", lambda *_: np.array([[1.0, 0.0]]))
-    monkeypatch.setattr(concepts, "encode", lambda *_: np.array([[1.0, 0.0]]))
+    model = SimpleNamespace(observed=torch.tensor([[1, 1], [1, 1], [0, 1], [1, 1]]))
+    monkeypatch.setattr(concepts, "bundle", lambda *_: (model, dict(nodes=nodes), "fixture"))
+    monkeypatch.setattr(concepts, "vectors", lambda *_: np.eye(3))
     monkeypatch.setattr(concepts, "local_encoder", lambda: None)
-    response = concepts.review("written communication", snapshot)
-    match = response.mappings[0]
+    concepts.names.cache_clear()
+    yield lambda text: concepts.review(text, snapshot).mappings[0]
+    concepts.names.cache_clear()
+
+
+def points(monkeypatch, *scores):
+    np = pytest.importorskip("numpy")
+    monkeypatch.setattr(concepts, "encode", lambda *_: np.array([scores]))
+
+
+def found(mapping):
+    return [(row.name, row.match) for row in mapping.candidates]
+
+
+def test_semantic_review_only(lookup, monkeypatch):
+    points(monkeypatch, 1.0, 0.0, 0.0)
+    match = lookup("written communication")
     assert match.status == "candidates" and match.canonical_element_id is None
-    assert [(row.name, row.match) for row in match.candidates] == [("Writing", "semantic")]
-    assert not concepts.review("without writing", snapshot).mappings[0].candidates
+    assert found(match) == [("Writing", "semantic")]
+    assert not lookup("without writing").candidates
+
+
+def test_partial_names_complete_by_how_widely_they_are_listed(lookup, monkeypatch):
+    points(monkeypatch, 0.0, 0.0, 0.0)
+    match = lookup("Pyth")
+    assert match.status == "candidates"
+    assert found(match) == [("Python", "completion"), ("Rare Python tool", "completion")]
+    assert found(lookup("Python")) == [("Python", "exact_name")]
+
+
+def test_product_names_need_a_closer_meaning_than_skills(lookup, monkeypatch):
+    points(monkeypatch, 0.56, 0.61, 0.61)
+    assert found(lookup("zzqx nonsense")) == [("Writing", "semantic")]
+
+
+def test_completions_survive_a_missing_encoder(lookup, monkeypatch):
+    def missing(*_):
+        raise concepts.EmbeddingsUnavailable
+
+    monkeypatch.setattr(concepts, "encode", missing)
+    assert found(lookup("Writ")) == [("Writing", "completion")]
+    with pytest.raises(concepts.EmbeddingsUnavailable):
+        lookup("zzqx")
+
+
+def test_withheld_education_is_never_called_the_most_common():
+    from backend.app.services.ranking.present import most_common
+
+    assert most_common([("Degree", 84.8), ("Diploma", 10.0)]) == ("Degree", 84.8)
+    assert most_common([("Diploma", 19.77), ("None", 0.0)]) is None
+    assert most_common([]) is None

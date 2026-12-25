@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from backend.app.core.config import Settings
 from backend.app.main import create_app
 from backend.app.repositories import student
+from backend.app.schemas.learning import Roadmap
 from backend.app.services import resource_matcher as matcher
 from backend.tests import test_recommendations
 from backend.tests.test_careers import publish
@@ -174,6 +175,39 @@ def test_rate_limit(client, settings, credentials, monkeypatch):
         student.throttle(settings.profile_db_path, "testclient")
     assert client.post("/account/login", json=credentials).status_code == 429
     assert client.post("/profiles/validate", json={}).status_code == 200
+
+
+def test_plan_with_only_practice_can_be_saved(client, credentials, monkeypatch):
+    sign_in(client, credentials)
+    enable(client)
+    body = {"objective_ids": ["2.A.1.a"]}
+    plan = client.post("/careers/19-0000.00/roadmap", json=body).json()
+    bare = plan | dict(steps=[])
+    goal = bare["objectives"][0] = plan["objectives"][0] | dict(resource_id=None)
+
+    def attempt():
+        result = Roadmap.model_validate(bare)
+        monkeypatch.setattr("backend.app.routes.accounts.roadmap", lambda *args: result)
+        return client.post("/account/roadmap", json=dict(inputs=body, plan=bare)).status_code
+
+    goal["practice"] = None
+    assert attempt() == 409
+    goal["practice"] = dict(
+        text="Try it.",
+        task="Record results.",
+        reference=dict(
+            source_file="Task Statements.txt",
+            source_field="Task",
+            source_row=2,
+            element_id="Task:1",
+            scale_id=None,
+            value=None,
+            date=None,
+        ),
+        basis="leading_task",
+    )
+    assert attempt() == 200
+    assert dashboard(client)["items"][0]["outdated"] is False
 
 
 def test_persistence_progress_and_withdrawal(client, settings, credentials):

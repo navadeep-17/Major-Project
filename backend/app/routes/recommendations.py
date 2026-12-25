@@ -5,7 +5,11 @@ from fastapi import APIRouter, HTTPException, Request
 from backend.app.repositories.catalogue import CatalogueUnavailable
 from backend.app.routes.careers import unavailable
 from backend.app.schemas.common import Schema, ShortText
-from backend.app.schemas.explanations import Explanation, ExplanationRequest
+from backend.app.schemas.explanations import (
+    Explanation,
+    ExplanationRequest,
+    LocalExplanationRequest,
+)
 from backend.app.schemas.guidance import ScoreTrace, SkillPreview
 from backend.app.schemas.profiles import StudentProfile
 
@@ -60,27 +64,45 @@ def _skills(profile, request, traces=None):
     except ModelUnavailable:
         raise HTTPException(
             503,
-            "Skills model unavailable. Restore the verified CC-SK4 bundle. No fallback.",
+            "Skills model unavailable. Run python -m scripts.restore_model. No fallback.",
         ) from None
 
 
 @router.post("/explain", response_model=Explanation)
 def explain_recommendation(payload: ExplanationRequest, request: Request):
-    origin = request.headers.get("origin")
-    if origin is not None and origin not in request.app.state.settings.allowed_origins:
-        raise HTTPException(403, detail={"code": "origin", "message": "Untrusted origin."})
+    check_origin(request)
     if not payload.adult_consent:
         raise HTTPException(
             403, detail={"code": "consent_required", "message": "Adult consent required."}
         )
+    from backend.app.services.explanations import explain
+
+    return explained(explain, payload, request)
+
+
+@router.post("/explain/local", response_model=Explanation)
+def explain_locally(payload: LocalExplanationRequest, request: Request):
+    """The same cited evidence, composed on this machine. Nothing is sent to a provider."""
+    check_origin(request)
+    from backend.app.services.explanations import explain_local
+
+    return explained(explain_local, payload, request)
+
+
+def check_origin(request):
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in request.app.state.settings.allowed_origins:
+        raise HTTPException(403, detail={"code": "origin", "message": "Untrusted origin."})
+
+
+def explained(compose, payload, request):
     from backend.app.services.embeddings import EmbeddingsUnavailable
     from backend.app.services.evidence_corpus import EvidenceUnavailable
-    from backend.app.services.explanations import explain
     from backend.app.services.gemini import GenerationError
     from backend.app.services.ranking import ModelUnavailable
 
     try:
-        return explain(payload, request.app.state)
+        return compose(payload, request.app.state)
     except CatalogueUnavailable as exc:
         raise unavailable(exc) from exc
     except ModelUnavailable:

@@ -1,32 +1,32 @@
 # Career Compass
 
-Career Compass helps students across disciplines explore occupations using skills they confirm. A résumé and prior work experience are optional. CC-SK4 ranks eight occupations from a screened O*NET 31.0 panel of 920. Each score measures compatibility with documented attributes. It cannot predict success or certify eligibility.
+Career Compass helps students from any discipline explore occupations using skills they confirm. No résumé or work experience is needed. It ranks 920 O*NET occupations, shows eight, explains each one from cited public facts, compares the skills involved and drafts a learning plan. A score measures closeness to documented occupational attributes. It is not a success prediction or an eligibility check.
 
-## Installation
+## Install and run
 
-Use Python 3.12 and Node 22.12 or newer. For a demonstration, [restore the separate assets first](docs/skill_model/restore.md). Git contains no checkpoint, private profiles or provider secrets. From the source root on Apple Silicon run
+Python 3.12 and Node 22.12 or newer. On Apple Silicon, from the repository root:
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -c constraints-macos-arm64.txt '.[dev,training,resume,embeddings,retrieval,llm,graph]'
-python -m pip check
 npm --prefix frontend ci --no-audit --no-fund
-npm --prefix frontend run build
-export HF_HUB_OFFLINE=1
-python -m evaluation.primary_trace
+python -m scripts.restore_model
 python -m scripts.start
 ```
 
-Open http://127.0.0.1:5173 with the API on loopback port 8000. Ctrl+C stops both. On other platforms resolve the extras for that platform. For a disconnected machine prepare the wheels, npm cache and optional encoder beforehand. Keep account storage private. The default launcher disables Gemini.
+Open http://127.0.0.1:5173. The API runs on port 8000 and Ctrl+C stops both.
+
+`restore_model` downloads the public O*NET archive, retrains the served ranker and checks every digest, in about 30 seconds plus the download. On other platforms leave out the constraints file. If the digests differ there, use the [prepared asset pack](docs/skill_model/restore.md#a-machine-that-cannot-rebuild). Evidence search needs [one more step](docs/skill_model/restore.md#evidence-search). Gemini is off unless configured and started with `--gemini`.
 
 ## Reading guide
 
-| Question | Start here |
+| Question | Read |
 | --- | --- |
-| What was tested and what can we claim? | [Dissertation outline and results](docs/dissertation.md) |
-| How do text, embeddings, graph messages and evidence produce a score? | [Method, equations and worked trace](docs/primary_methodology.md) |
-| Which files implement each stage? | [Training and inference map](ml/README.md) |
+| How is a score produced? | [Methodology, equations and a worked example](docs/primary_methodology.md) |
+| What was measured, and what failed? | [CC-SK10 results](docs/skill_model/sk10/README.md) |
+| What can the dissertation claim? | [Dissertation guide](docs/dissertation.md) |
 | How do I demonstrate and defend it? | [Demo and viva](docs/viva.md) |
-| What was verified and archived? | [Verification](docs/verification.md) and [current scope](docs/implementation_status.md) |
-| Which inputs may I reuse? | [Data policy](data/README.md) and [attribution](docs/reuse.md) |
+| Which file does what? | [Model code map](ml/README.md) |
+| What is implemented and checked? | [Status](docs/implementation_status.md), [review findings](docs/improvements.md) and [verification](docs/verification.md) |
+| What data may I reuse? | [Data policy](data/README.md) and [attribution](docs/reuse.md) |

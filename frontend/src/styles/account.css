@@ -1,0 +1,51 @@
+.account .page-head {
+  margin-bottom: var(--s5);
+}
+.account-status {
+  margin-bottom: var(--s4);
+  font-weight: 600;
+}
+.saved-skills {
+  display: grid;
+  gap: var(--s2);
+}
+.saved-skills h3 {
+  font-size: var(--text-md);
+}
+.saved {
+  display: grid;
+  gap: var(--s6);
+}
+.saved[data-kind="bookmark"] {
+  gap: var(--s4);
+}
+.saved-item {
+  padding-top: var(--s4);
+  border-top: 1.5px solid var(--rule);
+}
+.saved progress {
+  width: min(100%, 24rem);
+  height: 0.75rem;
+  border: 0;
+  border-radius: var(--corner);
+  background: var(--rule);
+  accent-color: var(--ink);
+}
+.saved progress::-webkit-progress-bar {
+  border-radius: var(--corner);
+  background: var(--rule);
+}
+.saved progress::-webkit-progress-value {
+  border-radius: var(--corner);
+  background: var(--ink);
+}
+.saved progress::-moz-progress-bar {
+  background: var(--ink);
+}
+.feedback form,
+.delete-account {
+  max-width: 28rem;
+}
+.privacy .disclosure-body {
+  gap: var(--s6);
+}

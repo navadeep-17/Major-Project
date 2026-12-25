@@ -46,7 +46,11 @@ class EvidencePassage(CatalogueSchema):
 
 
 class RetrievedPassage(EvidencePassage):
+    # Cosine of the passage or of its best single statement. 1 for an exact source join.
     similarity: float = Field(ge=-1, le=1)
+    # The one statement in the excerpt that is closest to the query, copied verbatim.
+    highlight: str | None = None
+    retrieval: Literal["vector", "source_join"] = "vector"
 
 
 class EvidenceResponse(CatalogueSchema):

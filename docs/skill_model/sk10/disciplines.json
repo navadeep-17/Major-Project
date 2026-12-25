@@ -1,0 +1,1287 @@
+{
+ "expected": {
+  "Computer Science": "15",
+  "Software Engineering": "15",
+  "Artificial Intelligence": "15",
+  "Data Science": "15",
+  "AI and Data Science": "15",
+  "Cybersecurity": "15",
+  "Electronics and Communication": "17 49",
+  "Electronics": "17 49",
+  "Electrical Engineering": "17",
+  "Mechanical Engineering": "17",
+  "Civil Engineering": "17",
+  "Commerce and Finance": "11 13",
+  "Healthcare and Life Sciences": "19 29 31",
+  "Healthcare": "29 31",
+  "Agriculture": "19 45",
+  "Arts and Design": "27",
+  "Humanities": "19 25 27",
+  "Interdisciplinary": "15 19 29"
+ },
+ "mean": {
+  "CC-SK4": 0.7053571428571429,
+  "CC-SK10": 0.8303571428571429
+ },
+ "cases": [
+  {
+   "case": "Computer Science",
+   "skills": [
+    "Programming",
+    "Systems Analysis",
+    "Git",
+    "Structured query language SQL",
+    "Python"
+   ],
+   "context": null,
+   "CC-SK4": {
+    "titles": [
+     "Bioinformatics Technicians",
+     "Blockchain Engineers",
+     "Biostatisticians",
+     "Video Game Designers",
+     "Bioinformatics Scientists",
+     "Information Security Engineers",
+     "Physicists",
+     "Robotics Engineers"
+    ],
+    "fit": 0.625
+   },
+   "CC-SK10": {
+    "titles": [
+     "Blockchain Engineers",
+     "Video Game Designers",
+     "Biostatisticians",
+     "Data Scientists",
+     "Bioinformatics Technicians",
+     "Computer and Information Research Scientists",
+     "Information Security Engineers",
+     "Computer Programmers"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Software Engineering",
+   "skills": [
+    "Programming",
+    "Docker",
+    "Git",
+    "PostgreSQL",
+    "Python",
+    "Django"
+   ],
+   "context": "Design software applications.",
+   "CC-SK4": {
+    "titles": [
+     "Computer Systems Engineers/Architects",
+     "Software Developers",
+     "Blockchain Engineers",
+     "Bioinformatics Scientists",
+     "Computer and Information Research Scientists",
+     "Web and Digital Interface Designers",
+     "Geographic Information Systems Technologists and Technicians",
+     "Web Developers"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Blockchain Engineers",
+     "Computer Systems Engineers/Architects",
+     "Software Developers",
+     "Data Warehousing Specialists",
+     "Geographic Information Systems Technologists and Technicians",
+     "Data Scientists",
+     "Web Developers",
+     "Network and Computer Systems Administrators"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Artificial Intelligence",
+   "skills": [
+    "Mathematics",
+    "Programming",
+    "PyTorch",
+    "Python",
+    "TensorFlow"
+   ],
+   "context": "Computers and Electronics",
+   "CC-SK4": {
+    "titles": [
+     "Data Scientists",
+     "Computer and Information Research Scientists",
+     "Software Developers",
+     "Bioinformatics Technicians",
+     "Blockchain Engineers",
+     "Computer Science Teachers, Postsecondary",
+     "Statistical Assistants",
+     "Bioinformatics Scientists"
+    ],
+    "fit": 0.625
+   },
+   "CC-SK10": {
+    "titles": [
+     "Data Scientists",
+     "Computer and Information Research Scientists",
+     "Bioinformatics Technicians",
+     "Statisticians",
+     "Blockchain Engineers",
+     "Software Developers",
+     "Data Warehousing Specialists",
+     "Statistical Assistants"
+    ],
+    "fit": 0.875
+   }
+  },
+  {
+   "case": "Data Science",
+   "skills": [
+    "Mathematics",
+    "NumPy",
+    "pandas",
+    "Structured query language SQL",
+    "Tableau",
+    "Python"
+   ],
+   "context": "Analyze data to identify trends or relationships among variables.",
+   "CC-SK4": {
+    "titles": [
+     "Data Scientists",
+     "Computer and Information Research Scientists",
+     "Actuaries",
+     "Statisticians",
+     "Transportation Planners",
+     "Mathematicians",
+     "Operations Research Analysts",
+     "Data Warehousing Specialists"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Data Scientists",
+     "Statisticians",
+     "Actuaries",
+     "Computer and Information Research Scientists",
+     "Mathematicians",
+     "Biostatisticians",
+     "Data Warehousing Specialists",
+     "Operations Research Analysts"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Cybersecurity",
+   "skills": [
+    "Troubleshooting",
+    "Systems Analysis",
+    "Wireshark",
+    "Python"
+   ],
+   "context": "Implement security measures for computer or information systems.",
+   "CC-SK4": {
+    "titles": [
+     "Computer Network Support Specialists",
+     "Network and Computer Systems Administrators",
+     "Telecommunications Engineering Specialists",
+     "Information Security Engineers",
+     "Information Security Analysts",
+     "Web Developers",
+     "Database Administrators",
+     "Computer User Support Specialists"
+    ],
+    "fit": 1.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Computer Network Support Specialists",
+     "Network and Computer Systems Administrators",
+     "Information Security Engineers",
+     "Information Security Analysts",
+     "Telecommunications Engineering Specialists",
+     "Database Administrators",
+     "Blockchain Engineers",
+     "Web Developers"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Electronics and Communication",
+   "skills": [
+    "Troubleshooting",
+    "National Instruments LabVIEW",
+    "National Instruments Multisim",
+    "The MathWorks MATLAB"
+   ],
+   "context": "Telecommunications",
+   "CC-SK4": {
+    "titles": [
+     "Electro-Mechanical and Mechatronics Technologists and Technicians",
+     "Electrical and Electronic Engineering Technologists and Technicians",
+     "Photonics Technicians",
+     "Industrial Engineering Technologists and Technicians",
+     "Electronics Engineers, Except Computer",
+     "Quality Control Analysts",
+     "Robotics Engineers",
+     "Fuel Cell Engineers"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Electrical and Electronic Engineering Technologists and Technicians",
+     "Electro-Mechanical and Mechatronics Technologists and Technicians",
+     "Information Security Analysts",
+     "Computer Network Support Specialists",
+     "Network and Computer Systems Administrators",
+     "Computer User Support Specialists",
+     "Computer Systems Engineers/Architects",
+     "Electronics Engineers, Except Computer"
+    ],
+    "fit": 0.375
+   }
+  },
+  {
+   "case": "Electrical Engineering",
+   "skills": [
+    "Mathematics",
+    "Science",
+    "Troubleshooting",
+    "The MathWorks MATLAB"
+   ],
+   "context": "Design electrical equipment or systems.",
+   "CC-SK4": {
+    "titles": [
+     "Fuel Cell Engineers",
+     "Aerospace Engineering and Operations Technologists and Technicians",
+     "Nuclear Engineers",
+     "Electronics Engineers, Except Computer",
+     "Manufacturing Engineers",
+     "Electrical Engineers",
+     "Robotics Engineers",
+     "Nanotechnology Engineering Technologists and Technicians"
+    ],
+    "fit": 1.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Aerospace Engineering and Operations Technologists and Technicians",
+     "Electrical and Electronic Engineering Technologists and Technicians",
+     "Fuel Cell Engineers",
+     "Electrical Engineers",
+     "Electronics Engineers, Except Computer",
+     "Manufacturing Engineers",
+     "Nuclear Engineers",
+     "Robotics Engineers"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Mechanical Engineering",
+   "skills": [
+    "Science",
+    "Operations Analysis",
+    "Autodesk AutoCAD",
+    "The MathWorks MATLAB"
+   ],
+   "context": "Mechanical",
+   "CC-SK4": {
+    "titles": [
+     "Energy Engineers, Except Wind and Solar",
+     "Marine Engineers and Naval Architects",
+     "Mechatronics Engineers",
+     "Manufacturing Engineers",
+     "Fuel Cell Engineers",
+     "Aerospace Engineers",
+     "Mechanical Engineers",
+     "Robotics Engineers"
+    ],
+    "fit": 1.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Mechatronics Engineers",
+     "Manufacturing Engineers",
+     "Fuel Cell Engineers",
+     "Electronics Engineers, Except Computer",
+     "Chemical Engineers",
+     "Mechanical Engineers",
+     "Marine Engineers and Naval Architects",
+     "Energy Engineers, Except Wind and Solar"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Civil Engineering",
+   "skills": [
+    "Mathematics",
+    "Science",
+    "Autodesk AutoCAD",
+    "Autodesk Revit"
+   ],
+   "context": "Design structures or facilities.",
+   "CC-SK4": {
+    "titles": [
+     "Water/Wastewater Engineers",
+     "Mechanical Engineers",
+     "Electrical Engineers",
+     "Mechanical Engineering Technologists and Technicians",
+     "Agricultural Engineers",
+     "Marine Engineers and Naval Architects",
+     "Solar Energy Systems Engineers",
+     "Mining and Geological Engineers, Including Mining Safety Engineers"
+    ],
+    "fit": 1.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Mechanical Engineers",
+     "Water/Wastewater Engineers",
+     "Electrical Engineers",
+     "Marine Engineers and Naval Architects",
+     "Industrial Engineering Technologists and Technicians",
+     "Agricultural Engineers",
+     "Mining and Geological Engineers, Including Mining Safety Engineers",
+     "Architects, Except Landscape and Naval"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Commerce and Finance",
+   "skills": [
+    "Mathematics",
+    "Management of Financial Resources",
+    "Intuit QuickBooks",
+    "Microsoft Excel"
+   ],
+   "context": "Analyze business or financial data.",
+   "CC-SK4": {
+    "titles": [
+     "Cost Estimators",
+     "Purchasing Agents, Except Wholesale, Retail, and Farm Products",
+     "Wholesale and Retail Buyers, Except Farm Products",
+     "Budget Analysts",
+     "Logisticians",
+     "Treasurers and Controllers",
+     "Property, Real Estate, and Community Association Managers",
+     "Securities, Commodities, and Financial Services Sales Agents"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Purchasing Agents, Except Wholesale, Retail, and Farm Products",
+     "Cost Estimators",
+     "Budget Analysts",
+     "Securities, Commodities, and Financial Services Sales Agents",
+     "Financial and Investment Analysts",
+     "Financial Risk Specialists",
+     "Logisticians",
+     "Credit Analysts"
+    ],
+    "fit": 0.875
+   }
+  },
+  {
+   "case": "Healthcare and Life Sciences",
+   "skills": [
+    "Reading Comprehension",
+    "Active Listening",
+    "Science",
+    "IBM SPSS Statistics"
+   ],
+   "context": "Biology",
+   "CC-SK4": {
+    "titles": [
+     "Biological Science Teachers, Postsecondary",
+     "Medical Scientists, Except Epidemiologists",
+     "Soil and Plant Scientists",
+     "Biologists",
+     "Health Specialties Teachers, Postsecondary",
+     "Epidemiologists",
+     "Bioinformatics Scientists",
+     "Bioinformatics Technicians"
+    ],
+    "fit": 0.625
+   },
+   "CC-SK10": {
+    "titles": [
+     "Medical Scientists, Except Epidemiologists",
+     "Soil and Plant Scientists",
+     "Biological Technicians",
+     "Biologists",
+     "Biochemists and Biophysicists",
+     "Microbiologists",
+     "Biological Science Teachers, Postsecondary",
+     "Environmental Scientists and Specialists, Including Health"
+    ],
+    "fit": 0.875
+   }
+  },
+  {
+   "case": "Agriculture",
+   "skills": [
+    "Science",
+    "Microsoft Excel",
+    "Esri ArcGIS"
+   ],
+   "context": "Evaluate quality of plants or crops.",
+   "CC-SK4": {
+    "titles": [
+     "Bioinformatics Technicians",
+     "Epidemiologists",
+     "Cytogenetic Technologists",
+     "Orthoptists",
+     "Animal Control Workers",
+     "Veterinarians",
+     "Biological Technicians",
+     "Nuclear Monitoring Technicians"
+    ],
+    "fit": 0.375
+   },
+   "CC-SK10": {
+    "titles": [
+     "Fallers",
+     "Farmworkers and Laborers, Crop, Nursery, and Greenhouse",
+     "Forest and Conservation Workers",
+     "First-Line Supervisors of Farming, Fishing, and Forestry Workers",
+     "Farmers, Ranchers, and Other Agricultural Managers",
+     "Solar Energy Installation Managers",
+     "Environmental Engineering Technologists and Technicians",
+     "Foresters"
+    ],
+    "fit": 0.625
+   }
+  },
+  {
+   "case": "Arts and Design",
+   "skills": [
+    "Adobe Photoshop",
+    "Adobe Illustrator",
+    "Adobe InDesign"
+   ],
+   "context": "Create images or other visual displays.",
+   "CC-SK4": {
+    "titles": [
+     "Environmental Restoration Planners",
+     "Web and Digital Interface Designers",
+     "Fine Artists, Including Painters, Sculptors, and Illustrators",
+     "Proofreaders and Copy Markers",
+     "Poets, Lyricists and Creative Writers",
+     "Prepress Technicians and Workers",
+     "Set and Exhibit Designers",
+     "Fabric and Apparel Patternmakers"
+    ],
+    "fit": 0.375
+   },
+   "CC-SK10": {
+    "titles": [
+     "Environmental Restoration Planners",
+     "Web and Digital Interface Designers",
+     "Proofreaders and Copy Markers",
+     "Fabric and Apparel Patternmakers",
+     "Fine Artists, Including Painters, Sculptors, and Illustrators",
+     "Film and Video Editors",
+     "Cartographers and Photogrammetrists",
+     "Woodworking Machine Setters, Operators, and Tenders, Except Sawing"
+    ],
+    "fit": 0.25
+   }
+  },
+  {
+   "case": "Humanities",
+   "skills": [
+    "Reading Comprehension",
+    "Writing",
+    "Speaking"
+   ],
+   "context": "Conduct historical research.",
+   "CC-SK4": {
+    "titles": [
+     "Park Naturalists",
+     "Historians",
+     "Anthropologists and Archeologists",
+     "Solar Sales Representatives and Assessors",
+     "Judges, Magistrate Judges, and Magistrates",
+     "Gambling Managers",
+     "Arbitrators, Mediators, and Conciliators",
+     "Judicial Law Clerks"
+    ],
+    "fit": 0.375
+   },
+   "CC-SK10": {
+    "titles": [
+     "Historians",
+     "Anthropologists and Archeologists",
+     "Park Naturalists",
+     "Social Science Research Assistants",
+     "Political Scientists",
+     "Archivists",
+     "Court Reporters and Simultaneous Captioners",
+     "Geographers"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Sparse",
+   "skills": [
+    "Writing"
+   ],
+   "context": null,
+   "CC-SK4": {
+    "titles": [
+     "Judicial Law Clerks",
+     "Teaching Assistants, Postsecondary",
+     "History Teachers, Postsecondary",
+     "Business Teachers, Postsecondary",
+     "Investment Fund Managers",
+     "Tax Examiners and Collectors, and Revenue Agents",
+     "Criminal Justice and Law Enforcement Teachers, Postsecondary",
+     "Interviewers, Except Eligibility and Loan"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Social Science Research Assistants",
+     "Clinical Data Managers",
+     "Actuaries",
+     "Human Resources Assistants, Except Payroll and Timekeeping",
+     "Market Research Analysts and Marketing Specialists",
+     "Paralegals and Legal Assistants",
+     "Clinical Research Coordinators",
+     "Financial Risk Specialists"
+    ],
+    "fit": null
+   }
+  },
+  {
+   "case": "Interdisciplinary",
+   "skills": [
+    "Mathematics",
+    "Science",
+    "Structured query language SQL",
+    "Python"
+   ],
+   "context": "Medicine and Dentistry",
+   "CC-SK4": {
+    "titles": [
+     "Epidemiologists",
+     "Biostatisticians",
+     "Geneticists",
+     "Bioinformatics Technicians",
+     "Bioengineers and Biomedical Engineers",
+     "Social Science Research Assistants",
+     "Biologists",
+     "Bioinformatics Scientists"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Epidemiologists",
+     "Nurse Practitioners",
+     "Ophthalmologists, Except Pediatric",
+     "Physician Assistants",
+     "Biostatisticians",
+     "Hospitalists",
+     "Physicians, Pathologists",
+     "Pharmacists"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Conflicting",
+   "skills": [
+    "Python"
+   ],
+   "context": null,
+   "CC-SK4": {
+    "titles": [
+     "Climate Change Policy Analysts",
+     "Environmental Economists",
+     "Social Science Research Assistants",
+     "Chemical Technicians",
+     "Traffic Technicians",
+     "Financial Quantitative Analysts",
+     "Cytogenetic Technologists",
+     "Bioinformatics Technicians"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Aerospace Engineering and Operations Technologists and Technicians",
+     "Photonics Engineers",
+     "Mathematicians",
+     "Materials Scientists",
+     "Data Scientists",
+     "Bioinformatics Scientists",
+     "Remote Sensing Technicians",
+     "Fuel Cell Engineers"
+    ],
+    "fit": null
+   }
+  },
+  {
+   "case": "Tool alone",
+   "skills": [
+    "Wireshark"
+   ],
+   "context": null,
+   "CC-SK4": {
+    "titles": [
+     "Security Guards",
+     "Digital Forensics Analysts",
+     "Penetration Testers",
+     "Telecommunications Engineering Specialists",
+     "Information Security Engineers",
+     "Intelligence Analysts",
+     "Sales Engineers",
+     "Public Relations Specialists"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Information Security Analysts",
+     "Network and Computer Systems Administrators",
+     "Computer Network Support Specialists",
+     "Database Administrators",
+     "Computer Systems Analysts",
+     "Computer Systems Engineers/Architects",
+     "Computer Network Architects",
+     "Web Developers"
+    ],
+    "fit": null
+   }
+  },
+  {
+   "case": "Tool with general skills",
+   "skills": [
+    "Active Listening",
+    "Writing",
+    "Speaking",
+    "Critical Thinking",
+    "Wireshark"
+   ],
+   "context": null,
+   "CC-SK4": {
+    "titles": [
+     "Digital Forensics Analysts",
+     "Intelligence Analysts",
+     "Public Relations Specialists",
+     "Penetration Testers",
+     "Telecommunications Engineering Specialists",
+     "Sales Engineers",
+     "Information Security Engineers",
+     "Operations Research Analysts"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Web Developers",
+     "Web and Digital Interface Designers",
+     "Financial Risk Specialists",
+     "Computer Network Support Specialists",
+     "Information Security Analysts",
+     "Information Security Engineers",
+     "Penetration Testers",
+     "Database Administrators"
+    ],
+    "fit": null
+   }
+  },
+  {
+   "case": "General skills",
+   "skills": [
+    "Active Listening",
+    "Writing",
+    "Speaking",
+    "Critical Thinking"
+   ],
+   "context": null,
+   "CC-SK4": {
+    "titles": [
+     "Community Health Workers",
+     "Kindergarten Teachers, Except Special Education",
+     "Criminal Justice and Law Enforcement Teachers, Postsecondary",
+     "History Teachers, Postsecondary",
+     "Sociology Teachers, Postsecondary",
+     "Family and Consumer Sciences Teachers, Postsecondary",
+     "Foreign Language and Literature Teachers, Postsecondary",
+     "Teaching Assistants, Postsecondary"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Proofreaders and Copy Markers",
+     "Library Assistants, Clerical",
+     "Poets, Lyricists and Creative Writers",
+     "Writers and Authors",
+     "Insurance Appraisers, Auto Damage",
+     "Receptionists and Information Clerks",
+     "File Clerks",
+     "Archivists"
+    ],
+    "fit": null
+   }
+  },
+  {
+   "case": "Computer Science",
+   "skills": [
+    "Programming",
+    "Systems Analysis"
+   ],
+   "context": null,
+   "CC-SK4": {
+    "titles": [
+     "Bioinformatics Technicians",
+     "Blockchain Engineers",
+     "Biostatisticians",
+     "Video Game Designers",
+     "Computer Science Teachers, Postsecondary",
+     "Penetration Testers",
+     "Statisticians",
+     "Clinical Data Managers"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Blockchain Engineers",
+     "Video Game Designers",
+     "Penetration Testers",
+     "Data Warehousing Specialists",
+     "Web Administrators",
+     "Biostatisticians",
+     "Information Security Engineers",
+     "Computer Programmers"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Software Engineering",
+   "skills": [
+    "Git",
+    "PostgreSQL"
+   ],
+   "context": "Develop software or computer applications.",
+   "CC-SK4": {
+    "titles": [
+     "Blockchain Engineers",
+     "Data Scientists",
+     "Bioinformatics Scientists",
+     "Career/Technical Education Teachers, Middle School",
+     "Remote Sensing Scientists and Technologists",
+     "Validation Engineers",
+     "Geographic Information Systems Technologists and Technicians",
+     "Architectural and Engineering Managers"
+    ],
+    "fit": 0.375
+   },
+   "CC-SK10": {
+    "titles": [
+     "Information Security Engineers",
+     "Robotics Engineers",
+     "Blockchain Engineers",
+     "Information Security Analysts",
+     "Network and Computer Systems Administrators",
+     "Software Quality Assurance Analysts and Testers",
+     "Geographic Information Systems Technologists and Technicians",
+     "Mechatronics Engineers"
+    ],
+    "fit": 0.75
+   }
+  },
+  {
+   "case": "AI and Data Science",
+   "skills": [
+    "Writing",
+    "Mathematics",
+    "Python"
+   ],
+   "context": "Analyze data to identify trends or relationships among variables.",
+   "CC-SK4": {
+    "titles": [
+     "Actuaries",
+     "Biostatisticians",
+     "Statisticians",
+     "Transportation Planners",
+     "Data Scientists",
+     "Mathematicians",
+     "Biologists",
+     "Operations Research Analysts"
+    ],
+    "fit": 0.75
+   },
+   "CC-SK10": {
+    "titles": [
+     "Data Scientists",
+     "Biostatisticians",
+     "Statisticians",
+     "Actuaries",
+     "Mathematicians",
+     "Operations Research Analysts",
+     "Data Warehousing Specialists",
+     "Transportation Planners"
+    ],
+    "fit": 0.875
+   }
+  },
+  {
+   "case": "Cybersecurity",
+   "skills": [
+    "Troubleshooting",
+    "Wireshark"
+   ],
+   "context": "Implement security measures for computer or information systems.",
+   "CC-SK4": {
+    "titles": [
+     "Computer Network Support Specialists",
+     "Network and Computer Systems Administrators",
+     "Computer User Support Specialists",
+     "Computer Systems Analysts",
+     "Telecommunications Engineering Specialists",
+     "Information Security Engineers",
+     "Information Security Analysts",
+     "Web Developers"
+    ],
+    "fit": 1.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Computer Network Support Specialists",
+     "Network and Computer Systems Administrators",
+     "Information Security Analysts",
+     "Information Security Engineers",
+     "Telecommunications Engineering Specialists",
+     "Web Developers",
+     "Database Administrators",
+     "Blockchain Engineers"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Electronics",
+   "skills": [
+    "Equipment Maintenance",
+    "Repairing"
+   ],
+   "context": "Computers and Electronics",
+   "CC-SK4": {
+    "titles": [
+     "Broadcast Technicians",
+     "Coin, Vending, and Amusement Machine Servicers and Repairers",
+     "Electrical and Electronics Repairers, Commercial and Industrial Equipment",
+     "Automotive Engineering Technicians",
+     "Avionics Technicians",
+     "Electrical and Electronics Installers and Repairers, Transportation Equipment",
+     "Medical Equipment Repairers",
+     "Hydroelectric Plant Technicians"
+    ],
+    "fit": 0.75
+   },
+   "CC-SK10": {
+    "titles": [
+     "Coin, Vending, and Amusement Machine Servicers and Repairers",
+     "Electrical and Electronics Repairers, Commercial and Industrial Equipment",
+     "Medical Equipment Repairers",
+     "Farm Equipment Mechanics and Service Technicians",
+     "Automotive Engineering Technicians",
+     "Avionics Technicians",
+     "Electro-Mechanical and Mechatronics Technologists and Technicians",
+     "Electrical and Electronics Repairers, Powerhouse, Substation, and Relay"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Electrical Engineering",
+   "skills": [
+    "Technology Design",
+    "Troubleshooting"
+   ],
+   "context": "Design electrical equipment or systems.",
+   "CC-SK4": {
+    "titles": [
+     "Electronics Engineers, Except Computer",
+     "Manufacturing Engineers",
+     "Robotics Engineers",
+     "Aerospace Engineering and Operations Technologists and Technicians",
+     "Broadcast Technicians",
+     "Electrical and Electronic Engineering Technologists and Technicians",
+     "Mechatronics Engineers",
+     "Photonics Engineers"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Aerospace Engineering and Operations Technologists and Technicians",
+     "Electrical and Electronic Engineering Technologists and Technicians",
+     "Electronics Engineers, Except Computer",
+     "Manufacturing Engineers",
+     "Robotics Engineers",
+     "Mechatronics Engineers",
+     "Electromechanical Equipment Assemblers",
+     "Industrial Engineering Technologists and Technicians"
+    ],
+    "fit": 0.875
+   }
+  },
+  {
+   "case": "Mechanical Engineering",
+   "skills": [
+    "Equipment Selection",
+    "Autodesk AutoCAD"
+   ],
+   "context": "Analyze design or requirements information for mechanical equipment or systems.",
+   "CC-SK4": {
+    "titles": [
+     "Tool and Die Makers",
+     "Boilermakers",
+     "Bus and Truck Mechanics and Diesel Engine Specialists",
+     "Electrical and Electronics Repairers, Commercial and Industrial Equipment",
+     "Electric Motor, Power Tool, and Related Repairers",
+     "Avionics Technicians",
+     "Telecommunications Equipment Installers and Repairers, Except Line Installers",
+     "Broadcast Technicians"
+    ],
+    "fit": 0.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Mechanical Drafters",
+     "Mechatronics Engineers",
+     "Electro-Mechanical and Mechatronics Technologists and Technicians",
+     "Mechanical Engineers",
+     "Robotics Technicians",
+     "Electrical and Electronics Repairers, Commercial and Industrial Equipment",
+     "Tool and Die Makers",
+     "Boilermakers"
+    ],
+    "fit": 0.625
+   }
+  },
+  {
+   "case": "Civil Engineering",
+   "skills": [
+    "Critical Thinking",
+    "Autodesk AutoCAD"
+   ],
+   "context": "Design structures or facilities.",
+   "CC-SK4": {
+    "titles": [
+     "Agricultural Engineers",
+     "Marine Engineers and Naval Architects",
+     "Mining and Geological Engineers, Including Mining Safety Engineers",
+     "Water/Wastewater Engineers",
+     "Mechanical Engineers",
+     "Industrial Engineering Technologists and Technicians",
+     "Architects, Except Landscape and Naval",
+     "Electrical Engineers"
+    ],
+    "fit": 1.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Marine Engineers and Naval Architects",
+     "Mechanical Engineers",
+     "Industrial Engineering Technologists and Technicians",
+     "Agricultural Engineers",
+     "Water/Wastewater Engineers",
+     "Mining and Geological Engineers, Including Mining Safety Engineers",
+     "Electrical Engineers",
+     "Architects, Except Landscape and Naval"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Commerce and Finance",
+   "skills": [
+    "Writing",
+    "Microsoft Excel"
+   ],
+   "context": "Analyze business or financial data.",
+   "CC-SK4": {
+    "titles": [
+     "Fraud Examiners, Investigators and Analysts",
+     "Credit Analysts",
+     "Financial Quantitative Analysts",
+     "Logisticians",
+     "Business Continuity Planners",
+     "Budget Analysts",
+     "Purchasing Agents, Except Wholesale, Retail, and Farm Products",
+     "Securities, Commodities, and Financial Services Sales Agents"
+    ],
+    "fit": 0.875
+   },
+   "CC-SK10": {
+    "titles": [
+     "Credit Analysts",
+     "Budget Analysts",
+     "Securities, Commodities, and Financial Services Sales Agents",
+     "Financial Quantitative Analysts",
+     "Purchasing Agents, Except Wholesale, Retail, and Farm Products",
+     "Fraud Examiners, Investigators and Analysts",
+     "Logisticians",
+     "Online Merchants"
+    ],
+    "fit": 0.875
+   }
+  },
+  {
+   "case": "Healthcare",
+   "skills": [
+    "Social Perceptiveness",
+    "Service Orientation"
+   ],
+   "context": "Medicine and Dentistry",
+   "CC-SK4": {
+    "titles": [
+     "Emergency Medicine Physicians",
+     "Family Medicine Physicians",
+     "Podiatrists",
+     "Naturopathic Physicians",
+     "Pediatricians, General",
+     "Hospitalists",
+     "Physician Assistants",
+     "Athletic Trainers"
+    ],
+    "fit": 1.0
+   },
+   "CC-SK10": {
+    "titles": [
+     "Emergency Medicine Physicians",
+     "Paramedics",
+     "Physician Assistants",
+     "Dermatologists",
+     "Family Medicine Physicians",
+     "Nurse Midwives",
+     "Pediatricians, General",
+     "Psychiatrists"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Agriculture",
+   "skills": [
+    "Operations Monitoring",
+    "Quality Control Analysis"
+   ],
+   "context": "Evaluate quality of plants or crops.",
+   "CC-SK4": {
+    "titles": [
+     "First-Line Supervisors of Farming, Fishing, and Forestry Workers",
+     "Signal and Track Switch Repairers",
+     "Engine and Other Machine Assemblers",
+     "Sawing Machine Setters, Operators, and Tenders, Wood",
+     "Cooling and Freezing Equipment Operators and Tenders",
+     "Model Makers, Metal and Plastic",
+     "Earth Drillers, Except Oil and Gas",
+     "Textile Winding, Twisting, and Drawing Out Machine Setters, Operators, and Tenders"
+    ],
+    "fit": 0.125
+   },
+   "CC-SK10": {
+    "titles": [
+     "Fallers",
+     "First-Line Supervisors of Farming, Fishing, and Forestry Workers",
+     "Grinding and Polishing Workers, Hand",
+     "Farmworkers and Laborers, Crop, Nursery, and Greenhouse",
+     "Coating, Painting, and Spraying Machine Setters, Operators, and Tenders",
+     "Extruding, Forming, Pressing, and Compacting Machine Setters, Operators, and Tenders",
+     "Metal-Refining Furnace Operators and Tenders",
+     "Grinding, Lapping, Polishing, and Buffing Machine Tool Setters, Operators, and Tenders, Metal and Plastic"
+    ],
+    "fit": 0.375
+   }
+  },
+  {
+   "case": "Arts and Design",
+   "skills": [
+    "Writing",
+    "Adobe Photoshop"
+   ],
+   "context": "Create images or other visual displays.",
+   "CC-SK4": {
+    "titles": [
+     "Environmental Restoration Planners",
+     "Real Estate Brokers",
+     "Atmospheric and Space Scientists",
+     "Remote Sensing Technicians",
+     "Web and Digital Interface Designers",
+     "Proofreaders and Copy Markers",
+     "Poets, Lyricists and Creative Writers",
+     "Set and Exhibit Designers"
+    ],
+    "fit": 0.25
+   },
+   "CC-SK10": {
+    "titles": [
+     "Remote Sensing Technicians",
+     "Real Estate Brokers",
+     "Atmospheric and Space Scientists",
+     "Environmental Restoration Planners",
+     "Mechanical Drafters",
+     "Web and Digital Interface Designers",
+     "Proofreaders and Copy Markers",
+     "Cartographers and Photogrammetrists"
+    ],
+    "fit": 0.0
+   }
+  },
+  {
+   "case": "Humanities",
+   "skills": [
+    "Reading Comprehension",
+    "Critical Thinking"
+   ],
+   "context": "Conduct historical research.",
+   "CC-SK4": {
+    "titles": [
+     "Park Naturalists",
+     "Historians",
+     "Anthropologists and Archeologists",
+     "Agricultural Inspectors",
+     "Transit and Railroad Police",
+     "Correctional Officers and Jailers",
+     "Museum Technicians and Conservators",
+     "Transportation Inspectors"
+    ],
+    "fit": 0.5
+   },
+   "CC-SK10": {
+    "titles": [
+     "Historians",
+     "Anthropologists and Archeologists",
+     "Park Naturalists",
+     "Archivists",
+     "Political Scientists",
+     "Geographers",
+     "Social Science Research Assistants",
+     "Geological Technicians, Except Hydrologic Technicians"
+    ],
+    "fit": 1.0
+   }
+  },
+  {
+   "case": "Competing directions",
+   "skills": [
+    "Management of Financial Resources",
+    "Intuit QuickBooks"
+   ],
+   "context": "Design software applications.",
+   "CC-SK4": {
+    "titles": [
+     "Wholesale and Retail Buyers, Except Farm Products",
+     "Food Service Managers",
+     "Property, Real Estate, and Community Association Managers",
+     "Treasurers and Controllers",
+     "Purchasing Agents, Except Wholesale, Retail, and Farm Products",
+     "Education and Childcare Administrators, Preschool and Daycare",
+     "Cost Estimators",
+     "Financial Managers"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Financial Risk Specialists",
+     "Financial and Investment Analysts",
+     "Blockchain Engineers",
+     "Data Warehousing Specialists",
+     "Purchasing Agents, Except Wholesale, Retail, and Farm Products",
+     "Computer Systems Engineers/Architects",
+     "Statisticians",
+     "Financial Managers"
+    ],
+    "fit": null
+   }
+  },
+  {
+   "case": "Alias conflict",
+   "skills": [
+    "Writing"
+   ],
+   "context": "Design structures or facilities.",
+   "CC-SK4": {
+    "titles": [
+     "Agricultural Engineers",
+     "Marine Engineers and Naval Architects",
+     "Mining and Geological Engineers, Including Mining Safety Engineers",
+     "Water/Wastewater Engineers",
+     "Architects, Except Landscape and Naval",
+     "Mechanical Engineers",
+     "Industrial Engineering Technologists and Technicians",
+     "Electrical Engineers"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Mechanical Engineers",
+     "Industrial Engineering Technologists and Technicians",
+     "Electrical Engineers",
+     "Water/Wastewater Engineers",
+     "Mining and Geological Engineers, Including Mining Safety Engineers",
+     "Marine Engineers and Naval Architects",
+     "Architects, Except Landscape and Naval",
+     "Agricultural Engineers"
+    ],
+    "fit": null
+   }
+  },
+  {
+   "case": "Project tool and academic subject",
+   "skills": [
+    "Structured query language SQL",
+    "Python"
+   ],
+   "context": "Biology",
+   "CC-SK4": {
+    "titles": [
+     "Geneticists",
+     "Bioinformatics Scientists",
+     "Biologists",
+     "Bioinformatics Technicians",
+     "Epidemiologists",
+     "Biostatisticians",
+     "Water/Wastewater Engineers",
+     "Social Science Research Assistants"
+    ],
+    "fit": null
+   },
+   "CC-SK10": {
+    "titles": [
+     "Biologists",
+     "Geneticists",
+     "Bioinformatics Scientists",
+     "Epidemiologists",
+     "Bioinformatics Technicians",
+     "Medical Scientists, Except Epidemiologists",
+     "Molecular and Cellular Biologists",
+     "Biochemists and Biophysicists"
+    ],
+    "fit": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,371 @@
+.matches {
+  display: grid;
+  grid-template-columns: minmax(0, 35rem) minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--s3);
+}
+.match-list > li {
+  position: relative;
+  display: flex;
+  gap: var(--s3);
+  padding-inline: 0 var(--s3);
+}
+.match-row {
+  flex: 1;
+  min-width: 0;
+  padding-block: 0.875rem;
+}
+.match-row h3 {
+  margin-bottom: 2px;
+  font-size: var(--text-md);
+}
+.match-row h3 a {
+  text-decoration: none;
+}
+/* The whole row opens the career. The compare box sits above it. */
+.match-row h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.match-row p {
+  line-height: 1.35;
+}
+.match-list > li:hover h3 a {
+  text-decoration: underline;
+}
+.match-list > li + li .match-row,
+.match-list > li + li .compare-check {
+  border-top: 1.5px solid var(--rule);
+}
+.compare-check {
+  position: relative;
+  z-index: 1;
+  gap: var(--s2);
+  padding-top: 1rem;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.compare-check input {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.map-key {
+  margin-top: var(--s3);
+}
+.match-detail {
+  min-width: 0;
+  padding: var(--s5) var(--s6) var(--s6);
+  border: 2px solid var(--ink);
+  border-radius: var(--corner-lg);
+}
+.links {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s3) 0 var(--s4);
+}
+.links li {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: var(--s3);
+}
+.links.shared {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+.links .quiet {
+  display: inline-block;
+}
+.links .marker {
+  margin: 0.2rem 0 0 0.125rem;
+}
+.context-links {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+.basis {
+  display: grid;
+  gap: var(--s3);
+}
+.basis-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+}
+.basis-bar span {
+  min-width: 4px;
+}
+.basis-bar span:first-child {
+  border-radius: var(--corner) 0 0 var(--corner);
+}
+.basis-bar span:last-child {
+  border-radius: 0 var(--corner) var(--corner) 0;
+}
+.basis [data-part="skills"] {
+  background: var(--ink);
+}
+.basis [data-part="context"] {
+  background: #6d79a8;
+}
+.basis [data-part="learned"] {
+  background: repeating-linear-gradient(-45deg, var(--rule-strong) 0 3px, var(--platform) 3px 6px);
+  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+}
+.basis-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  font-size: var(--text-sm);
+}
+.basis-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.basis-key span {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 2px;
+}
+.compare-bar {
+  position: sticky;
+  z-index: 15;
+  bottom: var(--s4);
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s5);
+  border-radius: var(--corner-lg);
+  background: var(--signal);
+  font-weight: 700;
+}
+/* The bar floats, so keep whatever is scrolled or focused clear of it. */
+html:has(.compare-bar) {
+  scroll-padding-bottom: 7.5rem;
+}
+.skeleton {
+  display: grid;
+  gap: var(--s3);
+  max-width: 27rem;
+}
+.skeleton span {
+  height: 4.5rem;
+  border-radius: var(--corner);
+  background: var(--platform);
+  animation: wait 1.4s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.evidence-form {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  gap: var(--s3);
+  align-items: end;
+}
+.passage {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding-left: var(--s4);
+  border-left: 4px solid var(--rule-strong);
+}
+.passage summary,
+.claims summary,
+.gemini summary {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding-block: 0.2rem;
+}
+.passage details > *,
+.claims details > *,
+.gemini > div {
+  margin-top: var(--s2);
+}
+mark {
+  background: var(--signal-soft);
+  color: inherit;
+}
+.claims {
+  display: grid;
+  gap: var(--s3);
+}
+.claims > li {
+  padding-left: var(--s4);
+  border-left: 4px solid var(--rule);
+}
+.claims > li[data-kind="unknown"] {
+  border-left-style: dashed;
+}
+.claims summary {
+  width: fit-content;
+  color: var(--slate);
+  font-weight: 400;
+}
+.gemini {
+  padding-top: var(--s4);
+  border-top: 1.5px solid var(--rule);
+}
+
+.compare-scroll,
+.table-scroll {
+  overflow-x: auto;
+}
+.compare {
+  width: 100%;
+  min-width: calc(var(--columns) * 10rem);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.compare th,
+.compare td {
+  padding: var(--s4) var(--s4) var(--s4) 0;
+  text-align: left;
+  vertical-align: top;
+}
+.compare thead td {
+  width: 12rem;
+}
+.compare thead th {
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+.compare tbody th {
+  font-weight: 700;
+}
+.compare tbody tr {
+  border-top: 1.5px solid var(--rule);
+}
+.compare tbody tr:first-child {
+  border-top: 6px solid var(--ink);
+}
+.compare td > * + * {
+  margin-top: var(--s2);
+}
+.compare-skills {
+  display: grid;
+  gap: var(--s2);
+}
+.compare-skills li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+@media (min-width: 60.01rem) {
+  .match-detail {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
+  }
+  .matches:has(.compare-bar) .match-detail {
+    max-height: calc(100vh - 11.5rem);
+  }
+  .match-detail > .back {
+    display: none;
+  }
+  .match-list > li[data-current] .match-row,
+  .match-list > li[data-current] .compare-check {
+    background: var(--platform);
+    box-shadow: 0 0 0 0 var(--platform);
+  }
+  .match-list > li[data-current] {
+    background: linear-gradient(90deg, transparent var(--rail), var(--platform) var(--rail));
+  }
+}
+@media (max-width: 60rem) {
+  .matches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* One career at a time. The page title stays for screen readers. */
+  .page:has(> .matches[data-selected]) > .page-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .matches[data-selected] > .matches-list,
+  .matches:not([data-selected]) > .match-detail {
+    display: none;
+  }
+  .match-detail {
+    padding: 0;
+    border: 0;
+  }
+}
+@media (max-width: 45rem) {
+  .evidence-form {
+    grid-template-columns: 1fr;
+  }
+  /* Row titles move above their cells so two careers fit a phone. Roles in the markup keep the
+     table readable to assistive technology. */
+  .compare,
+  .compare :is(thead, tbody) {
+    display: block;
+  }
+  .compare tr {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+  .compare thead td {
+    display: none;
+  }
+  .compare thead th {
+    font-size: var(--text-md);
+  }
+  .compare :is(th, td) {
+    padding: var(--s2) var(--s3) var(--s3) 0;
+  }
+  .compare tbody th {
+    grid-column: 1 / -1;
+    width: fit-content;
+    position: sticky;
+    left: 0;
+    padding-bottom: 0;
+    color: var(--slate);
+    font-size: var(--text-sm);
+  }
+}
+@media (max-width: 45rem) {
+  .match-list > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-right: 0;
+  }
+  .tracks {
+    grid-row: 1 / 3;
+  }
+  .match-row {
+    padding-bottom: 0;
+  }
+  .compare-check {
+    grid-column: 2;
+    align-items: center;
+    width: fit-content;
+    min-height: 2.75rem;
+    padding: 0 var(--s4) var(--s2) 0;
+  }
+  .match-list > li + li .compare-check {
+    border-top: 0;
+  }
+}
+@media (max-width: 30rem) {
+  .actions .button {
+    flex: 1 1 40%;
+  }
+  .actions .primary {
+    flex-basis: 100%;
+  }
+}

@@ -24,7 +24,6 @@ class Settings(BaseSettings):
     profile_db_path: Path = Path("storage/profiles.sqlite3")
     chroma_path: Path = Path("storage/chroma")
     evidence_path: Path = Path("data/evidence")
-    embedding_path: Path = Path("storage/graph_embeddings")
     catalogue_path: Path = Path("data/processed/onet-31.0")
     allowed_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
@@ -33,7 +32,6 @@ class Settings(BaseSettings):
         "chroma_path",
         "evidence_path",
         "catalogue_path",
-        "embedding_path",
         mode="before",
     )
     @classmethod

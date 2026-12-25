@@ -82,7 +82,7 @@ def check_ports(ports):
 def run(services):
     check_ports(services)
     print(
-        "CC-SK4 skill ranking on 8000 requires the verified local bundle.",
+        "Career ranking on 8000 needs the verified local model. See scripts/restore_model.py.",
         flush=True,
     )
     children = {}

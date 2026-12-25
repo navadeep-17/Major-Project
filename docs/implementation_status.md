@@ -1,11 +1,27 @@
 # Implementation status
 
-CC-SK4 is the only ranker exposed by the application. The student reviews manual or extracted claims, resolves conflicts and confirms canonical concepts. The API supports context lookup, scoring, score inspection and optional grounded explanations. Comparison, preparation guidance, gap review and learning plans follow ranking. Optional accounts support consent, saved outputs and deletion. Older snapshots can remain visible as history.
+Updated 25 December 2026. Academic sign-off is pending.
 
-The application uses the frozen SK3 evidence checkpoint with the SK4 context overlay. No questionnaire, alternate model selector or research service is required. The [method](primary_methodology.md) describes the evaluation boundary. [Verification](verification.md) records the consolidation for review. Academic sign-off is pending.
+| Area | State |
+|---|---|
+| Ranking | **CC-SK10** is the only ranker served. No model selector and no fallback |
+| Profile | Typed skills, pasted lists, or a PDF or DOCX read locally. The student confirms every item |
+| Direction | Study areas, activities and interests are optional and never exclude a career |
+| Explanation | Local and cited by default. Gemini is an opt-in for adults and only chooses which evidence leads |
+| Evidence search | Optional. Needs the MiniLM and Chroma index |
+| Skill comparison | Has, does not have, and unknown stay separate. Priorities state their reason |
+| Learning plan | 62 reviewed resources plus practice steps from the career's own tasks |
+| Accounts | Optional. Consent before storage, then save, progress, removal and deletion |
+| Restore | `python -m scripts.restore_model` rebuilds the ranker from public data |
 
-## Student journey
+Nothing is stored without an account and consent. Refreshing the page clears unsaved work.
 
-Students can start with manual skills, review a PDF or DOCX, or browse occupations directly. The skills page separates confirmed context from optional background notes. Students review their self-reported skills before requesting matches. Each suggestion shows direct overlaps when available, with comparison and learning actions before the technical score inspection. The Home page links back to matches during the current exploration. Refreshing clears unsaved work.
+## Not implemented
 
-The browser suite can use separate loopback ports while the application is running. Set TEST_WEB_PORT and TEST_API_PORT when invoking `bash frontend/tests/local.sh`. The test backend uses a temporary database and accepts the selected test origin.
+- No student study. Rankings are evaluated on occupational data only.
+- No Indian qualification, licensing or labour-market data.
+- No résumé reading from scanned images.
+- No deployment. The application runs on one computer.
+- Live Gemini calls were not made in this round. Its behaviour is checked with a simulated provider.
+
+See the [method](primary_methodology.md), [results](skill_model/sk10/README.md), [review findings](improvements.md) and [verification](verification.md).

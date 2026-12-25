@@ -20,6 +20,8 @@ export interface EvidenceResponse {
     topic: EvidenceTopic;
     excerpt: string;
     similarity: number;
+    /** The statement inside the excerpt closest to the search, when the server marks one. */
+    highlight?: string | null;
     references: {
       source_file: string;
       source_field: string;

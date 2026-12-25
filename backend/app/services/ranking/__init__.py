@@ -1,4 +1,4 @@
-"""CC-SK4 ranking and inspection."""
+"""Career ranking and score inspection."""
 
 
 class ModelUnavailable(Exception):

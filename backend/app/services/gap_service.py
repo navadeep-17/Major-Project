@@ -1,6 +1,7 @@
 """Local skill comparison. Never infer student proficiency from occupational ratings."""
 
 from dataclasses import replace
+from itertools import zip_longest
 
 from backend.app.repositories.catalogue import CatalogueUnavailable, Snapshot
 from backend.app.schemas.gaps import (
@@ -11,10 +12,34 @@ from backend.app.schemas.gaps import (
     TechnicalComparison,
 )
 from backend.app.schemas.profiles import StudentProfile
+from backend.app.services.career_counts import (
+    career_counts,
+    ranked,
+    skill_priority,
+    tool_priority,
+)
 from backend.app.services.graph_service import RELATIONSHIPS, graph_from_snapshot
 from backend.app.services.skill_normalizer import reported_mapping
 
+MAX_SUGGESTED = 6
 SKILL_EDGES = {RELATIONSHIPS["essential_skills"], RELATIONSHIPS["transferable_skills"]}
+
+
+def suggest(comparisons, technical):
+    """Reported absences first, then unanswered items that matter most. Unknown is no gap."""
+    skills = sorted(comparisons, key=lambda r: r.priority.rank)
+    tools = sorted(technical, key=lambda r: r.priority.rank)
+    absent = [
+        row.element_id
+        for row in [*skills, *tools]
+        if row.status == "does_not_have_skill" and row.priority.level != "low"
+    ]
+    open_items = [
+        [r.element_id for r in rows if r.status == "unknown" and r.priority.level != "low"]
+        for rows in (skills, tools)
+    ]
+    mixed = [uid for pair in zip_longest(*open_items) for uid in pair if uid]
+    return [*absent, *mixed][:MAX_SUGGESTED]
 
 
 def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfile) -> GapAnalysis:
@@ -22,6 +47,7 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
     summary = next(item for item in snapshot.summaries if item.occupation_id == occupation_id)
     try:
         graph = graph_from_snapshot(replace(snapshot, summaries=(summary,)))
+        counts = career_counts(snapshot)
     except (OSError, ValueError, KeyError) as exc:
         raise CatalogueUnavailable("catalogue_corrupt") from exc
 
@@ -57,6 +83,8 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
     comparisons = []
     technical = []
     observed = set()
+    skill_order = []
+    tool_order = []
     for edge in graph.relationships:
         props = edge["properties"]
         if edge["type"] == "USES_SOFTWARE":
@@ -65,6 +93,10 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
             if uid in observed:
                 continue
             observed.add(uid)
+            flags = props.get("in_demand"), props.get("hot_technology")
+            tool_order.append(
+                (*tool_priority(counts, occupation_id, uid, *flags), node["name"], uid)
+            )
             answers = reports.get(uid, set())
             technical.append(
                 TechnicalComparison(
@@ -100,6 +132,13 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
         if element_id in observed or not 1 <= props["value"] <= 5:
             raise CatalogueUnavailable("catalogue_corrupt")
         observed.add(element_id)
+        skill_order.append(
+            (
+                *skill_priority(counts, occupation_id, element_id, props["value"]),
+                node["name"],
+                element_id,
+            )
+        )
         answers = reports.get(element_id, set())
         basis = "unreported"
         if answers:
@@ -122,13 +161,17 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
                 ),
             )
         )
+    for rows, order in ((comparisons, skill_order), (technical, tool_order)):
+        priorities = ranked(order)
+        for row in rows:
+            row.priority = priorities[row.element_id]
     comparisons.sort(
         key=lambda row: (-row.evidence.importance, row.name.casefold(), row.element_id)
     )
     names = {concept.element_id: concept.name for concept in snapshot.skill_concepts}
     names.update(tools)
     return GapAnalysis(
-        technical=sorted(technical, key=lambda t: (t.basis == "unreported", t.name.casefold())),
+        technical=sorted(technical, key=lambda t: (t.basis == "unreported", t.priority.rank)),
         occupation_id=occupation_id,
         title=summary.title,
         generation=snapshot.generation,
@@ -138,4 +181,5 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
         comparisons=comparisons,
         unresolved=unresolved,
         outside_evidence=[names[k] for k in reports if k not in observed],
+        suggested_goal_ids=suggest(comparisons, technical),
     )

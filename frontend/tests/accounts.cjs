@@ -1,143 +1,136 @@
 // Run against isolated loopback servers with a disposable PROFILE_DB_PATH. See docs/accounts.md.
-const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
-(async () => {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME_PATH,
-    headless: true,
-  });
-  try {
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 900 },
-    });
-    const page = await context.newPage();
-    page.setDefaultTimeout(20000);
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    const username = "e2e_" + require("node:crypto").randomUUID();
-    const pass = require("node:crypto").randomUUID(),
-      base = (process.env.TEST_ORIGIN || "http://127.0.0.1:5173") + "/#";
-    const go = (hash) => page.goto(base + hash);
-    const btn = (name) =>
-      page.getByRole("button", { name, exact: true }).first().click();
-    const wait = (t) => page.getByText(t, { exact: true }).first().waitFor();
-    const login = async (n) => {
-      await page.locator("input[name=username]").fill(username);
-      await page.locator("input[name=password]").first().fill(pass);
-      await btn(n);
-    };
-    const save = async (n) => {
-      const button = page.getByRole("button", { name: n, exact: true }).first();
-      await button.click();
-      await button.locator("..").getByText("Saved to dashboard.").waitFor();
-    };
-    page.on("dialog", (d) => d.accept());
+const { randomUUID } = require("node:crypto");
+const { run, url, fits, addSkill, openNotes, findMatches } = require("./helpers.cjs");
 
-    await go("dashboard");
-    const other = await page.context().newPage();
-    await other.goto(base + "dashboard");
-    await other
-      .getByRole("button", { name: "Create a student account" })
+run(async (browser) => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("dialog", (d) => d.accept());
+  const username = "e2e_" + randomUUID();
+  const pass = randomUUID();
+  const go = (hash) => page.goto(url("#" + hash));
+  const button = (name) =>
+    page.getByRole("button", { name, exact: true }).first();
+  const wait = (text) => page.getByText(text).first().waitFor();
+  const login = async (action) => {
+    await page.locator("input[name=username]").fill(username);
+    await page.locator("input[name=password]").first().fill(pass);
+    await button(action).click();
+  };
+  const save = async (name) => {
+    await button(name).click();
+    await page
+      .locator(".save")
+      .filter({ hasText: name })
+      .getByText("Saved to your account.")
       .waitFor();
-    await btn("Create a student account");
-    await login("Create account");
-    await other.getByRole("heading", { name: username }).waitFor();
-    await page.locator(".account-check input").check();
-    await btn("Enable storage");
-    await wait("Student profile");
-    await go("profile");
-    await page.locator(".background-fields > summary").click();
-    await page.locator("[name=interests]").fill("agriculture");
-    await page.locator(".skill-name input").fill("Writing");
-    await page
-      .locator(".skill-possession select")
-      .selectOption("does_not_have_skill");
-    await page.getByText("+ Add a skill", { exact: true }).click();
-    await page.locator(".skill-name input").last().fill("Active Listening");
-    await page
-      .locator(".skill-possession select")
-      .last()
-      .selectOption("has_skill");
-    await page.locator("button[type=submit]").click();
-    await save("Save profile");
-    await page.locator(".profile-matches").click();
-    await save("Save recommendation");
-    await save("Bookmark career");
-    await page.locator(".preview-results .plan-link").first().click();
-    await btn("Create my roadmap");
-    await save("Save roadmap");
-    console.log("saved profile, recommendation, bookmark and plan");
-    await go("dashboard");
-    await page
-      .getByText("Source match explanation", { exact: true })
-      .first()
-      .click();
-    await page
-      .getByText(/Catalogue generation/)
-      .first()
-      .waitFor();
-    await page.getByRole("button", { name: "Remove bookmark" }).waitFor();
-    const activity = page.locator(".activity");
-    await activity.locator("select").first().selectOption("completed");
-    await wait("1 of 1 activities completed");
-    await activity.locator("input").first().click();
-    await page.getByText(/1 milestones marked/).waitFor();
-    await page.locator(".account-feedback summary").first().click();
-    await page.locator("select[name=rating]").first().selectOption("4");
-    await page.locator("[name=consent]").first().check();
-    await btn("Submit feedback");
-    await wait("Feedback saved.");
-    await page.getByText("Revisit full roadmap").click();
-    for (const width of [1280, 390, 320]) {
-      await page.setViewportSize({ width, height: 844 });
-      assert(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        "overflow " + width,
-      );
-    }
-    await btn("View and edit profile");
-    assert.equal(
-      await page.locator("[name=interests]").inputValue(),
-      "agriculture",
-    );
-    // A new unsaved exploration must not replace the stored agriculture profile.
-    await page.locator("[name=field_of_study]").fill("Commerce");
-    await page.locator("[name=interests]").fill("accounting, finance");
-    await page.locator("button[type=submit]").click();
-    await page.locator(".profile-matches").click();
-    await page.locator(".preview-results > li").first().waitFor();
-    await go("dashboard");
-    await page.getByText("Interests · agriculture", { exact: true }).waitFor();
-    await btn("Sign out");
-    await other
-      .getByRole("button", { name: "Create a student account" })
-      .waitFor();
-    await other.close();
-    await login("Sign in");
-    await wait("1 of 1 activities completed");
-    await page.getByText(/1 milestones marked/).waitFor();
-    await wait("Your roadmap rating · 4/5");
-    console.log(
-      "verified progress, profile edit, feedback and responsive layout",
-    );
-    await page.getByText("Privacy and deletion").click();
-    await btn("Withdraw and delete feedback");
-    await wait("Dashboard updated.");
-    assert.equal(await page.getByText(/Your roadmap rating/).count(), 0);
-    await btn("Withdraw storage consent");
-    await wait("Choose what to keep");
-    await page.getByText("Privacy and deletion").click();
-    await page.locator("input[name=password]").fill(pass);
-    await btn("Delete account and data");
-    await wait("Create a student account");
-    assert.deepEqual(errors, []);
-    console.log("withdrawal and deletion passed");
-  } finally {
-    await browser.close();
-  }
-})().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
+  };
+
+  // Signing in on one tab reaches the other.
+  await go("dashboard");
+  const other = await context.newPage();
+  await other.goto(url("#dashboard"));
+  const signedOut = other.getByRole("button", {
+    name: "Create a student account",
+  });
+  await signedOut.waitFor();
+  await button("Create a student account").click();
+  await login("Create account");
+  await other.getByRole("heading", { name: username }).waitFor();
+
+  // An account alone stores nothing about the student. Saving is a separate choice.
+  await page.getByRole("heading", { name: "Choose what to keep" }).waitFor();
+  await go("profile");
+  await page.getByRole("link", { name: /Turn on saving to save my profile/ }).click();
+  await page.locator("input[name=storage]").check();
+  await button("Turn on saving").click();
+  await page.getByRole("heading", { name: "Student profile" }).waitFor();
+
+  await go("profile");
+  await openNotes(page, "Interests and goals");
+  await page.locator("[name=interests]").fill("agriculture");
+  await addSkill(page, "Writing", "Not yet");
+  await addSkill(page, "Active Listening");
+  await save("Save my profile");
+  await findMatches(page);
+  await save("Save this match");
+  await save("Bookmark career");
+  await page.getByRole("link", { name: "Plan learning" }).click();
+  // Any one goal is enough for a plan.
+  await page.locator(".goal-list").first().waitFor();
+  for (const box of await page.locator(".goals input:checked").all())
+    await box.uncheck();
+  await page
+    .locator(".goals label:visible")
+    .filter({ hasText: "Writing" })
+    .getByRole("checkbox")
+    .check();
+  await button("Create my roadmap").click();
+  await save("Save roadmap");
+  console.log("saved profile, match, bookmark and plan");
+
+  await go("dashboard");
+  await page.getByText("What linked you to this career").click();
+  await wait(/Catalogue generation/);
+  await button("Remove bookmark").waitFor();
+  const activity = page.locator(".activity");
+  const total = await activity.count();
+  await activity.locator("select").first().selectOption("completed");
+  const done = new RegExp(`1 of ${total} steps? completed`);
+  await wait(done);
+  await activity.locator("input").first().click();
+  await wait(/1 goal reached/);
+  const feedback = page.locator(".feedback").first();
+  await feedback.locator("summary").click();
+  await feedback.locator("select[name=rating]").selectOption("4");
+  await feedback.locator("[name=consent]").check();
+  await button("Send feedback").click();
+  await wait("Feedback saved.");
+  await fits(page, "account");
+
+  await button("View and edit profile").click();
+  await openNotes(page, "Interests and goals");
+  assert.equal(
+    await page.locator("[name=interests]").inputValue(),
+    "agriculture",
+  );
+  assert.equal(await page.locator("[data-group=does_not_have_skill] [data-skill=Writing]").count(), 1);
+  // A new unsaved exploration must not replace the stored agriculture profile.
+  await openNotes(page, "Education");
+  await page.locator("[name=field_of_study]").fill("Commerce");
+  await page.locator("[name=interests]").fill("accounting, finance");
+  await findMatches(page);
+  await go("dashboard");
+  await page
+    .locator(".facts div")
+    .filter({ hasText: "Interests" })
+    .getByText("agriculture", { exact: true })
+    .waitFor();
+  await button("Sign out").click();
+  await signedOut.waitFor();
+  await other.close();
+  await login("Sign in");
+  await wait(done);
+  await wait(/1 goal reached/);
+  await wait("Your rating of this plan: 4 out of 5");
+  console.log("verified progress, profile edit, feedback and responsive layout");
+
+  await page.getByText("Privacy and deletion").click();
+  await button("Withdraw and delete feedback").click();
+  await wait("Your account is updated.");
+  assert.equal(await page.getByText(/Your rating of/).count(), 0);
+  await button("Turn off saving and delete my data").click();
+  await page.getByRole("heading", { name: "Choose what to keep" }).waitFor();
+  await page.getByText("Privacy and deletion").click();
+  await page.locator("input[name=password]").fill(pass);
+  await button("Delete account and data").click();
+  await button("Create a student account").waitFor();
+  assert.deepEqual(errors, []);
+  console.log("withdrawal and deletion passed");
 });

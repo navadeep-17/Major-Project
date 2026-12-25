@@ -16,7 +16,9 @@ class SkillCandidate(Schema):
     element_id: str
     name: str
     description: str | None
-    match: Literal["semantic", "reviewed_alias", "exact_name", "token_overlap", "text_similarity"]
+    match: Literal[
+        "exact_name", "reviewed_alias", "completion", "semantic", "token_overlap", "text_similarity"
+    ]
 
 
 class SkillMapping(Schema):

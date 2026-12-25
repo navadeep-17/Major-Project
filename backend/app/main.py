@@ -66,7 +66,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.state.settings = settings
     application.state.catalogue = CatalogueRepository(settings.catalogue_path)
-    application.state.embedding_path = settings.embedding_path
     application.state.chroma_path = settings.chroma_path
     application.add_middleware(ScopedCORS, origins=settings.allowed_origins)
 
@@ -75,9 +74,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=503, content={"detail": "Local storage unavailable."})
 
     @application.middleware("http")
-    async def no_store(request: Request, call_next):
+    async def safe_headers(request: Request, call_next):
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
     @application.exception_handler(RequestValidationError)

@@ -18,7 +18,7 @@
     "activity": "Write a script to summarize a small public dataset.",
     "milestone": "Run the script on three inputs and compare each output with a hand calculation.",
     "reviewed_at": "2026-12-23T05:12:34.154863Z",
-    "verified_at": "2026-12-23T05:16:43.538989Z"
+    "verified_at": "2026-12-25T15:34:40.933735Z"
   },
   {
     "id": "mit-data",
@@ -41,7 +41,7 @@
     "activity": "Model a decision with two alternative strategies in Python.",
     "milestone": "Compare both strategies on three scenarios and document one limitation.",
     "reviewed_at": "2026-12-23T05:12:34.154916Z",
-    "verified_at": "2026-12-23T05:16:43.539079Z"
+    "verified_at": "2026-12-25T15:34:40.933760Z"
   },
   {
     "id": "mit-calculus",
@@ -62,7 +62,7 @@
     "activity": "Practice differentiation and integration using the problem sets.",
     "milestone": "Check five worked answers against the solutions and explain one correction.",
     "reviewed_at": "2026-12-23T05:12:34.154917Z",
-    "verified_at": "2026-12-23T05:16:43.539087Z"
+    "verified_at": "2026-12-25T15:34:40.933762Z"
   },
   {
     "id": "python-tutorial",
@@ -83,8 +83,8 @@
     "hours": null,
     "activity": "Use Python collections and functions to reorganize sample records.",
     "milestone": "Demonstrate two functions with three passing checks each.",
-    "reviewed_at": "2026-12-24T08:27:39.875075+00:00",
-    "verified_at": "2026-12-24T08:27:39.875075+00:00"
+    "reviewed_at": "2026-12-24T08:27:39.875075Z",
+    "verified_at": "2026-12-25T15:34:40.933763Z"
   },
   {
     "id": "bus208",
@@ -105,7 +105,7 @@
     "activity": "Prepare a team plan for a student project.",
     "milestone": "Assign three responsibilities and justify two delegation choices.",
     "reviewed_at": "2026-12-23T05:12:34.154919Z",
-    "verified_at": "2026-12-23T05:16:43.539095Z"
+    "verified_at": "2026-12-25T15:34:40.933764Z"
   },
   {
     "id": "phil102",
@@ -126,7 +126,7 @@
     "activity": "Analyze an argument in a public article.",
     "milestone": "Identify the conclusion, two premises and one counterargument.",
     "reviewed_at": "2026-12-23T05:12:34.154920Z",
-    "verified_at": "2026-12-23T05:16:43.539100Z"
+    "verified_at": "2026-12-25T15:34:40.933764Z"
   },
   {
     "id": "comm101",
@@ -147,7 +147,7 @@
     "activity": "Prepare a talk explaining a concept from your field.",
     "milestone": "Deliver a three-minute talk and note two revisions after listening back.",
     "reviewed_at": "2026-12-23T05:12:34.154921Z",
-    "verified_at": "2026-12-23T05:16:43.539109Z"
+    "verified_at": "2026-12-25T15:34:40.933765Z"
   },
   {
     "id": "engl101",
@@ -168,7 +168,7 @@
     "activity": "Draft a short explanation for a non-specialist reader.",
     "milestone": "Keep two drafts and annotate three edits that improve clarity.",
     "reviewed_at": "2026-12-23T05:12:34.154922Z",
-    "verified_at": "2026-12-23T05:16:43.539114Z"
+    "verified_at": "2026-12-25T15:34:40.933765Z"
   },
   {
     "id": "prdv227",
@@ -189,7 +189,7 @@
     "activity": "Map the tasks for a team project.",
     "milestone": "Identify three handoffs and document the owner of each one.",
     "reviewed_at": "2026-12-23T05:12:34.154922Z",
-    "verified_at": "2026-12-23T05:16:43.539119Z"
+    "verified_at": "2026-12-25T15:34:40.933766Z"
   },
   {
     "id": "bus202",
@@ -210,7 +210,7 @@
     "activity": "Compare two fictional project budgets.",
     "milestone": "Produce a balanced budget and explain two allocation choices.",
     "reviewed_at": "2026-12-23T05:12:34.154923Z",
-    "verified_at": "2026-12-23T05:16:43.539123Z"
+    "verified_at": "2026-12-25T15:34:40.933766Z"
   },
   {
     "id": "mit-writing",
@@ -231,7 +231,7 @@
     "activity": "Explain a scientific finding to a general audience.",
     "milestone": "Write a 300-word summary and check two factual claims against the original source.",
     "reviewed_at": "2026-12-23T05:12:34.154924Z",
-    "verified_at": "2026-12-23T05:16:43.539127Z"
+    "verified_at": "2026-12-25T15:34:40.933767Z"
   },
   {
     "id": "mit-negotiation",
@@ -252,7 +252,7 @@
     "activity": "Outline a negotiation around a shared public resource.",
     "milestone": "List two competing interests and propose two options addressing both.",
     "reviewed_at": "2026-12-23T05:12:34.154924Z",
-    "verified_at": "2026-12-23T05:16:43.539131Z"
+    "verified_at": "2026-12-25T15:34:40.933768Z"
   },
   {
     "id": "google-writing",
@@ -273,7 +273,7 @@
     "activity": "Work through the pre-class lessons and revise a technical explanation.",
     "milestone": "Show three before-and-after edits and explain how each improves clarity.",
     "reviewed_at": "2026-12-23T05:16:28.197638Z",
-    "verified_at": "2026-12-23T05:16:43.539135Z"
+    "verified_at": "2026-12-25T15:34:40.933768Z"
   },
   {
     "id": "prdv005",
@@ -294,7 +294,7 @@
     "activity": "Track your study sessions and identify distractions.",
     "milestone": "Compare planned and actual time across five days and adjust one habit.",
     "reviewed_at": "2026-12-23T05:12:34.154926Z",
-    "verified_at": "2026-12-23T05:16:43.539139Z"
+    "verified_at": "2026-12-25T15:34:40.933768Z"
   },
   {
     "id": "bio101",
@@ -315,7 +315,7 @@
     "activity": "Choose a cellular process and formulate a testable question about it.",
     "milestone": "Draw a model labeling three components and describe one testable prediction.",
     "reviewed_at": "2026-12-23T05:12:34.154927Z",
-    "verified_at": "2026-12-23T05:16:43.539142Z"
+    "verified_at": "2026-12-25T15:34:40.933769Z"
   },
   {
     "id": "listening",
@@ -336,7 +336,7 @@
     "activity": "Practice paraphrasing during a conversation with a willing partner.",
     "milestone": "Check two paraphrases with your partner and note one improvement.",
     "reviewed_at": "2026-12-23T05:12:34.154927Z",
-    "verified_at": "2026-12-23T05:16:43.539146Z"
+    "verified_at": "2026-12-25T15:34:40.933770Z"
   },
   {
     "id": "decisions",
@@ -357,13 +357,13 @@
     "activity": "Compare possible responses to a team decision.",
     "milestone": "Write down three options, two criteria and the reasons for your choice.",
     "reviewed_at": "2026-12-23T05:16:28.197638Z",
-    "verified_at": "2026-12-23T05:16:43.539169Z"
+    "verified_at": "2026-12-25T15:34:40.933770Z"
   },
   {
     "id": "postgres-tutorial",
     "title": "Part I. Tutorial",
-    "url": "https://www.postgresql.org/docs/current/tutorial.html",
     "provider": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/tutorial.html",
     "skill_ids": [
       "sw:2.E.6.j:cc52d03280b7034c8e3653d2748ebd489a873ef4bbc89cb187fbfcabfbbf6873"
     ],
@@ -377,14 +377,14 @@
     "hours": null,
     "activity": "Create two related tables and run a join.",
     "milestone": "Explain the rows returned by the join.",
-    "reviewed_at": "2026-12-24T08:27:39.875075+00:00",
-    "verified_at": "2026-12-24T08:27:39.875075+00:00"
+    "reviewed_at": "2026-12-24T08:27:39.875075Z",
+    "verified_at": "2026-12-25T15:34:40.933770Z"
   },
   {
     "id": "django-intro",
     "title": "Writing your first Django app, part 1",
-    "url": "https://docs.djangoproject.com/en/5.2/intro/tutorial01/",
     "provider": "Django Software Foundation",
+    "url": "https://docs.djangoproject.com/en/5.2/intro/tutorial01/",
     "skill_ids": [
       "sw:2.E.7.h:4445d918dfcf1af804b749eeee4835dccfd27c06b6828533be827473ff63439f"
     ],
@@ -398,14 +398,14 @@
     "hours": null,
     "activity": "Create a local project and connect a view to a URL.",
     "milestone": "Demonstrate a successful local request and explain its route.",
-    "reviewed_at": "2026-12-24T08:27:39.875075+00:00",
-    "verified_at": "2026-12-24T08:27:39.875075+00:00"
+    "reviewed_at": "2026-12-24T08:27:39.875075Z",
+    "verified_at": "2026-12-25T15:34:40.933771Z"
   },
   {
     "id": "matlab-onramp",
     "title": "MATLAB Onramp",
-    "url": "https://matlabacademy.mathworks.com/details/matlab-onramp/gettingstarted",
     "provider": "MathWorks",
+    "url": "https://matlabacademy.mathworks.com/details/matlab-onramp/gettingstarted",
     "skill_ids": [
       "sw:2.E.9.d:34394c7b311506aed100302f1ba570babdbcfc7d93a24a3ec97ae10193f31682"
     ],
@@ -419,14 +419,14 @@
     "hours": null,
     "activity": "Use a vector of engineering measurements and plot the values.",
     "milestone": "Explain the axes and verify one calculated value.",
-    "reviewed_at": "2026-12-24T08:27:39.875075+00:00",
-    "verified_at": "2026-12-24T08:27:39.875075+00:00"
+    "reviewed_at": "2026-12-24T08:27:39.875075Z",
+    "verified_at": "2026-12-25T15:34:40.933771Z"
   },
   {
     "id": "ngspice-guide",
     "title": "ngspice tutorial for beginners",
-    "url": "https://ngspice.sourceforge.io/ngspice-tutorial.html",
     "provider": "ngspice",
+    "url": "https://ngspice.sourceforge.io/ngspice-tutorial.html",
     "skill_ids": [
       "sw:2.E.9.d:4165d8f2f52e233b7169b612fd1af24f458ccbc092abd8ead9e2cf94527bf0e0"
     ],
@@ -440,7 +440,885 @@
     "hours": null,
     "activity": "Run a simple circuit simulation and inspect the output.",
     "milestone": "Compare one voltage with a hand calculation.",
-    "reviewed_at": "2026-12-24T08:27:39.875075+00:00",
-    "verified_at": "2026-12-24T08:27:39.875075+00:00"
+    "reviewed_at": "2026-12-24T08:27:39.875075Z",
+    "verified_at": "2026-12-25T15:34:40.933771Z"
+  },
+  {
+    "id": "reading",
+    "title": "5.2 Effective Reading Strategies",
+    "provider": "OpenStax",
+    "url": "https://openstax.org/books/college-success/pages/5-2-effective-reading-strategies",
+    "skill_ids": [
+      "2.A.1.a"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": 0.42,
+    "activity": "Read one long article from your field using the strategies.",
+    "milestone": "Write a five-sentence summary from memory, then correct it against the article.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933772Z"
+  },
+  {
+    "id": "learning-choices",
+    "title": "2.6 Applying What You Know about Learning",
+    "provider": "OpenStax",
+    "url": "https://openstax.org/books/college-success/pages/2-6-applying-what-you-know-about-learning",
+    "skill_ids": [
+      "2.A.2.c"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": 0.28,
+    "activity": "Choose two different ways to learn the same short topic.",
+    "milestone": "Teach the topic to someone, then note which method helped more and why.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933772Z"
+  },
+  {
+    "id": "metacognition",
+    "title": "7.6 Metacognition",
+    "provider": "OpenStax",
+    "url": "https://openstax.org/books/college-success/pages/7-6-metacognition",
+    "skill_ids": [
+      "2.A.2.b"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": 0.32,
+    "activity": "After a class, write what the new idea changes about a problem you are working on.",
+    "milestone": "Keep three such notes and mark one decision that you changed.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933772Z"
+  },
+  {
+    "id": "appraisal",
+    "title": "8.1 Performance Appraisal Systems",
+    "provider": "OpenStax",
+    "url": "https://openstax.org/books/organizational-behavior/pages/8-1-performance-appraisal-systems",
+    "skill_ids": [
+      "2.A.2.d"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Set two measurable targets for a group project and check them weekly.",
+    "milestone": "Record two checks and one correction that you made because of them.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933773Z"
+  },
+  {
+    "id": "perceiving",
+    "title": "Perceiving Others",
+    "provider": "Colorado Community Colleges Online",
+    "url": "https://pressbooks.ccconline.org/accinterpersonal/chapter/perceiving-others/",
+    "skill_ids": [
+      "2.B.1.a"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Describe a recent misunderstanding from the other person’s point of view.",
+    "milestone": "List two explanations for their reaction and one question that would test them.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933773Z"
+  },
+  {
+    "id": "bus107",
+    "title": "Customer Service",
+    "provider": "Saylor University",
+    "url": "https://learn.saylor.org/course/bus107",
+    "skill_ids": [
+      "2.B.1.f"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free learning with an account. Check any separate credit or proctoring fees.",
+    "cost_inr": 0,
+    "certification": "free",
+    "hours": 26.0,
+    "activity": "Watch how a campus or local service desk handles requests.",
+    "milestone": "Write one response to a difficult request and say how it meets the person’s need.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933774Z"
+  },
+  {
+    "id": "bus403",
+    "title": "Negotiations and Conflict Management",
+    "provider": "Saylor University",
+    "url": "https://learn.saylor.org/course/bus403",
+    "skill_ids": [
+      "2.B.1.d",
+      "2.B.1.c"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free learning with an account. Check any separate credit or proctoring fees.",
+    "cost_inr": 0,
+    "certification": "free",
+    "hours": 24.0,
+    "activity": "Prepare a request that needs another person to change their mind.",
+    "milestone": "Write their likely objection, your answer to it, and one compromise.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933774Z"
+  },
+  {
+    "id": "bus300",
+    "title": "Operations Management",
+    "provider": "Saylor University",
+    "url": "https://learn.saylor.org/course/bus300",
+    "skill_ids": [
+      "2.B.5.c"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free learning with an account. Check any separate credit or proctoring fees.",
+    "cost_inr": 0,
+    "certification": "free",
+    "hours": 38.0,
+    "activity": "List the materials and equipment that a student event needs.",
+    "milestone": "Make a schedule that shows when each item is needed and what happens if one is late.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933774Z"
+  },
+  {
+    "id": "mit-teaching",
+    "title": "Teaching College-Level Science and Engineering",
+    "provider": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/5-95j-teaching-college-level-science-and-engineering-fall-2015/pages/syllabus/",
+    "skill_ids": [
+      "2.B.1.e"
+    ],
+    "kind": "course",
+    "difficulty": "Graduate",
+    "prerequisites": "There are no prerequisites for this course, according to MIT.",
+    "requires": [],
+    "access": "Free open course materials. External readings may have separate costs.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Plan a ten-minute lesson on one idea from your field.",
+    "milestone": "Teach it, ask two questions that check understanding, and revise one part.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933775Z"
+  },
+  {
+    "id": "mit-systems",
+    "title": "Fundamentals of Systems Engineering",
+    "provider": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/16-842-fundamentals-of-systems-engineering-fall-2015/pages/syllabus/",
+    "skill_ids": [
+      "2.B.4.g",
+      "2.B.4.h"
+    ],
+    "kind": "course",
+    "difficulty": "Graduate",
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free open course materials. External readings may have separate costs.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Draw the parts and connections of a system you use every week.",
+    "milestone": "Name three measures of how well it works and predict the effect of one change.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933775Z"
+  },
+  {
+    "id": "mit-product",
+    "title": "Product Design and Development",
+    "provider": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/courses/15-783j-product-design-and-development-spring-2006/pages/syllabus/",
+    "skill_ids": [
+      "2.B.3.a",
+      "2.B.3.b"
+    ],
+    "kind": "course",
+    "difficulty": "Graduate",
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free open course materials. External readings may have separate costs.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Interview two people about a tool that frustrates them.",
+    "milestone": "Turn what they said into three requirements and sketch one design that meets them.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933775Z"
+  },
+  {
+    "id": "nist-control",
+    "title": "Process or Product Monitoring and Control",
+    "provider": "NIST",
+    "url": "https://www.itl.nist.gov/div898/handbook/pmc/pmc.htm",
+    "skill_ids": [
+      "2.B.3.m",
+      "2.B.3.g"
+    ],
+    "kind": "documentation",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Record one repeated measurement, such as a daily temperature, for two weeks.",
+    "milestone": "Plot a control chart and say whether any point needs action.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933776Z"
+  },
+  {
+    "id": "cs101",
+    "title": "Introduction to Programming I",
+    "provider": "Saylor University",
+    "url": "https://learn.saylor.org/course/cs101",
+    "skill_ids": [
+      "2.B.3.e",
+      "sw:2.E.7.e:bdeb8050825fab116acc0fa06796983789cb998ed374568b6dd7776f77074401"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free learning with an account. Check any separate credit or proctoring fees.",
+    "cost_inr": 0,
+    "certification": "free",
+    "hours": 26.0,
+    "activity": "Write a small Java program that solves a problem from another subject.",
+    "milestone": "Show that it gives the right answer for three inputs, including one edge case.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933776Z"
+  },
+  {
+    "id": "cs105",
+    "title": "Introduction to Python",
+    "provider": "Saylor University",
+    "url": "https://learn.saylor.org/course/cs105",
+    "skill_ids": [
+      "2.B.3.e",
+      "sw:2.E.7.e:18885f27b5af9012df19e496460f9294d5ab76128824c6f993787004f6d9a7db"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": "None. Saylor describes it as for people with no or very little programming experience.",
+    "requires": [],
+    "access": "Free learning with an account. Check any separate credit or proctoring fees.",
+    "cost_inr": 0,
+    "certification": "free",
+    "hours": 41.0,
+    "activity": "Write a script that cleans up a small file of your own.",
+    "milestone": "Run it on three files and check each result by hand.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933776Z"
+  },
+  {
+    "id": "cs107",
+    "title": "C++ Programming",
+    "provider": "Saylor University",
+    "url": "https://learn.saylor.org/course/cs107",
+    "skill_ids": [
+      "2.B.3.e",
+      "sw:2.E.7.e:f1deb75fa21d3c47a6e7a45967b79fad2d053947066dc95322c5bcee1e9fe21c"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": "None. Saylor describes it as for all backgrounds, including people new to programming.",
+    "requires": [],
+    "access": "Free learning with an account. Check any separate credit or proctoring fees.",
+    "cost_inr": 0,
+    "certification": "free",
+    "hours": 15.0,
+    "activity": "Write a C++ program that reads numbers and reports their average.",
+    "milestone": "Handle an empty list and one wrong entry without a crash.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933777Z"
+  },
+  {
+    "id": "workplace-software",
+    "title": "Workplace Software and Skills",
+    "provider": "OpenStax",
+    "url": "https://openstax.org/books/workplace-software-skills/pages/preface",
+    "skill_ids": [
+      "sw:2.E.1.k:c9b4cb6697e64a6a9e2cd2d1af1a3573d48dc7ed117b08122dffa538997dc037",
+      "sw:2.E.4.d:0392a043f080325bf4685a9e1fcf2c120505ed7e158293f759ef94deb7a0d2ab"
+    ],
+    "kind": "guide",
+    "difficulty": "Introductory",
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free to read online. Printed copies and the software itself cost extra.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Write a two-page report with headings, a table and a chart.",
+    "milestone": "Ask someone to find one fact in it within a minute, then fix what slowed them.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933777Z"
+  },
+  {
+    "id": "excel-training",
+    "title": "Excel video training",
+    "provider": "Microsoft Support",
+    "url": "https://support.microsoft.com/en-us/excel/excel-video-training",
+    "skill_ids": [
+      "sw:2.E.4.i:654a61e7ae7d88bfdde11b7c212030231fd50e6102ace359839ba268bc87f2d0"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public page. The software itself may need a licence.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Build a monthly budget with totals and one chart.",
+    "milestone": "Change one input and explain every cell that changes.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933777Z"
+  },
+  {
+    "id": "powerpoint-training",
+    "title": "PowerPoint for Windows training",
+    "provider": "Microsoft Support",
+    "url": "https://support.microsoft.com/en-us/powerpoint/powerpoint-for-windows-training",
+    "skill_ids": [
+      "sw:2.E.4.f:97683fd67f2a3d343b41d1b331e5da6ba40f1c0b243dc86dafde812c9749ee92"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public page. The software itself may need a licence.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Make five slides that explain one idea from your field.",
+    "milestone": "Present them in three minutes without reading the slides aloud.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933778Z"
+  },
+  {
+    "id": "outlook-training",
+    "title": "Outlook training",
+    "provider": "Microsoft Support",
+    "url": "https://support.microsoft.com/en-us/outlook/outlook-training",
+    "skill_ids": [
+      "sw:2.E.16.a:2f83b6ede8a1a4d65fa5aca5599df759ffa89587a5429c0f5a008acef2b23934",
+      "sw:2.E.4.d:2f83b6ede8a1a4d65fa5aca5599df759ffa89587a5429c0f5a008acef2b23934",
+      "sw:2.E.16.a:cdf7fde3733f7ef4163c63ee7df191652b55e330868e0106723678a6404fb6d8"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public page. The software itself may need a licence.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Set up folders and one rule for your own mail.",
+    "milestone": "Send a meeting request that states the purpose, time and preparation.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933778Z"
+  },
+  {
+    "id": "access-training",
+    "title": "Access video training",
+    "provider": "Microsoft Support",
+    "url": "https://support.microsoft.com/en-us/access/access-video-training",
+    "skill_ids": [
+      "sw:2.E.6.f:b78d1b9354b6a1cf59be38e3b85db98ad02a8539199f7e50133bf3abd3731e23"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public page. The software itself may need a licence.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Create a database with two related tables.",
+    "milestone": "Write one query that uses both tables and check its result by hand.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933779Z"
+  },
+  {
+    "id": "csharp-first",
+    "title": "Write your first code using C#",
+    "provider": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-1/",
+    "skill_ids": [
+      "sw:2.E.7.e:040228846ead4a4195145fe089343cb0894d00a9380176a41a8f6c5ee70b4824"
+    ],
+    "kind": "course",
+    "difficulty": "Beginner",
+    "prerequisites": "None, according to Microsoft.",
+    "requires": [],
+    "access": "Free public course.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Write a C# program that formats a short receipt.",
+    "milestone": "Change the inputs twice and check that the totals stay right.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933779Z"
+  },
+  {
+    "id": "power-bi-start",
+    "title": "Get Started Building With Power BI",
+    "provider": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-power-bi/",
+    "skill_ids": [
+      "sw:2.E.6.m:1b4d85deb547367cdc580aeb5b7cc93ece210015029100e6ae54ed1de3f8351c"
+    ],
+    "kind": "course",
+    "difficulty": "Beginner",
+    "prerequisites": "None, according to Microsoft.",
+    "requires": [],
+    "access": "Free public course. The software itself may need a licence.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Build one report page from a small public dataset.",
+    "milestone": "State one finding and the chart that supports it.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933779Z"
+  },
+  {
+    "id": "azure-concepts",
+    "title": "Introduction to Cloud Infrastructure: Describe Cloud Concepts",
+    "provider": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
+    "skill_ids": [
+      "sw:2.E.7.b:686c42f95bf6fbbc7fcc77fd51bc8f66a8cf1af94a30eee721b07fda395dea31"
+    ],
+    "kind": "course",
+    "difficulty": "Beginner",
+    "prerequisites": "Basic familiarity with IT terms and concepts.",
+    "requires": [],
+    "access": "Free public course. Cloud services can charge for use.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Compare running a small website on your own computer and in the cloud.",
+    "milestone": "Explain two benefits and one cost of the cloud choice.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933779Z"
+  },
+  {
+    "id": "sql-language",
+    "title": "The SQL Language",
+    "provider": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+    "skill_ids": [
+      "sw:2.E.6.f:d59fde2fcc7272efd8145e62ec7670639707a6d032e4de94d351e19d157daf79"
+    ],
+    "kind": "documentation",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. Local setup is separate.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Create two small tables and answer a question by joining them.",
+    "milestone": "Predict the rows before you run the query, then explain any difference.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933780Z"
+  },
+  {
+    "id": "r-intro",
+    "title": "An Introduction to R",
+    "provider": "The R Project",
+    "url": "https://cran.r-project.org/doc/manuals/r-release/R-intro.html",
+    "skill_ids": [
+      "sw:2.E.7.e:8c2574892063f995fdf756bce07f46c1a5193e54cd52837ed91e32008ccf41ac"
+    ],
+    "kind": "documentation",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. Local setup is separate.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Work through the sample session, then summarise a small dataset.",
+    "milestone": "Report one mean and one plot, and say what the plot shows.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933780Z"
+  },
+  {
+    "id": "linux-shell",
+    "title": "The Linux command line for beginners",
+    "provider": "Canonical",
+    "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+    "skill_ids": [
+      "sw:2.E.13.c:4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": "No prior knowledge is assumed, according to the page.",
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Create, move and search files using only the terminal.",
+    "milestone": "Write down five commands and what each one changed.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933781Z"
+  },
+  {
+    "id": "git-tutorial",
+    "title": "gittutorial",
+    "provider": "Git Project",
+    "url": "https://git-scm.com/docs/gittutorial",
+    "skill_ids": [
+      "sw:2.E.5.c:b949c922b6ef9ffbf41eb853b99578624ca6f6475c4f13abe2995484b0348e5c"
+    ],
+    "kind": "documentation",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. The page estimates one to two hours for people new to Git.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": 2.0,
+    "activity": "Track a small project with at least four commits.",
+    "milestone": "Restore an earlier version and explain how you found it.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933781Z"
+  },
+  {
+    "id": "mdn-html",
+    "title": "Structuring content with HTML",
+    "provider": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content",
+    "skill_ids": [
+      "sw:2.E.7.h:fe395edc3ebbabb21c154a16420a23deb38e04c0ef26a59d87f600a1182dae61"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": "Basic computer use and a basic work environment. No earlier HTML knowledge is needed.",
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Build a page about one of your projects.",
+    "milestone": "Check that headings, links and image descriptions make sense without styling.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933782Z"
+  },
+  {
+    "id": "mdn-css",
+    "title": "CSS styling basics",
+    "provider": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics",
+    "skill_ids": [
+      "sw:2.E.7.h:96fd43f32d882565a65b453b9f25adb64e4d6a6acb343155bf8ea87c8e569264"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": "Familiarity with HTML.",
+    "requires": [
+      "mdn-html"
+    ],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Style your page so it reads well on a phone and a laptop.",
+    "milestone": "Explain which rule wins in one case where two rules conflict.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933782Z"
+  },
+  {
+    "id": "mdn-js",
+    "title": "Dynamic scripting with JavaScript",
+    "provider": "MDN Web Docs",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting",
+    "skill_ids": [
+      "sw:2.E.7.h:b27ad06d123c6145fba7e9217a4cfbf2488b4743810ed8c8ff14ad01a5bbe515"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": "HTML and the basic fundamentals of CSS.",
+    "requires": [
+      "mdn-css"
+    ],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Add one interactive feature to your page.",
+    "milestone": "Show what happens with a normal input and with a wrong one.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933782Z"
+  },
+  {
+    "id": "arcgis-online",
+    "title": "Get started with ArcGIS Online",
+    "provider": "Esri",
+    "url": "https://learn.arcgis.com/en/projects/get-started-with-arcgis-online/",
+    "skill_ids": [
+      "sw:2.E.8.h:704d0e44a7318f9840e4cf8aa04c324a3f9ae13ea3d096c285a5fec16d6f7bc7",
+      "sw:2.E.16.e:704d0e44a7318f9840e4cf8aa04c324a3f9ae13ea3d096c285a5fec16d6f7bc7",
+      "sw:2.E.9.d:704d0e44a7318f9840e4cf8aa04c324a3f9ae13ea3d096c285a5fec16d6f7bc7",
+      "sw:2.E.8.h:7e4c422d035e2b51a8d334d700fc080578fa2697325fc4d9ec1366a4d39cf6dd"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free to follow without an account. Saving the map needs a free public account.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Map one public dataset about your area.",
+    "milestone": "State one pattern that the map shows and one thing it cannot show.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933782Z"
+  },
+  {
+    "id": "sas-essentials",
+    "title": "SAS® Programming 1: Essentials",
+    "provider": "SAS Institute",
+    "url": "https://learn.sas.com/course/view.php?id=118",
+    "skill_ids": [
+      "sw:2.E.9.d:a9d35ae9c3c32b5e42ddaefc88d026bf2ecf55ec56396ff0bdc6ce37f3886a18"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": "Experience using computer software. No earlier SAS experience is needed.",
+    "requires": [],
+    "access": "The page does not state a price. It lists about three hours of lessons plus practice.",
+    "cost_inr": null,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Read a small table into SAS and summarise one column.",
+    "milestone": "Check the summary against a hand calculation.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933783Z"
+  },
+  {
+    "id": "tableau-start",
+    "title": "Get Started with Tableau Desktop",
+    "provider": "Tableau",
+    "url": "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm",
+    "skill_ids": [
+      "sw:2.E.6.m:e86755d376aa8ebe9a236a2d5783c46ef5ca2437a9fafe90001d4df7b278e8cd"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. The software is separate. The page suggests one to three hours.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": 3.0,
+    "activity": "Follow the tutorial, then repeat one view with your own data.",
+    "milestone": "Explain one choice that makes the chart easier to read.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933783Z"
+  },
+  {
+    "id": "salesforce-admin",
+    "title": "Admin Beginner",
+    "provider": "Salesforce Trailhead",
+    "url": "https://trailhead.salesforce.com/content/learn/trails/force_com_admin_beginner",
+    "skill_ids": [
+      "sw:2.E.6.c:1ef1cd781815154d0d0c3256df6e73d36b3a5cb1e8763ad07e47218b2c209ac9"
+    ],
+    "kind": "course",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free training, according to Trailhead. Progress needs an account.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": 7.33,
+    "activity": "Model the contacts and requests of a student club.",
+    "milestone": "Show one record that links a person to a request.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933783Z"
+  },
+  {
+    "id": "pandas-intro",
+    "title": "10 minutes to pandas",
+    "provider": "pandas",
+    "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+    "skill_ids": [
+      "sw:2.E.6.f:ae4863bdae026314d5994730ad24730434f256c274d8431c53ed537393992be6"
+    ],
+    "kind": "documentation",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. Local setup is separate.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Load a small table and compare two groups.",
+    "milestone": "Check one group result by hand.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933784Z"
+  },
+  {
+    "id": "numpy-basics",
+    "title": "NumPy: the absolute basics for beginners",
+    "provider": "NumPy",
+    "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+    "skill_ids": [
+      "sw:2.E.6.f:20f3bd11a0565a60adc35f9199e889c70eb841db6935eb8143827978bdba316a"
+    ],
+    "kind": "documentation",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. Local setup is separate.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Store a set of measurements in an array and summarise them.",
+    "milestone": "Predict the shape of two results before you print them.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933784Z"
+  },
+  {
+    "id": "tensorflow-start",
+    "title": "TensorFlow 2 quickstart for beginners",
+    "provider": "TensorFlow",
+    "url": "https://www.tensorflow.org/tutorials/quickstart/beginner",
+    "skill_ids": [
+      "sw:2.E.9.d:90cf7bd8432d0199fb2b3450ca06d299a93f0d2f35c36d259e35268cff57f18b"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Run the example, then change one layer.",
+    "milestone": "Compare the accuracy before and after, and say if the change is worth it.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933784Z"
+  },
+  {
+    "id": "pytorch-basics",
+    "title": "Learn the Basics",
+    "provider": "PyTorch",
+    "url": "https://docs.pytorch.org/tutorials/beginner/basics/intro.html",
+    "skill_ids": [
+      "sw:2.E.6.f:03312bee2e657c9ed7249268b32925e7997647c62ffb3ce56d1cc6e61404fa41"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": "Basic familiarity with Python and deep learning concepts.",
+    "requires": [],
+    "access": "Free public reading.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Run the full example, then change one training setting.",
+    "milestone": "Compare the two results and explain the difference.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933785Z"
+  },
+  {
+    "id": "docker-start",
+    "title": "Get started with Docker containers",
+    "provider": "Docker",
+    "url": "https://docs.docker.com/learn/paths/get-started-with-docker-containers/",
+    "skill_ids": [
+      "sw:2.E.10.a:e6169e958b37ce8662817b0f3e0bf450a174742fafc527800e67f430738b4b63"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. Local setup is separate.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": 1.28,
+    "activity": "Run one small app in a container.",
+    "milestone": "Delete the container, start it again and show that the data is still there.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933785Z"
+  },
+  {
+    "id": "kubernetes-basics",
+    "title": "Learn Kubernetes Basics",
+    "provider": "Kubernetes",
+    "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+    "skill_ids": [
+      "sw:2.E.10.a:a37d07fe30048d3ae9db9a02c8c16da029bb44a586c5adaea2a1ce7be2c9d904"
+    ],
+    "kind": "guide",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. Local setup is separate.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Deploy the sample app on a local cluster.",
+    "milestone": "Update the app without downtime and explain what changed.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933785Z"
+  },
+  {
+    "id": "aws-overview",
+    "title": "Overview of Amazon Web Services",
+    "provider": "Amazon Web Services",
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html",
+    "skill_ids": [
+      "sw:2.E.6.f:39921cde1c513728f33ba5ea69446da84c6b97cf36ef179aa22bd4b535c404e1"
+    ],
+    "kind": "documentation",
+    "difficulty": null,
+    "prerequisites": null,
+    "requires": [],
+    "access": "Free public reading. Cloud services can charge for use.",
+    "cost_inr": 0,
+    "certification": "unknown",
+    "hours": null,
+    "activity": "Choose the services that a small website would need.",
+    "milestone": "Explain why you chose each one and what could make it cost more.",
+    "reviewed_at": "2026-12-25T00:00:00Z",
+    "verified_at": "2026-12-25T15:34:40.933785Z"
   }
 ]

@@ -4,7 +4,14 @@ import copy
 
 import pytest
 
-from backend.app.schemas.guidance import GraphReason, SkillPreview, SkillRow
+from backend.app.schemas.guidance import (
+    Basis,
+    Family,
+    GraphReason,
+    ProfileStrength,
+    SkillPreview,
+    SkillRow,
+)
 from backend.app.services.ranking import skills
 from backend.tests import test_careers as catalogue_fixtures
 
@@ -57,13 +64,23 @@ def ranked_catalogue(monkeypatch):
             observation_weight=1,
             contribution=0,
         )
-        row = SkillRow(rank=1, occupation=job, score=0, reasons=[reason])
+        row = SkillRow(
+            rank=1,
+            occupation=job,
+            score=0,
+            reasons=[reason],
+            basis=Basis(skills=0, context=0, learned=0),
+            family=Family(code="19", title="fixture"),
+        )
         return SkillPreview(
             generation=snap.generation,
             checkpoint="fixture",
             candidates=1,
             encoded=["Writing"],
             excluded=[],
+            profile_strength=ProfileStrength(
+                level="sparse", recognized=1, distinctive=0, context=0, suggestions=[]
+            ),
             suggestions=[row],
             source=job.source,
             attribution="fixture",

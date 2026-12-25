@@ -1,12 +1,14 @@
 """Local Chroma retrieval; only canonical source passages can leave the service."""
 
 import json
-import math
 import re
+from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
-from backend.app.schemas.evidence import EvidenceResponse, RetrievedPassage
+from backend.app.repositories.occupation_facts import OccupationFact
+from backend.app.schemas.evidence import EvidencePassage, EvidenceResponse, RetrievedPassage
 from backend.app.services.context_graph import GEN
 from backend.app.services.embeddings import (
     DIMENSION,
@@ -20,12 +22,26 @@ from backend.app.services.evidence_corpus import (
     atomic_write,
     canonical,
     digest,
-    occupation_passages,
+    passage_facts,
     read_corpus,
 )
 
 INDEX_SCHEMA = "chroma-occupational-evidence-v3"
-MIN_SIMILARITY = 0.30  # Provisional threshold, not a validated relevance guarantee.
+# Applied to the best statement in a passage. Set on 100 public occupations by name and task
+# lookups against off-topic queries. It is not a validated relevance guarantee.
+MIN_SIMILARITY = 0.35
+SHORTLIST = 8
+BROWSE = {
+    "knowledge": "occupational knowledge areas",
+    "tasks": "occupational tasks and duties",
+    "detailed": "detailed work activities",
+    "preparation": "typical preparation and education observations",
+    "overview": "occupation description and work duties",
+    "skills": "skills relevant to the occupation",
+    "interests": "career interests and preferences",
+    "activities": "work activities and tasks",
+    "software": "software and technology",
+}
 
 
 def embedding_text(passage):
@@ -126,69 +142,113 @@ def open_index(snapshot, root):
         raise EvidenceUnavailable("Evidence index is unavailable; rebuild locally") from exc
 
 
-def retrieve(snapshot, root, occupation_id, request, encoder=None):
-    collection, generation = open_index(snapshot, root)
-    candidates = {
-        p.evidence_id: p
-        for p in occupation_passages(snapshot, occupation_id)
-        if p.topic == request.topic
-    }
-    passages = []
-    if candidates:
-        # Query text stays on this machine and is not stored in Chroma.
-        encoder = encoder if encoder is not None else local_encoder()
-        text = (
-            request.query
-            or {
-                "knowledge": "occupational knowledge areas",
-                "tasks": "occupational tasks and duties",
-                "detailed": "detailed work activities",
-                "preparation": "typical preparation and education observations",
-                "overview": "occupation description and work duties",
-                "skills": "skills relevant to the occupation",
-                "interests": "career interests and preferences",
-                "activities": "work activities and tasks",
-                "software": "software and technology",
-            }[request.topic]
+def stored_vectors(collection, passages):
+    """Read a career's own vectors by ID. Exact scan is faster than filtered ANN here."""
+    import numpy as np
+
+    stored = collection.get(
+        ids=[p.evidence_id for p in passages], include=["documents", "embeddings"]
+    )
+    rows = dict(
+        zip(
+            stored["ids"],
+            zip(stored["documents"], stored["embeddings"], strict=True),
+            strict=True,
         )
-        try:
-            vector = encode(encoder, [text])
-            result = collection.query(
-                query_embeddings=vector.tolist(),
-                n_results=min(request.limit, len(candidates)),
-                where={"$and": [{"occupation_id": occupation_id}, {"topic": request.topic}]},
-                include=["documents", "distances"],
-            )
-            if len(result["ids"][0]) != min(request.limit, len(candidates)):
-                raise EvidenceUnavailable("Incomplete evidence query result")
-            found = set()
-            for key, doc, distance in zip(
-                result["ids"][0],
-                result["documents"][0],
-                result["distances"][0],
-                strict=True,
-            ):
-                original = candidates.get(key)
-                if (
-                    original is None
-                    or key in found
-                    or original.excerpt != doc
-                    or not math.isfinite(distance)
-                    or not -1e-5 <= distance <= 2.00001
-                ):
-                    raise EvidenceUnavailable("Evidence index returned inconsistent source data")
-                found.add(key)
-                similarity = max(-1.0, min(1.0, 1 - distance))
-                # A topic-only request deliberately browses the chosen source family.
-                if request.query is None or similarity >= MIN_SIMILARITY:
-                    passages.append(
-                        RetrievedPassage(**original.model_dump(), similarity=round(similarity, 6))
-                    )
-            passages.sort(key=lambda p: (-p.similarity, p.evidence_id))
-        except EvidenceUnavailable:
-            raise
-        except Exception as exc:
-            raise EvidenceUnavailable("Evidence retrieval failed") from exc
+    )
+    if set(rows) != {p.evidence_id for p in passages} or any(
+        rows[p.evidence_id][0] != p.excerpt for p in passages
+    ):
+        raise EvidenceUnavailable("Evidence index returned inconsistent source data")
+    matrix = np.asarray([rows[p.evidence_id][1] for p in passages], dtype=np.float32)
+    if (
+        matrix.shape != (len(passages), DIMENSION)
+        or not np.isfinite(matrix).all()
+        or not np.allclose(np.linalg.norm(matrix, axis=1), 1.0, atol=1e-4)
+    ):
+        raise EvidenceUnavailable("Evidence index returned inconsistent source data")
+    return matrix
+
+
+@lru_cache(maxsize=512)
+def public_vectors(texts):
+    """Vectors of public source statements. Never pass student input, which must not persist."""
+    vectors = encode(local_encoder(), list(texts))
+    vectors.flags.writeable = False
+    return vectors
+
+
+@dataclass(frozen=True)
+class Statement:
+    """One source fact scored against one query, with the passage that cites it."""
+
+    passage: EvidencePassage
+    fact: OccupationFact
+    similarity: float
+    passage_similarity: float
+
+
+def rank_statements(snapshot, root, occupation_id, topic, queries, encoder=None):
+    """Shortlist whole passages in the index, then score their individual statements.
+
+    A passage bundles up to six facts, which dilutes its vector. An exact name could fall
+    below the threshold. Returns one ranking per query and the index generation.
+    """
+    collection, generation = open_index(snapshot, root)
+    pairs = [(p, facts) for p, facts in passage_facts(snapshot, occupation_id) if p.topic == topic]
+    if not pairs or not queries:
+        return [[] for _ in queries], generation
+    try:
+        matrix = stored_vectors(collection, [p for p, _ in pairs])
+        # Query text stays on this machine and is not stored in Chroma.
+        wanted = encode(encoder or local_encoder(), list(queries)).T
+        whole = matrix @ wanted
+        shortlists = [(-column).argsort(kind="stable")[:SHORTLIST].tolist() for column in whole.T]
+        used = sorted({i for row in shortlists for i in row})
+        statements = [(i, fact) for i in used for fact in pairs[i][1]]
+        texts = tuple(fact.text for _, fact in statements)
+        parts = (encode(encoder, list(texts)) if encoder else public_vectors(texts)) @ wanted
+    except EvidenceUnavailable:
+        raise
+    except Exception as exc:
+        raise EvidenceUnavailable("Evidence retrieval failed") from exc
+
+    def cosine(value):
+        return max(-1.0, min(1.0, float(value)))
+
+    rankings = []
+    for q, shortlist in enumerate(shortlists):
+        rows = [
+            Statement(pairs[i][0], fact, cosine(part[q]), cosine(whole[i, q]))
+            for (i, fact), part in zip(statements, parts, strict=True)
+            if i in shortlist
+        ]
+        # Python's stable sort keeps source order for equal scores.
+        rankings.append(sorted(rows, key=lambda r: -r.similarity))
+    return rankings, generation
+
+
+def retrieve(snapshot, root, occupation_id, request, encoder=None):
+    text = request.query or BROWSE[request.topic]
+    (ranking,), generation = rank_statements(
+        snapshot, root, occupation_id, request.topic, [text], encoder
+    )
+    best = {}
+    for row in ranking:
+        best.setdefault(row.passage.evidence_id, row)
+    passages = [
+        RetrievedPassage(
+            **row.passage.model_dump(),
+            similarity=round(max(row.similarity, row.passage_similarity), 6),
+            highlight=row.fact.text if request.query else None,
+        )
+        for row in best.values()
+    ]
+    passages.sort(key=lambda p: (-p.similarity, p.evidence_id))
+    # A topic-only request deliberately browses the chosen source family.
+    passages = [p for p in passages if request.query is None or p.similarity >= MIN_SIMILARITY][
+        : request.limit
+    ]
     return EvidenceResponse(
         status="ready" if passages else "insufficient_evidence",
         occupation_id=occupation_id,

@@ -1,75 +1,100 @@
-import { useEffect, useState } from "react";
-import { DashboardPage } from "./pages/DashboardPage";
+import { useEffect, useRef } from "react";
 import { Icon } from "./components/Icon";
-import { CareerBrowsePage } from "./pages/CareerBrowsePage";
-import { LearningPlanPage } from "./pages/LearningPlanPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { SkillResults } from "./pages/SkillResults";
-import type { StudentProfile } from "./api/types";
-
-import { HomePage } from "./pages/HomePage";
+import { AccountPage } from "./pages/account/AccountPage";
+import { BrowsePage } from "./pages/career/BrowsePage";
+import { CareerPage } from "./pages/career/CareerPage";
+import { HomePage } from "./pages/home/HomePage";
+import { InspectPage } from "./pages/inspect/InspectPage";
+import { ComparePage } from "./pages/matches/ComparePage";
+import { MatchesPage } from "./pages/matches/MatchesPage";
+import { PlanIndex, PlanPage } from "./pages/plan/PlanPage";
+import { ProfilePage } from "./pages/profile/ProfilePage";
+import { useRoute, type Route } from "./router";
 
 const navigation = [
-  { id: "home", label: "Home" },
-  { id: "profile", label: "My skills" },
-  { id: "results", label: "My matches" },
-  { id: "career", label: "Browse careers" },
+  { id: "profile", label: "My profile" },
+  { id: "results", label: "Matches" },
+  { id: "career", label: "Careers" },
   { id: "learning-plan", label: "Learning plan" },
-  { id: "dashboard", label: "My account" },
+  { id: "dashboard", label: "Account" },
 ] as const;
-const readPage = () => window.location.hash.slice(1) || "home";
+
+const titles: Record<string, string> = {
+  home: "Career Compass",
+  profile: "My profile",
+  results: "Matches",
+  compare: "Compare careers",
+  career: "Careers",
+  "learning-plan": "Learning plan",
+  dashboard: "Account",
+  inspect: "How matches are calculated",
+};
+
+function Page({ route }: { route: Route }) {
+  const [first, second] = route.parts;
+  switch (route.page) {
+    case "home":
+      return <HomePage />;
+    case "profile":
+      return <ProfilePage start={first} />;
+    case "results":
+      return <MatchesPage selected={first} />;
+    case "compare":
+      return <ComparePage codes={(first ?? "").split(",").filter(Boolean)} />;
+    case "career":
+      return first ? (
+        <CareerPage key={first} code={first} view={second} />
+      ) : (
+        <BrowsePage query={route.query} />
+      );
+    case "learning-plan":
+      return first ? <PlanPage key={first} code={first} /> : <PlanIndex />;
+    case "dashboard":
+      return <AccountPage />;
+    case "inspect":
+      return <InspectPage code={first} />;
+    default:
+      return (
+        <div className="page">
+          <div className="page-head">
+            <h1>Page not found</h1>
+            <p>The link may be old or mistyped.</p>
+          </div>
+          <a className="button primary" href="#home">
+            Go to the start page
+          </a>
+        </div>
+      );
+  }
+}
 
 export default function App() {
-  const [page, setPage] = useState(readPage);
-  const [previewProfile, setPreviewProfile] = useState<StudentProfile | null>(
-    null,
-  );
-  const [validatedSkills, setValidatedSkills] = useState<
-    StudentProfile["skills"]
-  >([]);
-  const [draft, setDraft] = useState<{
-    profile: StudentProfile;
-    version: number;
-  } | null>(null);
-  const [exploration, setExploration] = useState(0);
-  function explore(profile: StudentProfile) {
-    setExploration((n) => n + 1);
-    // These free-text notes are for validation and optional owner storage only.
-    setPreviewProfile({
-      ...profile,
-      qualifications: [],
-      projects: [],
-      certifications: [],
-    });
-    window.location.hash = "#results";
-  }
+  const route = useRoute();
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+  const section = route.page === "compare" ? "results" : route.page;
   useEffect(() => {
-    const navigate = () => {
-      setPage(readPage());
-      document.getElementById("main-content")?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
-    };
-    window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
-  }, []);
-  const section = /^career(?:[/?]|$)/.test(page)
-    ? "career"
-    : page.startsWith("learning-plan/")
-      ? "learning-plan"
-      : page;
-  const current = navigation.find((item) => item.id === section);
-  useEffect(() => {
-    document.title = `Career Compass · ${current?.label ?? "Page not found"}`;
-  }, [current]);
+    const title = titles[route.page] ?? "Page not found";
+    document.title = route.page === "home" ? title : `${title} | Career Compass`;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    // Moving between screens starts at the top. Changes inside one screen manage their own focus.
+    // A screen that already chose where to put focus keeps it.
+    if (!main.current?.contains(document.activeElement))
+      main.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [route.page, route.page === "results" ? "" : route.parts[0]]);
 
   return (
-    <div className="app-shell">
+    <>
       <a
         className="skip-link"
         href="#main-content"
         onClick={(event) => {
           event.preventDefault();
-          document.getElementById("main-content")?.focus();
+          main.current?.focus();
         }}
       >
         Skip to content
@@ -77,76 +102,37 @@ export default function App() {
       <header className="site-header">
         <div className="site-bar">
           <a href="#home" className="wordmark">
-            <Icon name="compass" size={32} />
+            <Icon name="mark" size={30} />
             Career Compass
           </a>
-          <nav aria-label="Main navigation">
-            {navigation
-              .filter((item) => item.id !== "home")
-              .map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  aria-current={section === item.id ? "page" : undefined}
-                >
-                  {item.id === "dashboard" && <Icon name="profile" size={17} />}
-                  {item.label}
-                </a>
+          <nav aria-label="Main">
+            <ul>
+              {navigation.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    aria-current={section === item.id ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
               ))}
+            </ul>
           </nav>
         </div>
       </header>
-      <div className="main-shell">
-        <main id="main-content" tabIndex={-1}>
-          {page === "home" && <HomePage hasMatches={!!previewProfile} />}
-          <div hidden={page !== "profile"}>
-            <ProfilePage
-              key={draft?.version ?? 0}
-              initial={draft?.profile}
-              active={page === "profile"}
-              onExplore={explore}
-              onValidated={setValidatedSkills}
-              onInvalidate={(keepSkills) => {
-                setPreviewProfile(null);
-                if (!keepSkills) setValidatedSkills([]);
-              }}
-            />
-          </div>
-          <div hidden={page !== "results"}>
-            <SkillResults key={exploration} profile={previewProfile} />
-          </div>
-          {section === "career" ? (
-            <CareerBrowsePage route={page} skills={validatedSkills} />
-          ) : null}
-          {section === "learning-plan" ? (
-            <LearningPlanPage
-              key={page}
-              code={page.split("/")[1]}
-              skills={validatedSkills}
-            />
-          ) : null}
-          {page === "dashboard" && (
-            <DashboardPage
-              edit={(profile) => {
-                setPreviewProfile(null);
-                setValidatedSkills([]);
-                setDraft({ profile, version: Date.now() });
-                location.hash = "#profile";
-              }}
-            />
-          )}
-          {!current ? (
-            <section className="upcoming-page">
-              <h1>Page not found</h1>
-              <a href="#profile">Return to your student profile</a>
-            </section>
-          ) : null}
-        </main>
-        <footer className="page-footer">
-          <span>Career Compass</span>
-          <span>Occupational information from O*NET · United States</span>
-        </footer>
-      </div>
-    </div>
+      <main id="main-content" ref={main} tabIndex={-1}>
+        <Page route={route} />
+      </main>
+      <footer className="site-footer">
+        <div>
+          <p>
+            Career information comes from O*NET and describes jobs in the United States. Check
+            qualifications and licences where you plan to work.
+          </p>
+          <a href="#inspect">How matches are calculated</a>
+        </div>
+      </footer>
+    </>
   );
 }

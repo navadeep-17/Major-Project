@@ -1,63 +1,21 @@
-"""Hash the 36 established full-panel score vectors and stable permutations."""
+"""Confirm the rebuilt CC-SK4 baseline still gives its 36 published score vectors exactly."""
 
 import hashlib
+import json
 
 import torch
 
-from backend.app.services.context_rank import adjustment, coefficient
-from evaluation.discipline_audit import CASES, GEN, bundle, features, profile
-
-EXTRA = [
-    ("Computer Science", "Programming|Systems Analysis", None),
-    ("Software Engineering", "Git|PostgreSQL", "Develop software or computer applications."),
-    (
-        "AI and Data Science",
-        "Python|Mathematics|Writing",
-        "Analyze data to identify trends or relationships among variables.",
-    ),
-    (
-        "Cybersecurity",
-        "Wireshark|Troubleshooting",
-        "Implement security measures for computer or information systems.",
-    ),
-    ("Electronics", "Repairing|Equipment Maintenance", "Computers and Electronics"),
-    (
-        "Electrical Engineering",
-        "Troubleshooting|Technology Design",
-        "Design electrical equipment or systems.",
-    ),
-    (
-        "Mechanical Engineering",
-        "AutoCAD|Equipment Selection",
-        "Analyze design or requirements information for mechanical equipment or systems.",
-    ),
-    ("Civil Engineering", "AutoCAD|Critical Thinking", "Design structures or facilities."),
-    ("Commerce and Finance", "Excel|Writing", "Analyze business or financial data."),
-    ("Healthcare", "Service Orientation|Social Perceptiveness", "Medicine and Dentistry"),
-    (
-        "Agriculture",
-        "Operations Monitoring|Quality Control Analysis",
-        "Evaluate quality of plants or crops.",
-    ),
-    ("Arts and Design", "Writing|Photoshop", "Create images or other visual displays."),
-    ("Humanities", "Reading Comprehension|Critical Thinking", "Conduct historical research."),
-    (
-        "Competing directions",
-        "QuickBooks|Management of Financial Resources",
-        "Design software applications.",
-    ),
-    (
-        "Alias conflict",
-        "SQL|!Structured query language SQL|Writing",
-        "Design structures or facilities.",
-    ),
-    ("Project tool and academic subject", "Python|SQL", "Biology"),
-]
+from backend.app.services.ranking.skills import features
+from evaluation.cases import CASES, EXTRA, profile
+from ml.sk4.context import adjustment, coefficient
+from ml.sk10.data import WORK
+from ml.sk10.report import deployed
 
 
 def main():
     torch.set_num_threads(1)
-    model, data, _ = bundle(GEN)
+    model = deployed()
+    data = json.loads((WORK.parent / "cc-sk3/mapping.json").read_bytes())
     report = bytearray()
     with torch.inference_mode():
         for i, (_, terms, label) in enumerate(CASES + EXTRA):
@@ -76,7 +34,7 @@ def main():
     result = hashlib.sha256(report).hexdigest()
     print(len(CASES + EXTRA), result)
     if result != "40d76b27c1b7ff6c8078d0439f5575620089fd2a528579f8141f951f7406f950":
-        raise ValueError("Exact score/order mismatch with 8514cfe. Check numerical environment.")
+        raise ValueError("CC-SK4 scores differ from release 8514cfe. Check numerical environment.")
 
 
 if __name__ == "__main__":

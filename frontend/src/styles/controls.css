@@ -1,0 +1,322 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--corner);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.button:hover:not(:disabled) {
+  background: var(--platform);
+}
+.button.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--ink-soft);
+}
+.button.small {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border-width: 1.5px;
+  font-size: var(--text-sm);
+}
+.button.danger {
+  border-color: var(--alert);
+  color: var(--alert);
+}
+.button:disabled {
+  border-color: var(--rule);
+  background: var(--platform);
+  color: var(--slate);
+}
+.button.wide {
+  width: 100%;
+}
+.link-button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.link-button:hover {
+  text-decoration-thickness: 2px;
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border: 0;
+  border-radius: var(--corner);
+  background: none;
+}
+.icon-button:hover {
+  background: var(--rule);
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+  align-content: start;
+  font-weight: 600;
+}
+.field > small,
+.hint {
+  color: var(--slate);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+input:not([type="checkbox"], [type="radio"], [type="file"]),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--corner);
+  background: var(--paper);
+  font-weight: 400;
+}
+select {
+  text-overflow: ellipsis;
+}
+textarea {
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--slate);
+  opacity: 1;
+}
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--ink);
+}
+.check {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  font-weight: 400;
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s4);
+}
+.field-grid .full {
+  grid-column: 1 / -1;
+}
+
+/* Radio buttons drawn as one switch. */
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--corner);
+  background: var(--paper);
+}
+.segments label {
+  position: relative;
+  flex: 1 0 auto;
+  padding: 0.4rem 0.85rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 30rem) {
+  .segments {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .segments label {
+    flex: 1 1 auto;
+    padding-inline: 0.2rem;
+    font-size: 0.875rem;
+  }
+}
+.segments label:has(:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.segments label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--signal);
+  z-index: 1;
+}
+
+.disclosure {
+  border-top: 1.5px solid var(--rule);
+}
+.disclosure:last-child {
+  border-bottom: 1.5px solid var(--rule);
+}
+.disclosure > summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  font-weight: 700;
+  list-style: none;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--ink);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-0.12rem) rotate(-45deg);
+  transition: transform 0.15s;
+}
+.disclosure[open] > summary::before {
+  transform: translateY(-0.2rem) rotate(45deg);
+}
+.disclosure > summary > span {
+  color: var(--slate);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.disclosure > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.disclosure-body {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s1) 0 var(--s5) 1.25rem;
+}
+.disclosure-body > * {
+  min-width: 0;
+}
+
+.notice {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4) var(--s5);
+  border-left: 6px solid var(--ink);
+  border-radius: var(--corner);
+  background: var(--platform);
+}
+.notice h2,
+.notice h3 {
+  font-size: var(--text-lg);
+}
+.notice.error {
+  border-color: var(--alert);
+  background: var(--alert-soft);
+}
+.notice.tip {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+.notice ul {
+  display: grid;
+  gap: var(--s1);
+}
+.notice .row {
+  margin-top: var(--s2);
+}
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s4) 0;
+  color: var(--slate);
+}
+.loading::before {
+  content: "";
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 3px solid var(--rule);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: turn 0.8s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.combobox {
+  position: relative;
+}
+.combobox-list {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 21rem;
+  overflow-y: auto;
+  border: 2px solid var(--ink);
+  border-radius: var(--corner);
+  background: var(--paper);
+  box-shadow: 0 12px 28px rgb(27 34 69 / 18%);
+}
+.combobox-list li {
+  display: grid;
+  gap: 1px;
+  padding: var(--s2) var(--s3);
+  cursor: pointer;
+}
+.combobox-list li + li {
+  border-top: 1px solid var(--rule);
+}
+.combobox-list li[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.combobox-list li[aria-disabled="true"] {
+  color: var(--slate);
+  cursor: default;
+}
+.combobox-list strong {
+  font-weight: 700;
+}
+.combobox-list small {
+  color: var(--slate);
+  font-size: var(--text-sm);
+}
+.combobox-list li[aria-selected="true"] small {
+  color: var(--rule);
+}

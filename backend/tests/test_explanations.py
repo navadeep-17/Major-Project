@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from backend.app.core.config import Settings
 from backend.app.main import create_app
 from backend.app.services import gemini, retrieval
-from backend.app.services.evidence_corpus import ingest
+from backend.app.services.evidence_corpus import ingest, passage_facts
 from backend.tests import test_recommendations
 from backend.tests.test_careers import publish
 from backend.tests.test_evidence import FixtureEncoder
@@ -18,6 +18,7 @@ records = test_recommendations.records
 catalogue = test_recommendations.catalogue
 ranked_catalogue = test_recommendations.ranked_catalogue
 URL = "/recommendations/explain"
+LOCAL = URL + "/local"
 
 
 @pytest.fixture
@@ -98,7 +99,7 @@ def draft(context, **changes):
     [
         (None, "unknown"),
         ("unknown", "unknown"),
-        ("has_skill", "reported_skill"),
+        ("has_skill", None),
         ("does_not_have_skill", "reported_absence"),
     ],
 )
@@ -133,10 +134,17 @@ def test_sdk_to_cited_result(client, tmp_path, monkeypatch, possession, expected
         assert private not in json.dumps(calls)
     result = response.json()
     assert not result["persisted"] and "fixture-only" not in response.text
-    reason, skill = result["claims"]
-    assert "WRITING" in reason["text"]
-    assert reason["citation"]["excerpt"] in reason["text"]
-    assert skill["kind"] == expected and "Writing" in skill["citation"]["excerpt"]
+    assert result["mode"] == "gemini"
+    # The provider chose one match. It leads, and the wording stays local.
+    chosen, *rest = result["claims"]
+    assert chosen["highlighted"] and not any(c["highlighted"] for c in rest)
+    assert chosen["kind"] == "reason" and chosen["inputs"] == ["WRITING"]
+    checks = [c for c in rest if c["section"] == "next_checks" and c["quote"] == "Writing"]
+    if possession == "has_skill":
+        assert not checks
+    else:
+        assert [c["kind"] for c in checks] == [expected]
+        assert ("not a gap" in checks[0]["text"]) == (expected == "unknown")
     assert before == client.post("/recommendations/skills", json=body["profile"]).json()
 
 
@@ -208,15 +216,189 @@ def test_missing_support_never_sent(client, tmp_path, monkeypatch):
     from backend.app.services import explanations
 
     index(client, tmp_path, monkeypatch)
-
-    def empty(*args):
-        response = retrieval.retrieve(*args)
-        return response.model_copy(update={"passages": [], "status": "insufficient_evidence"})
-
-    monkeypatch.setattr(explanations, "retrieve", empty)
+    monkeypatch.setattr(explanations, "passage_facts", lambda *_: [])
     monkeypatch.setattr(gemini, "generate", lambda *_: pytest.fail("unexpected generation"))
-    response = client.post(URL, json=request_body(client))
+    body = request_body(client)
+    response = client.post(URL, json=body)
     assert response.status_code == 422 and response.json()["detail"]["code"] == "insufficient"
+    response = client.post(LOCAL, json=local_body(client))
+    assert response.status_code == 422 and response.json()["detail"]["code"] == "insufficient"
+
+
+def local_body(client, profile=None):
+    body = request_body(client, profile)
+    del body["adult_consent"]
+    return body
+
+
+def test_local_explanation_needs_no_consent_provider_or_index(client, settings, monkeypatch):
+    """The chroma folder is empty here and no provider is configured."""
+    monkeypatch.setattr(gemini, "generate", lambda *_: pytest.fail("unexpected generation"))
+    settings.llm_model = ""
+    profile = {
+        "interests": ["AGRICULTURE", "Fixture without a source"],
+        "goals": ["private fixture goal"],
+        "skills": [{"name": "Writing", "possession": "does_not_have_skill"}],
+    }
+    body = local_body(client, profile)
+    response = client.post(LOCAL, json=body)
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == client.post(LOCAL, json=body).json()
+    data = response.json()
+    assert data["mode"] == "local" and data["index_generation"] is None
+    assert not data["persisted"] and "private fixture goal" not in response.text
+    # The stubbed ranker matches one skill only, so the interests have no evidence to show.
+    assert data["without_evidence"] == profile["interests"]
+    pairs = passage_facts(client.app.state.catalogue.snapshot(), body["occupation_id"])
+    canonical = {p.evidence_id: p.model_dump(mode="json") for p, _ in pairs}
+    for claim in data["claims"]:
+        source = canonical[claim["citation"]["evidence_id"]]
+        assert all(claim["citation"][k] == v for k, v in source.items())
+        assert claim["reference"] in source["references"]
+        assert f"“{claim['quote']}”" in claim["text"] and claim["quote"] in source["excerpt"]
+        assert claim["citation"]["retrieval"] == "source_join"
+    for row in data["summary"]:
+        assert row["supported_by"] and max(row["supported_by"]) < len(data["claims"])
+
+
+def test_local_gates(client):
+    body = local_body(client)
+    for change, status in [
+        ({"generation": "old"}, 409),
+        ({"occupation_id": "00-0000.00"}, 409),
+        ({"claims": ["unsupported"]}, 422),
+    ]:
+        assert client.post(LOCAL, json=body | change).status_code == status
+    for origin in ("null", "https://untrusted.example"):
+        assert client.post(LOCAL, json=body, headers={"Origin": origin}).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "change,diagnostic",
+    [
+        (lambda c: setattr(c, "quote", "Guaranteed job"), "quote"),
+        (lambda c: setattr(c, "text", "You will succeed in this career."), "quote"),
+        (lambda c: setattr(c.reference, "source_row", 999999), "quote"),
+        (lambda c: setattr(c.reference, "value", 7.0), "quote"),
+        (lambda c: setattr(c.citation, "highlight", "Guaranteed job"), "quote"),
+        (lambda c: setattr(c.citation, "excerpt", "Guaranteed job"), "citation"),
+        (lambda c: setattr(c.citation, "evidence_id", "f" * 64), "citation"),
+        (lambda c: setattr(c.citation, "occupation_id", "00-0000.00"), "citation"),
+    ],
+)
+def test_forged_claims_are_discarded(client, change, diagnostic):
+    from backend.app.schemas.explanations import Claim
+    from backend.app.services.explanations import verify
+
+    body = local_body(client)
+    pairs = passage_facts(client.app.state.catalogue.snapshot(), body["occupation_id"])
+    rows = client.post(LOCAL, json=body).json()["claims"]
+    # Rebuild from JSON so that a change never reaches the cached source objects.
+    claims = [Claim.model_validate_json(json.dumps(row)) for row in rows]
+    assert verify(claims, pairs) == claims
+    change(claims[-1])
+    with pytest.raises(gemini.GenerationError) as exc:
+        verify(claims, pairs)
+    assert str(exc.value) == "invalid" and exc.value.diagnostic == diagnostic
+
+
+def success():
+    row = dict(reason_id=0, citation="fixture", quote="fixture", focus="interest")
+    part = {"text": json.dumps({"claims": [row]})}
+    content = {"role": "model", "parts": [part]}
+    return httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": content}]})
+
+
+@pytest.mark.parametrize(
+    "script,calls,outcome",
+    [
+        ([503, "ok"], 2, None),
+        (["timeout", "ok"], 2, None),
+        ([504, "ok"], 2, None),
+        ([503, 503, "ok"], 2, "unavailable"),
+        ([503, 429, "ok"], 2, "limited"),
+        ([429, "ok"], 1, "limited"),
+        ([500, "ok"], 1, "unavailable"),
+        ([400, "ok"], 1, "unavailable"),
+        (["json", "ok"], 1, "invalid"),
+    ],
+)
+def test_one_retry_for_transient_failures_only(settings, monkeypatch, script, calls, outcome):
+    pytest.importorskip("google.genai")
+    waits = []
+    sent = []
+    monkeypatch.setattr(gemini.time, "sleep", waits.append)
+
+    def respond(self, request):
+        step = script[len(sent)]
+        sent.append(request)
+        if step == "timeout":
+            raise httpx.ReadTimeout("sensitive")
+        if step == "json":
+            content = {"role": "model", "parts": [{"text": "sensitive"}]}
+            row = {"finishReason": "STOP", "content": content}
+            return httpx.Response(200, json={"candidates": [row]})
+        if step == "ok":
+            return success()
+        return httpx.Response(step, json={"error": {"code": step, "message": "sensitive"}})
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", respond)
+    if outcome:
+        with pytest.raises(gemini.GenerationError) as exc:
+            gemini.generate(settings, {})
+        assert str(exc.value) == outcome and "sensitive" not in repr(exc.value.__dict__)
+    else:
+        assert gemini.generate(settings, {}).claims[0].quote == "fixture"
+    assert len(sent) == calls and waits == [gemini.RETRY_DELAY] * (calls - 1)
+
+
+def test_no_retry_when_the_time_budget_is_spent(settings, monkeypatch):
+    clock = iter([0, gemini.TOTAL_SECONDS - 5])
+    monkeypatch.setattr(gemini.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(gemini.time, "sleep", lambda _: pytest.fail("unexpected retry"))
+
+    def fail(*_):
+        raise gemini.GenerationError("timeout")
+
+    monkeypatch.setattr(gemini, "attempt", fail)
+    with pytest.raises(gemini.GenerationError):
+        gemini.generate(settings, {})
+
+
+def task(uid, core, *activities):
+    from types import SimpleNamespace
+
+    from backend.app.services.career_tasks import CareerTask
+
+    fact = SimpleNamespace(element_id=uid, text=f"Fixture task {uid}")
+    return CareerTask(fact, None, core, frozenset(activities))
+
+
+def test_task_choice_uses_exact_links_then_wording_then_core_order():
+    from types import SimpleNamespace
+
+    from backend.app.services.explanations import Item, choose_tasks
+
+    # Core tasks come first in the input, as career_tasks returns them.
+    tasks = [task("1", True), task("2", True), task("3", True, "4.A.1.b.7"), task("4", False)]
+
+    def score(item, similarity):
+        return SimpleNamespace(fact=item.fact, similarity=similarity)
+
+    reason = SimpleNamespace(node_kind="DWA", element_id="DWA:4.A.1.b.7")
+    match = Item(SimpleNamespace(text="Fixture activity"), None, reason, inputs=("activity",))
+    ranking = {"Writing": [score(tasks[3], 0.9), score(tasks[1], 0.5), score(tasks[0], 0.1)]}
+    rows = choose_tasks(tasks, [match], ranking)
+    assert [r.fact.element_id for r in rows] == ["3", "2", "1", "4"]
+    assert rows[0].link == "Fixture activity" and rows[1].inputs == ("Writing",)
+    # The unlinked and unmatched task says nothing about the student.
+    assert not rows[2].link and not rows[2].inputs
+    general = Item(match.fact, None, SimpleNamespace(node_kind="Activity", element_id="4.A.1.b"))
+    assert choose_tasks(tasks, [general], {})[0].link == "Fixture activity"
+    other = Item(match.fact, None, SimpleNamespace(node_kind="DWA", element_id="DWA:4.A.1"))
+    assert tasks[2].performs("4.A.1") and not tasks[2].performs("4.A.1.b.70")
+    assert choose_tasks(tasks[:2], [other], {})[0].link == ""
 
 
 @pytest.mark.parametrize("bad", [{"rank": 1}, {"reason_id": True}, {"text": "unsupported"}])

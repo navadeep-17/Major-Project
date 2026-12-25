@@ -1,151 +1,198 @@
 // Production build with the reviewed catalogue, local embeddings and evidence index.
-const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const {
   profiles,
 } = require("../../evaluation/fixtures/professor_profiles.json");
-const origin = (process.env.TEST_ORIGIN || "http://127.0.0.1:5173") + "/";
-(async () => {
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME_PATH,
-  });
-  try {
-    const page = await browser.newPage();
-    page.setDefaultTimeout(30000);
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.on("request", (r) => {
-      if (
-        r.url().endsWith("/explain") ||
-        (r.url().includes("/account/") && r.method() === "POST")
-      )
-        errors.push("unexpected private or provider request");
-    });
-    async function layout(view) {
-      for (const width of [1280, 768, 390, 320]) {
-        await page.setViewportSize({ width, height: 850 });
-        assert(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-          view + " overflow " + width,
-        );
-      }
-    }
-    await page.goto(origin);
-    await page.locator(".welcome").waitFor();
-    await layout("home");
-    await page.locator(".welcome a[href='#career']").click();
-    await page.locator("#career-query").fill("27-1013.00");
-    await page.locator(".career-search button").click();
-    await page.locator('.career-results a[href*="27-1013.00"]').first().click();
-    await page.locator(".occupation-details").waitFor();
-    await page.locator(".catalogue-source summary").press("Enter");
-    await page.locator(".catalogue-source .career-source").waitFor();
-    await page.locator(".catalogue-source summary").press("Enter");
-    await layout("occupation");
-    await page.locator(".career-back").click();
-    await page.locator("#career-query").waitFor();
-    await page
-      .locator('.career-results a[href*="27-1013.00"]')
-      .first()
-      .waitFor();
-    assert.equal(await page.locator(".occupation-details").count(), 0);
-    assert.equal(await page.locator(".evidence-panel:visible").count(), 0);
-    assert.equal(
-      await page.locator("#career-query").inputValue(),
-      "27-1013.00",
-    );
-    await page.goto(origin + "#results");
-    await page
-      .getByRole("heading", { name: "Start with your profile" })
-      .waitFor();
-    for (const id of ["commerce", "engineering", "health"]) {
-      await page.goto(origin);
-      await page.reload();
-      await page.locator(".welcome .primary").click();
-      await page.locator("main:focus").waitFor();
-      const { profile } = profiles.find((p) => p.id === id);
-      const fill = (k, v) => page.locator("[name=" + k + "]").fill(v);
-      assert.equal(
-        await page.locator(".background-fields").evaluate((el) => el.open),
-        false,
-      );
-      assert(await page.locator(".skill-name input").isVisible());
-      await page.locator(".background-fields > summary").click();
-      await fill("level", profile.education.level);
-      await fill("field_of_study", profile.education.field_of_study);
-      for (const k of ["interests", "subjects"])
-        await fill(k, profile[k].join(", "));
-      const skill = {
-        commerce: "Mathematics",
-        engineering: "Programming",
-        health: "Active Listening",
-      }[id];
-      await page.locator(".skill-name input").fill(skill);
-      await page.locator(".skill-possession select").selectOption("has_skill");
-      if (id === "commerce") await layout("profile");
-      await page.locator("button[type=submit]").click();
-      await page.locator(".success-heading h2:focus").waitFor();
-      assert.equal(
-        await page.locator(".success-panel .skill-tags li").innerText(),
-        skill,
-      );
-      await page.locator(".profile-matches").click();
-      const first = page.locator(".preview-results > li").first();
-      await first.locator("h2 a").waitFor();
-      if (id === "health") {
-        await first.locator(".skill-panel > summary").click();
-        await first.locator(".comparison-counts").waitFor();
-        assert.equal(await first.locator(".comparison-counts dd").count(), 3);
-        await layout("comparison");
-        await first
-          .getByText("Explore source evidence", { exact: true })
-          .click();
-        await first.getByText("Find evidence", { exact: true }).click();
-        await first
-          .locator("article.evidence-passage summary")
-          .first()
-          .click({ timeout: 90000 });
-        await first.locator("article .evidence-id").first().waitFor();
-      }
-      assert.equal(await page.locator(".preview-results > li").count(), 8);
-      assert.equal(
-        await page.locator("#recommendation-strategy, .academic-entry").count(),
-        0,
-      );
-      await layout("skills");
-      await page.locator(".skill-ranking > a[href='#profile']").click();
-      await fill("interests", "");
+const {
+  run,
+  url,
+  fits,
+  skillBox,
+  suggestions,
+  addSkill,
+  openNotes,
+  findMatches,
+} = require("./helpers.cjs");
 
-      await page.locator("nav a[href='#results']").click();
+run(async (browser) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.setDefaultTimeout(30000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("dialog", (d) => d.accept());
+  page.on("request", (r) => {
+    if (
+      r.url().endsWith("/recommendations/explain") ||
+      !r.url().startsWith("http://127.0.0.1:") ||
+      (r.url().includes("/account/") && r.method() === "POST")
+    )
+      errors.push("unexpected private or provider request " + r.url());
+  });
+
+  // Home, then browsing without a profile.
+  await page.goto(url());
+  await page
+    .getByRole("heading", { name: "Start with one thing you can do" })
+    .waitFor();
+  await fits(page, "home");
+  await page.getByRole("link", { name: "Browse all careers" }).click();
+  await page.locator("main:focus").waitFor();
+  await page.locator("#career-query").fill("27-1013.00");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.locator('.career-list a[href*="27-1013.00"]').click();
+  await page.getByRole("heading", { name: "What you’d do" }).waitFor();
+  await page.locator(".source-note").getByText(/United\s+States/).waitFor();
+  await fits(page, "career");
+  await page.getByRole("link", { name: "Source records" }).click();
+  await page.locator("summary", { hasText: "Essential skills" }).press("Enter");
+  await page.locator(".observations").getByText(/Skills\.txt, row/).first().waitFor();
+  await fits(page, "source records");
+  await page.locator(".career-head .back").click();
+  await page.locator('.career-list a[href*="27-1013.00"]').waitFor();
+  assert.equal(await page.locator("#career-query").inputValue(), "27-1013.00");
+  assert.equal(await page.locator(".career-head, .evidence").count(), 0);
+  await page.goto(url("#career?q=zzzzzz"));
+  await page.getByRole("heading", { name: "No careers found" }).waitFor();
+  await page.goto(url("#career/99-9999.00"));
+  await page.getByRole("heading", { name: "This career didn’t load" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Try again" }).count(), 0);
+  await page.goto(url("#results"));
+  await page.getByRole("heading", { name: "No matches yet" }).waitFor();
+  await page.goto(url("#not-a-page"));
+  await page.getByRole("heading", { name: "Page not found" }).waitFor();
+
+  for (const id of ["commerce", "engineering", "health"]) {
+    await page.goto(url());
+    await page.reload();
+    await page.getByRole("link", { name: "Get ideas for skills to add" }).click();
+    await page.locator("main:focus").waitFor();
+    const { profile } = profiles.find((p) => p.id === id);
+    const fill = (k, v) => page.locator(`[name=${k}]`).fill(v);
+    // Background is optional, closed, and never in the way of the first skill.
+    assert.equal(await page.locator(".background details[open]").count(), 0);
+    assert(await skillBox(page).isVisible());
+    const submit = page.getByRole("button", { name: "See my matches" });
+    assert(await submit.isDisabled());
+    await openNotes(page, "Education");
+    await fill("level", profile.education.level);
+    await fill("field_of_study", profile.education.field_of_study);
+    await fill("subjects", profile.subjects.join(", "));
+    await openNotes(page, "Interests and goals");
+    await fill("interests", profile.interests.join(", "));
+    const skill = {
+      commerce: "Mathematics",
+      engineering: "Programming",
+      health: "Active Listening",
+    }[id];
+    await addSkill(page, skill);
+    assert.deepEqual(
       await page
-        .getByRole("heading", { name: "Start with your profile" })
-        .waitFor();
-      assert.equal(await page.locator(".preview-results").count(), 0);
-      console.log(id, "passed");
-    }
-    await page.goto(origin + "#profile");
-    await page.locator(".skill-name input").fill("Writing");
-    await page.locator(".skill-possession select").selectOption("has_skill");
-    await page.locator(".skill-name input").fill("Design");
-    assert.equal(
-      await page.locator(".skill-possession select").inputValue(),
-      "unknown",
+        .locator("[data-group=has_skill] [data-skill]")
+        .evaluateAll((all) => all.map((el) => el.dataset.skill)),
+      [skill],
     );
-    await page.locator("button[type=submit]").click();
-    await page.locator(".profile-matches").waitFor();
-    assert(await page.locator(".profile-matches").isDisabled());
-    await page.locator(".skill-name input").fill("   ");
-    await page.locator(".skill-possession select").selectOption("has_skill");
-    await page.locator("button[type=submit]").click();
-    await page.locator(".error-panel h2:focus").waitFor();
-    assert.equal(await page.locator(".explore-action").count(), 0);
-    assert.deepEqual(errors, []);
-  } finally {
-    await browser.close();
+    if (id === "commerce") await fits(page, "profile");
+    await findMatches(page);
+    assert.equal(await page.locator(".match-list > li").count(), 8);
+    await page.locator(".strength").waitFor();
+    await fits(page, "matches");
+    const detail = page.locator(".match-detail");
+    // Nothing on a match reads as a percentage or names the ranking method.
+    assert.doesNotMatch(
+      await page.locator(".matches").innerText(),
+      /%|cc-sk|score of \d/i,
+    );
+    if (id === "health") {
+      // The first explanation is written on this server. Asking Google is separate.
+      await detail.getByText("Read why this career came up").click();
+      await detail.locator(".claims li").first().waitFor();
+      await detail.locator(".claims summary").first().click();
+      await detail.locator(".claims .evidence-id").first().waitFor();
+      assert(await detail.getByText("Have Google Gemini").isVisible());
+      await detail.getByText("Search what O*NET says").click();
+      await detail.getByRole("button", { name: "Find passages" }).click();
+      await detail.locator(".passage summary").first().click({ timeout: 90000 });
+      await detail.locator(".passage .evidence-id").first().waitFor();
+      await fits(page, "evidence");
+      await detail.getByRole("link", { name: "Compare my skills" }).click();
+      await page.locator(".tally").waitFor();
+      assert.equal(await page.locator(".tally dd").count(), 3);
+      await page.getByText(/not\s+counted as missing/).waitFor();
+      await fits(page, "skill comparison");
+      await page.locator(".career-head .back").click();
+      await page.locator(".match-list > li").first().waitFor();
+      // Two careers side by side.
+      const boxes = page.locator(".compare-check input");
+      await boxes.nth(0).check();
+      await boxes.nth(1).check();
+      // The floating bar must not cover the last link in the open match.
+      await page
+        .getByRole("link", { name: "See the calculation behind this match" })
+        .click({ trial: true });
+      await page.getByRole("link", { name: "Compare them" }).click();
+      await page.locator("table.compare thead a").nth(1).waitFor();
+      await fits(page, "side by side");
+      await page.locator(".back").click();
+    }
+    // Editing anything the ranking uses hides the old list.
+    await page.getByRole("link", { name: "Edit my profile" }).click();
+    await openNotes(page, "Interests and goals");
+    await fill("interests", "");
+    await page.getByRole("link", { name: "Matches", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "Your profile has changed" })
+      .waitFor();
+    assert.equal(await page.locator(".match-list").count(), 0);
+    console.log(id, "passed");
   }
-})().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
+
+  // Picking a suggestion is not the same as having the skill.
+  await page.goto(url());
+  await page.reload();
+  await page.goto(url("#profile"));
+  await skillBox(page).fill("Writing");
+  await suggestions(page).first().click();
+  await page.locator(".confirm-skill").waitFor();
+  assert.equal(await page.locator("[data-skill]").count(), 0);
+  await skillBox(page).fill("Design");
+  await page.locator(".confirm-skill").waitFor({ state: "detached" });
+  await skillBox(page).fill("   ");
+  await skillBox(page).press("Enter");
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator(".confirm-skill, [data-skill]").count(), 0);
+  assert(await page.getByRole("button", { name: "See my matches" }).isDisabled());
+  // "Not yet" and "Not sure" are kept but can't start a search on their own.
+  await addSkill(page, "Writing", "Not yet");
+  await addSkill(page, "Speaking", "Not sure");
+  assert.equal(await page.locator("[data-group=does_not_have_skill] [data-skill]").count(), 1);
+  assert.equal(await page.locator("[data-group=unknown] [data-skill]").count(), 1);
+  assert(await page.getByRole("button", { name: "See my matches" }).isDisabled());
+  // The keyboard alone is enough.
+  await skillBox(page).fill("Mathematics");
+  await suggestions(page).first().waitFor();
+  await skillBox(page).press("Enter");
+  await page.locator(".confirm-skill button:focus").press("Enter");
+  await page.locator("[data-group=has_skill] [data-skill=Mathematics]").waitFor();
+  // Words typed but never added are pointed out once.
+  await skillBox(page).fill("Photography");
+  await page.getByRole("button", { name: "See my matches" }).click();
+  await page.locator(".find [role=alert]").waitFor();
+  await skillBox(page).fill("");
+  // A rejected profile says what to fix and takes focus there.
+  await openNotes(page, "Interests and goals");
+  await page.locator("[name=interests]").fill("x".repeat(130));
+  await page.getByRole("button", { name: "See my matches" }).click();
+  await page.locator(".profile-error h2:focus").waitFor();
+  await page.locator(".profile-error").getByText(/under 120 characters/).waitFor();
+  assert.equal(await page.locator(".match-list").count(), 0);
+  // A failed service keeps the profile and offers another try.
+  await page.locator("[name=interests]").fill("");
+  await page.route("**/recommendations/skills", (route) => route.abort());
+  await page.getByRole("button", { name: "See my matches" }).click();
+  await page.getByText("Your matches didn’t load").waitFor();
+  await page.unroute("**/recommendations/skills");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.locator(".match-list > li").first().waitFor();
+  assert.deepEqual(errors, []);
+  console.log("confirmation, keyboard, validation and recovery passed");
 });

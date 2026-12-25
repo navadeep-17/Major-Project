@@ -19,7 +19,7 @@ def roadmap(request: Request, occupation_id: str, payload: PlanRequest):
             raise HTTPException(404, detail={"message": "Career not found."})
         if payload.generation and payload.generation != snapshot.generation:
             raise HTTPException(409, detail={"message": "Catalogue changed. Reload the career."})
-        return build_plan(snapshot, occupation_id, payload)
+        return build_plan(snapshot, occupation_id, payload, request.app.state.chroma_path)
     except InvalidObjective:
         raise HTTPException(
             422, detail={"message": "Choose distinct skills listed for this career."}

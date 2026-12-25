@@ -77,6 +77,11 @@ def public_facts(snapshot, code):
 
 
 def occupation_passages(snapshot, occupation_id):
+    return [passage for passage, _ in passage_facts(snapshot, occupation_id)]
+
+
+def passage_facts(snapshot, occupation_id):
+    """Every canonical passage with the exact facts it quotes, in reference order."""
     summary = next(item for item in snapshot.summaries if item.occupation_id == occupation_id)
     groups = {}
     for fact in public_facts(snapshot, occupation_id):
@@ -88,18 +93,7 @@ def occupation_passages(snapshot, occupation_id):
         # Never merge incompatible scales or different source families.
         for start in range(0, len(facts), CHUNK_SIZE):
             chunk = facts[start : start + CHUNK_SIZE]
-            references = [
-                SourceReference(
-                    source_file=f.source_file,
-                    source_field=f.source_field,
-                    source_row=f.source_row,
-                    element_id=f.element_id,
-                    scale_id=f.scale_id,
-                    value=f.value,
-                    date=f.date,
-                )
-                for f in chunk
-            ]
+            references = [reference(f) for f in chunk]
             # Name observations are filtered by the existing public source policy.
             # Descriptions are exact source text; no additional suitability claim is generated.
             excerpt = "; ".join(f.text for f in chunk)
@@ -111,8 +105,31 @@ def occupation_passages(snapshot, occupation_id):
                 references=[r.model_dump(mode="json") for r in references],
             )
             identity = digest(canonical([SCHEMA, snapshot.generation, payload]))
-            result.append(EvidencePassage.model_validate(dict(evidence_id=identity, **payload)))
+            passage = EvidencePassage.model_validate(dict(evidence_id=identity, **payload))
+            result.append((passage, tuple(chunk)))
     return result
+
+
+def reference(fact):
+    return SourceReference(
+        source_file=fact.source_file,
+        source_field=fact.source_field,
+        source_row=fact.source_row,
+        element_id=fact.element_id,
+        scale_id=fact.scale_id,
+        value=fact.value,
+        date=fact.date,
+    )
+
+
+def source_key(row):
+    """Identity of one source observation, shared by ranked reasons and public facts."""
+    return row.source_file, row.source_row, row.element_id, row.scale_id, row.value, row.date
+
+
+def fact_index(pairs):
+    """Exact join from a source observation to its fact and canonical passage."""
+    return {source_key(fact): (fact, passage) for passage, facts in pairs for fact in facts}
 
 
 def corpus(snapshot):

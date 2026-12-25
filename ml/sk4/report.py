@@ -8,13 +8,14 @@ from torch.nn.functional import normalize
 
 from backend.app.schemas.profiles import StudentProfile
 from backend.app.services.context_graph import DOC, WORK, graph
-from backend.app.services.context_rank import adjustment, coefficient, strengths
+from backend.app.services.context_rank import strengths
 from backend.app.services.embeddings import encode, local_encoder
 from backend.app.services.ranking.skills import features
 from ml.sk2.source import sha
 from ml.sk3.fit import historical
 from ml.sk3.model import standardize
 from ml.sk3.report import latency, top
+from ml.sk4.context import adjustment, coefficient
 from ml.sk4.study import inputs, load, metrics, write
 
 

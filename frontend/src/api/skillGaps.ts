@@ -2,6 +2,15 @@ import { BASE, JSON_POST } from "./base";
 import type { OccupationSource } from "./careerTypes";
 import type { SkillPossession, StudentSkill } from "./types";
 
+/** Why an item is worth looking at first, from public counts. Older servers don't send it. */
+export interface Priority {
+  rank: number;
+  level: "high" | "medium" | "low";
+  basis: string[];
+  in_demand?: boolean | null;
+  hot_technology?: boolean | null;
+}
+
 export interface Comparison {
   element_id: string;
   name: string;
@@ -15,11 +24,12 @@ export interface Comparison {
     date: string;
     scale_id: "IM";
   };
+  priority?: Priority | null;
 }
 
 export type Technical = Pick<
   Comparison,
-  "element_id" | "name" | "basis" | "status"
+  "element_id" | "name" | "basis" | "status" | "priority"
 > & {
   sources: StudentSkill["source"][];
   evidence: {
@@ -31,16 +41,6 @@ export type Technical = Pick<
     edge_id: string;
   };
 };
-export function technicalStatus(row: Technical) {
-  return row.basis === "conflicting_reports"
-    ? "Conflicting reports"
-    : row.status === "unknown"
-      ? "Unknown"
-      : row.status === "has_skill"
-        ? "Reported present"
-        : "Reported absent";
-}
-
 export interface Analysis {
   title: string;
   generation: string;
@@ -50,6 +50,7 @@ export interface Analysis {
   comparisons: Comparison[];
   technical: Technical[];
   learning_need_ids: string[];
+  suggested_goal_ids?: string[];
   outside_evidence: string[];
   unresolved: {
     input: string;

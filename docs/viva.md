@@ -1,17 +1,31 @@
-# Five-minute demonstration and viva
+# Demonstration and viva
 
-1. Follow [restoration](skill_model/restore.md). Start the app without Gemini. Show manual entry before the optional PDF or DOCX route. Use fictional data only.
-2. Try Programming, Structured query language SQL and Python. Review the canonical matches and confirm only the skills the fictional student reports. Explain how an incorrect extraction can be corrected or discarded.
-3. Inspect a result. Compare its pooling weights, branch contributions and evidence with the [numerical trace](skill_model/primary_trace.json). Add a preferred activity and inspect the context adjustment. A preference can shift order without excluding a career.
-4. Compare two occupations. Review education and preparation guidance, distinguish unknown skills from confirmed gaps, and open a roadmap with a reviewed learning resource.
-5. On a prepared machine run `python -m evaluation.primary_workflow`. Show retrieval, a rejected fabricated quote and provider unavailability. Ranking remains available in both failure cases.
+## Five minutes
 
-## Questions to defend
+Start with `python -m scripts.start`. Use a fictional student.
 
-**What does the network learn?** It retrieves occupational origins from constructed profiles. The student encoder can represent a new student without learning an identity embedding.
+1. **Profile.** Add Programming, Python and SQL by typing, or upload a fictional résumé. Point out that the résumé only proposes and the student confirms.
+2. **Direction.** Add "Design software applications." and show the matches.
+3. **Why this career.** Open the first match. Each sentence quotes an O*NET row. This runs on the laptop.
+4. **How the score is made.** Open the score breakdown and read out GCN, GMF and direct evidence. They add up to the score. The [worked example](primary_methodology.md#worked-example) has the same numbers.
+5. **Next steps.** Compare two careers, show that an unmentioned skill is "unknown", and build a plan.
 
-**Why two branches?** Graph messages aggregate related occupational attributes. GMF captures coordinate-wise interactions with learned occupation factors. The readout learns how to combine those signals.
+`python -m evaluation.primary_workflow` runs the same path without a browser. It also shows a forged quote and a provider outage being refused while the ranking stays the same.
 
-**What counts as evidence?** A student confirmation establishes a self-report. External verification requires independent support. O*NET describes occupations. Neither the model nor Gemini verifies personal ability.
+## Questions to expect
 
-**Why keep CC-SK4?** The [comparisons](dissertation.md) show the trade-offs. The later alternatives missed their adoption criteria. Gemini selects grounded material after scoring and cannot change rank.
+**What does the model learn?** Which occupations O*NET lists as related to the one a synthetic profile came from. No student data was used.
+
+**Why did you replace your own model?** Its target could be solved by counting overlaps, so it learned to count overlaps. We changed the target, retrained everything together and fixed the acceptance rules first.
+
+**You evaluated three times. Is that fair?** The first two rounds failed rules we had fixed, so we kept the old model. The third used 322 occupations that had never been scored, one stated change and wider intervals. All three rounds are published.
+
+**Does the GCN help?** The graph does: removing or scrambling it lowers the result. The separate GCN branch adds nothing measurable over GMF, because our GMF factors are generated from the same graph.
+
+**Why is GMF not the paper's GMF?** The paper learns a vector per user and per item. We have no users to learn from, so the student vector comes from skills and the occupation vector from the graph.
+
+**How accurate is it?** We cannot say how accurate it is for students. We can say how well it retrieves published related occupations.
+
+**Can Gemini change the ranking or invent facts?** No. It sees public quotes and may choose which come first. Text, quote and citation are checked, and the student only ever sees sentences written by our code.
+
+**What happens with very few skills?** The list is weak and the interface says so.

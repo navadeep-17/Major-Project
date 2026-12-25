@@ -1,0 +1,59 @@
+/* Overpass is drawn from US highway lettering. SIL Open Font License, see fonts/overpass-OFL.txt.
+   The metric overrides centre capitals inside buttons and signs. */
+@font-face {
+  font-family: Overpass;
+  src: url("./fonts/overpass-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  ascent-override: 98%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Sign colours. Colour in the content area belongs to the student's own skill lines. */
+  --ink: #1b2245;
+  --ink-soft: #2f3866;
+  --slate: #525c7a;
+  --rule: #d3d9e6;
+  --rule-strong: #8791ad;
+  --platform: #f0f3f8;
+  --paper: #ffffff;
+  --signal: #ffc72c;
+  --signal-soft: #fff3cf;
+  --alert: #a8182f;
+  --alert-soft: #fdedef;
+
+  /* Eight skill lines, in an order checked for colour-blind separation and 3:1 contrast. */
+  --line-1: #2456d6;
+  --line-2: #c4203f;
+  --line-3: #0082b4;
+  --line-4: #6b3fd4;
+  --line-5: #9a6b00;
+  --line-6: #b5278f;
+  --line-7: #d9480f;
+  --line-8: #00856a;
+  --line-other: #6f7996;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
+  --text-3xl: clamp(2.375rem, 1.6rem + 3.4vw, 4rem);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+
+  --corner: 4px;
+  --corner-lg: 8px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --page: 76rem;
+}

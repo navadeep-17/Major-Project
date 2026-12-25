@@ -8,7 +8,6 @@ from pydantic import ValidationError
 
 from backend.app.schemas.profiles import StudentProfile
 from backend.app.services import context_graph as cg
-from backend.app.services import context_rank as cr
 from backend.app.services import gemini
 from backend.app.services.explanations import validate_claims
 
@@ -27,6 +26,8 @@ def test_explicit_context_only():
 
 def test_weights_no_double_count_or_filter(monkeypatch):
     pytest.importorskip("torch")
+    from ml.sk4 import context as cr
+
     monkeypatch.setattr(cr, "strengths", lambda: {"k": {"a": (0.5, {})}, "d": {"b": (1.0, {})}})
     ids = ["a", "b", "c"]
     assert cr.adjustment([], ids).tolist() == [0, 0, 0]

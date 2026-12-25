@@ -1,0 +1,249 @@
+.profile-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: var(--s7);
+  align-items: start;
+}
+.panel .segments {
+  background: var(--paper);
+}
+.skill-picker .combobox input {
+  min-height: 3.25rem;
+  border-width: 2px;
+  border-color: var(--ink);
+  font-size: var(--text-lg);
+}
+.confirm-skill {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5);
+  border: 2px solid var(--ink);
+  border-radius: var(--corner);
+  background: var(--paper);
+}
+.added {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-weight: 600;
+}
+.starters {
+  display: grid;
+  gap: var(--s3);
+}
+.starters .row {
+  gap: var(--s2);
+}
+.skill-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--s5) var(--s6);
+}
+.skill-group {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+.skill-group[data-group="has_skill"] {
+  grid-column: 1 / -1;
+}
+.skill-group .chips {
+  margin-top: var(--s2);
+}
+.count {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  background: var(--platform);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.skill-editor {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  margin-top: var(--s2);
+  padding: var(--s4) var(--s5);
+  border: 2px solid var(--ink);
+  border-radius: var(--corner);
+}
+.skill-editor fieldset {
+  display: grid;
+  gap: var(--s2);
+}
+.skill-editor legend {
+  margin-bottom: var(--s2);
+  font-weight: 600;
+}
+.context-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: var(--s3);
+}
+.context-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-top: 1.5px solid var(--rule);
+}
+.context-list li:last-child {
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.review {
+  display: grid;
+  gap: 2px;
+}
+.review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s3) var(--s5);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  background: var(--paper);
+}
+.review-row:first-child {
+  border-radius: var(--corner) var(--corner) 0 0;
+}
+.review-row:last-child {
+  border-radius: 0 0 var(--corner) var(--corner);
+}
+.review-row .check {
+  font-weight: 600;
+}
+.conflict {
+  padding-left: var(--s3);
+  border-left: 4px solid var(--signal);
+  font-size: var(--text-sm);
+}
+.drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s5);
+  border: 2px dashed var(--rule-strong);
+  border-radius: var(--corner);
+  background: var(--paper);
+  cursor: pointer;
+}
+.drop:hover {
+  border-color: var(--ink);
+}
+.drop span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.drop small {
+  color: var(--slate);
+  font-size: var(--text-sm);
+}
+.drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.drop:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--signal);
+}
+
+.profile-summary {
+  position: sticky;
+  top: 5rem;
+  display: grid;
+  gap: var(--s4);
+}
+.profile-summary h2 {
+  font-size: var(--text-lg);
+}
+.summary-lines {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: calc(-1 * var(--s4));
+}
+.summary-lines ul {
+  min-width: 0;
+  padding-right: var(--s2);
+}
+.summary-lines li {
+  height: 34px;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 34px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.summary-lines svg {
+  flex: none;
+  margin-right: 1.25rem;
+}
+.save .button {
+  width: 100%;
+}
+.find p {
+  margin-bottom: var(--s2);
+  padding: var(--s3);
+  background: var(--signal-soft);
+  font-size: var(--text-sm);
+}
+@media (max-width: 60rem) {
+  /* The summary drops its own box, so the matches button can follow the reader down the page. */
+  .profile-columns {
+    display: block;
+  }
+  .profile-summary {
+    display: contents;
+  }
+  .profile-summary > * + * {
+    margin-top: var(--s4);
+  }
+  .profile-summary > h2 {
+    margin-top: var(--s6);
+    padding-top: var(--s5);
+    border-top: 6px solid var(--ink);
+  }
+  .summary-lines {
+    margin-bottom: 0;
+  }
+  .profile-summary > .find[data-ready] {
+    margin-top: 0;
+    position: sticky;
+    z-index: 12;
+    bottom: 0;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--s5) var(--gutter) var(--s3);
+    background: linear-gradient(transparent, var(--paper) var(--s5));
+    pointer-events: none;
+  }
+}
+.find > * {
+  pointer-events: auto;
+}
+@media (max-width: 36rem) {
+  .skill-editor {
+    padding-inline: var(--s4);
+  }
+  .confirm-skill {
+    padding-inline: var(--s4);
+  }
+  .confirm-skill .row {
+    gap: var(--s2);
+  }
+  .confirm-skill .button {
+    padding-inline: 0.8rem;
+  }
+  .context-entry {
+    grid-template-columns: 1fr;
+  }
+  .review-row {
+    grid-template-columns: 1fr;
+  }
+}

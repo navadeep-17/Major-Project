@@ -193,3 +193,66 @@ def test_failed_refresh_preserves_pointer(snapshot, indexed):
     with pytest.raises(EmbeddingsUnavailable):
         build_index(snapshot, corpus_root, root, BrokenEncoder())
     assert (root / "CURRENT.json").read_bytes() == before
+
+
+class WordEncoder:
+    """Bag-of-words vectors, so that a bundle of facts dilutes a single name."""
+
+    def __init__(self):
+        self.words = {}
+
+    def encode(self, texts, **kwargs):
+        import re
+
+        import numpy as np
+
+        matrix = np.zeros((len(texts), 384), dtype=np.float32)
+        for i, text in enumerate(texts):
+            for word in re.findall(r"[a-z]+", text.lower()):
+                matrix[i, self.words.setdefault(word, len(self.words))] += 1
+        return matrix / np.linalg.norm(matrix, axis=1, keepdims=True)
+
+
+def test_named_statement_survives_a_bundled_passage(tmp_path, records):  # noqa: F811
+    """Six tools share one passage. Its vector alone falls below the threshold."""
+    pytest.importorskip("chromadb")
+    from backend.app.services.retrieval import MIN_SIMILARITY, embedding_text
+
+    tool = records[0]["software_skills"][0]
+    names = ["Zebra", *(f"Fixture{x} suite {x} tool {x} pack {x}" for x in "bcdef")]
+    records[0]["software_skills"] = [
+        dict(tool, workplace_example=name, source_row=i) for i, name in enumerate(names, 2)
+    ]
+    publish(tmp_path / "catalogue", records)
+    snapshot = CatalogueRepository(tmp_path / "catalogue").snapshot()
+    ingest(snapshot, tmp_path / "evidence")
+    encoder = WordEncoder()
+    build_index(snapshot, tmp_path / "evidence", tmp_path / "chroma", encoder)
+    code = records[0]["occupation_id"]
+    request = EvidenceRequest(topic="software", query="Zebra")
+    found = retrieve(snapshot, tmp_path / "chroma", code, request, encoder)
+    (passage,) = found.passages
+    whole, query = encoder.encode([embedding_text(passage), "Zebra"])
+    assert whole @ query < MIN_SIMILARITY
+    assert passage.highlight == "Zebra" and passage.similarity == pytest.approx(1)
+    assert passage.retrieval == "vector" and "Zebra" in passage.excerpt
+    browse = retrieve(
+        snapshot, tmp_path / "chroma", code, EvidenceRequest(topic="software"), encoder
+    )
+    assert browse.passages and browse.passages[0].highlight is None
+
+
+def test_source_rows_join_exactly(snapshot):
+    from backend.app.services.evidence_corpus import fact_index, passage_facts, source_key
+
+    for code in snapshot.offsets:
+        pairs = passage_facts(snapshot, code)
+        index = fact_index(pairs)
+        for passage, facts in pairs:
+            assert passage in occupation_passages(snapshot, code)
+            for fact, reference in zip(facts, passage.references, strict=True):
+                assert fact.text in passage.excerpt
+                # A title and a description share one row. Ranked matches have an element ID.
+                if fact.element_id:
+                    found, source = index[source_key(reference)]
+                    assert found == fact and source.evidence_id == passage.evidence_id

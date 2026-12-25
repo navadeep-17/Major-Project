@@ -1,0 +1,100 @@
+.numbered {
+  display: grid;
+  gap: var(--s3);
+  max-width: 68ch;
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+.numbered li::marker {
+  font-weight: 800;
+}
+.career-choice {
+  max-width: 32rem;
+}
+.numbers {
+  width: 100%;
+  max-width: 44rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.numbers.wide {
+  max-width: none;
+  min-width: 42rem;
+}
+.numbers caption {
+  padding-bottom: var(--s2);
+  color: var(--slate);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.numbers th,
+.numbers td {
+  padding: var(--s2) var(--s4) var(--s2) 0;
+  border-top: 1.5px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.numbers tbody th {
+  font-weight: 600;
+}
+.numbers:not(.wide) td,
+.numbers:not(.wide) thead th:not(:first-child) {
+  padding-right: 0;
+  padding-left: var(--s4);
+  text-align: right;
+}
+.numbers thead th {
+  border-top: 0;
+  color: var(--slate);
+  font-size: var(--text-sm);
+}
+.numbers tfoot th,
+.numbers tfoot td {
+  border-top: 4px solid var(--ink);
+  font-weight: 800;
+}
+.verified {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 600;
+}
+.verified svg {
+  flex: none;
+}
+.bars {
+  max-width: 34rem;
+}
+.vector {
+  display: flex;
+  height: 6rem;
+}
+.vector span {
+  position: relative;
+  flex: 1;
+  border-inline: 1px solid var(--paper);
+  background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
+}
+.vector i {
+  position: absolute;
+  bottom: 50%;
+  left: 0;
+  width: 100%;
+  background: var(--ink);
+}
+.vector i[data-negative] {
+  top: 50%;
+  bottom: auto;
+  background: var(--line-3);
+}
+.trace pre {
+  max-height: 24rem;
+  margin: 0;
+  padding: var(--s4);
+  overflow: auto;
+  border-radius: var(--corner);
+  background: var(--platform);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

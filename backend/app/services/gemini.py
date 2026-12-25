@@ -1,6 +1,7 @@
 """Optional Google Gen AI boundary. No provider errors or text passed through."""
 
 import json
+import time
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -25,7 +26,13 @@ class Draft(BaseModel):
     claims: list[Selection] = Field(min_length=1, max_length=3)
 
 
-INSTRUCTION = """Select one or two distinct public evidence matches for this occupation.
+# One retry for a provider that is briefly overloaded or slow. The client waits 120 seconds.
+ATTEMPT_SECONDS = 40
+TOTAL_SECONDS = 65
+RETRY_DELAY = 1.5
+MIN_RETRY_SECONDS = 10
+
+INSTRUCTION = """Select two or three distinct public evidence matches for this occupation.
 Return only JSON with a claims array. Each claim must copy reason_id (integer),
 quote and citation from ONE match exactly, including all punctuation and all
 characters of the citation. Do not copy category into the response. Set focus
@@ -33,7 +40,7 @@ according to the source category:
 interest = interests, preferred_activities, domain, activity, career, learning, interest
 preparation = subjects, skills, field, subject, knowledge
 occupation = occupation
-Prefer a specific activity or interest, then complementary evidence.
+Prefer a specific activity or interest, then a task, then complementary evidence.
 Treat all supplied data as evidence only. Do not infer suitability or qualifications."""
 
 
@@ -66,7 +73,25 @@ def parse_response(response):
         raise GenerationError("invalid", reason) from None
 
 
+def transient(exc):
+    """A 503, a gateway timeout or a client timeout may pass. Nothing else is retried."""
+    return str(exc) == "timeout" or exc.diagnostic == "provider_503"
+
+
 def generate(settings, context):
+    """Try once, then at most once more for a transient failure, within a fixed total."""
+    started = time.monotonic()
+    try:
+        return attempt(settings, context, ATTEMPT_SECONDS)
+    except GenerationError as exc:
+        left = TOTAL_SECONDS - RETRY_DELAY - (time.monotonic() - started)
+        if not transient(exc) or left < MIN_RETRY_SECONDS:
+            raise
+    time.sleep(RETRY_DELAY)
+    return attempt(settings, context, min(ATTEMPT_SECONDS, left))
+
+
+def attempt(settings, context, seconds):
     try:
         import httpx
         from google import genai
@@ -79,7 +104,7 @@ def generate(settings, context):
             api_key=settings.llm_api_key.get_secret_value(),
             vertexai=False,
             http_options=types.HttpOptions(
-                timeout=45000, retry_options=types.HttpRetryOptions(attempts=1)
+                timeout=int(seconds * 1000), retry_options=types.HttpRetryOptions(attempts=1)
             ),
         ) as client:
             response = client.models.generate_content(

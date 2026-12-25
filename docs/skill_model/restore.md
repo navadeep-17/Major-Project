@@ -1,56 +1,34 @@
-# Restoring the CC-SK4 demonstration
+# Restoring the model
 
-## Current review source
-
-Use `Career-Compass-submission-REV.zip`, where REV is the short Git revision in the filename. The [source specification](../primary_methodology.md) describes the deployed model. This review package supersedes the reliability source ZIP for new demonstrations. Keep previous packages separate.
-
-The GitHub source and source ZIP **cannot rank by themselves**. Keep the separately authorized asset ZIP local. It is a runtime data pack, not a self-contained installer or a transfer of SCIBS permissions. Use a fresh folder to avoid merging generations or overwriting work.
-
-## Two filesets
-
-- `Career-Compass-submission-REV.zip` contains the Git revision, application and aggregate academic material. Its ZIP comment is the Git commit ID.
-- `Career-Compass-CC-SK4-offline-assets.zip` contains exactly the verified catalogue JSONL, generation manifest, pointer, mapping, SK3 joint checkpoint with embedded evidence, the versioned public context graph, attribution and internal checksums. The [allowlist builder](../../scripts/sk4_assets.py) takes no free-form source paths. SHA-256 of this local build is `a07ea125bbfb9b25a42b2677694dba0eb9b64597270aafcb25ceb000bac73ecd`. No original source ZIP, student data, prior models, training split, databases, environment, service keys or MiniLM cache is included. O*NET attribution and changes are in CC-SK4-attribution.txt and the verified manifest.
-- Both have adjacent .zip.sha256 files. Neither distribution supplies Python, Node, dependency caches, credentials or an active service.
-
-On macOS, from the folder containing the four files, replace REV with the actual revision and choose a new empty destination.
+Git holds no weights, student data or secrets. The served ranker is rebuilt from the public O*NET 31.0 archive.
 
 ```sh
-shasum -a 256 -c Career-Compass-submission-REV.zip.sha256
-shasum -a 256 -c Career-Compass-CC-SK4-offline-assets.zip.sha256
-mkdir cc-rehearsal
-unzip -q Career-Compass-submission-REV.zip -d cc-rehearsal
-unzip -qn Career-Compass-CC-SK4-offline-assets.zip -d cc-rehearsal
-cd cc-rehearsal/Career-Compass
-shasum -a 256 -c CC-SK4.sha256
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-dev.lock
-python -m pip install --no-build-isolation -e '.[resume,training]'
-python -IB -c "import pypdf, defusedxml, psutil"
-python -m pip check
-npm --prefix frontend ci --no-audit --no-fund
-npm --prefix frontend run build
-export HF_HUB_OFFLINE=1
-python -m evaluation.primary_trace
-python -m evaluation.parity
-python -m evaluation.discipline_audit
-python -m scripts.start
+python -m scripts.restore_model
 ```
 
-Use [the walkthrough](../viva.md) with exact labels. An altered mapping, catalogue or checkpoint must fail verification. Never edit a lock to accept replacement assets.
+The command downloads the archive if needed, imports it, fits the graph embeddings and the selected model, and compares every file with the committed [lock](sk10/lock.json). It never edits a lock. Any difference stops it. A file that already matches is kept.
 
-## Semantic search and retrieval
+The catalogue identity includes its acquisition date, so the import reuses the recorded date, 2026-12-23. The archive on this machine was downloaded again on 2026-12-25 and has the same digest.
 
-For approximate concept matches install the [full extras](../../README.md#installation) and prepare the pinned MiniLM cache. On a connected preparation machine the optional `python -m scripts.embed_catalogue --allow-download` also builds graph-label embeddings. With the encoder cached and the full source data available, run
+`--baseline` also rebuilds CC-SK4, which only the comparison study and `python -m evaluation.parity` need.
+
+## Evidence search
+
+Ranking and local explanations work without this step. Free-text evidence search, and choosing tasks by meaning, need MiniLM and Chroma.
 
 ```sh
-export HF_HUB_OFFLINE=1
 python -m scripts.ingest_evidence
-python -m scripts.build_evidence_index
-python -m evaluation.primary_index
-python -m evaluation.primary_workflow
+python -m scripts.build_evidence_index --allow-download
 ```
 
-The two ZIPs alone do not include the encoder or Chroma. Restore matching data/evidence/v3 and storage/chroma/v3 directories together for offline retrieval. Concept lookup can encode public labels without Chroma. Keep secrets in the backend only. Gemini requires configuration, the explicit --gemini launcher option, connectivity and consent. The verification workflow simulates provider responses.
+## A machine that cannot rebuild
 
-For [training reproduction](../../ml/README.md) and the extended trace audit retain the original O*NET archive and masked research inputs separately.
+Floating-point results can differ between processors, and then the digests will not match. On a machine where `restore_model` succeeds, run
+
+```sh
+python -m scripts.model_assets
+```
+
+This writes a local archive of the catalogue, context graph, mapping and checkpoint with attribution and checksums. It uploads nothing. Unzip it over the repository root on the other machine and run `python -m scripts.restore_model` to verify it.
+
+The earlier CC-SK4 pack does not match this version.

@@ -1,4 +1,4 @@
-"""Screened observation index shared by graph training and CC-SK4 explanations."""
+"""Screened observation index shared by graph training and career explanations."""
 
 from collections import defaultdict
 from dataclasses import dataclass

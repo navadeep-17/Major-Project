@@ -45,8 +45,11 @@ def parse(data, kind):
                         rss = monitor.memory_info().rss
                     except psutil.NoSuchProcess:
                         # The worker can exit between the pipe timeout and RSS sampling.
-                        # Drain its pipes only after Popen independently confirms exit.
-                        if proc.poll() is None:
+                        # The process table can report that before waitpid does, so allow a
+                        # moment for Popen to confirm the exit. Then drain the pipes.
+                        try:
+                            proc.wait(timeout=1)
+                        except subprocess.TimeoutExpired:
                             raise InvalidDocument from None
                         continue
                     if rss > 256 * 1024 * 1024:

@@ -28,11 +28,16 @@ export interface Roadmap {
     basis: "reported_need" | "student_choice";
     resource_id: string | null;
     issue: string | null;
+    /** One real task of the career to practise on. Saved plans may not have it. */
+    practice?: { text: string; task: string } | null;
   }[];
   steps: {
     resource: Resource;
     end_week: number | null;
     prerequisite_for: string[];
+    start_week?: number | null;
+    assumes?: string[];
+    needs_recheck?: boolean;
   }[];
   total_hours: number | null;
   total_cost_inr: number | null;

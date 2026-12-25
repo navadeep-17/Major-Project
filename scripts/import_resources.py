@@ -9,7 +9,7 @@ from http.client import HTTPException
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, build_opener
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from backend.app.core.config import PROJECT_ROOT, get_settings
 from backend.app.repositories.catalogue import CatalogueRepository
@@ -23,6 +23,9 @@ from backend.app.services.resource_matcher import (
     valid_ids,
 )
 
+# Some providers refuse the default Python client name. This one says what the script does.
+AGENT = {"User-Agent": "resource-link-check/1.0"}
+
 
 class DirectOnly(HTTPRedirectHandler):
     def redirect_request(self, *args):
@@ -31,7 +34,9 @@ class DirectOnly(HTTPRedirectHandler):
 
 def verify(row):
     try:
-        with build_opener(DirectOnly()).open(row.url, timeout=12) as response:
+        with build_opener(DirectOnly()).open(
+            Request(row.url, headers=AGENT), timeout=25
+        ) as response:
             if response.status != 200 or response.headers.get_content_type() != "text/html":
                 return False
             page = response.read(2_000_000).decode("utf8", errors="replace")

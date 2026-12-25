@@ -13,7 +13,11 @@ Official references consulted for implementation:
 - [Node official distributions/checksums](https://nodejs.org/dist/)
 - [Python Package Index](https://pypi.org/) and [npm registry](https://registry.npmjs.org/) for version resolution.
 
-The compass icon/illustration and CSS are local project assets. There are no remote font/image requests. `data/demo/profile.example.json` is a deliberately synthetic, non-personal validation fixture created for this repository.
+The compass icon and CSS are local project assets. The interface uses Overpass, copyright 2021 The Overpass Project Authors, from [RedHatOfficial/Overpass](https://github.com/RedHatOfficial/Overpass) under the [SIL Open Font License 1.1](../frontend/src/styles/fonts/overpass-OFL.txt). A Latin subset is served locally. There are no remote font or image requests. `data/demo/profile.example.json` is a deliberately synthetic, non-personal validation fixture created for this repository.
+
+## Learning resources
+
+`data/resources/reviewed.json` links to 62 public pages from 28 sites. It stores titles, addresses, facts the page states (hours, cost, certificate) and activities written for this project. No course content is copied. On 2026-12-25 every link answered directly and its title matched. Which skill a page teaches is the reviewer's judgement.
 
 ## Reuse checks by asset type
 

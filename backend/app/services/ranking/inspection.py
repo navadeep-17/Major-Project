@@ -1,4 +1,4 @@
-"""Request-local CC-SK4 diagnostics. Never persist traces or feed them into ranking."""
+"""Split one CC-SK10 score into its additive parts. Request-local and never persisted."""
 
 import math
 
@@ -6,42 +6,48 @@ from backend.app.schemas.guidance import ScoreTrace
 from backend.app.services.ranking import ModelUnavailable
 
 
-def decompose(model, trace, nodes, indices, code, j, context, score):
-    from torch.nn.functional import softplus
+def decompose(model, trace, nodes, found, choices, code, j, score):
+    from ml.sk10.data import RELATIONS
+    from ml.sk10.model import FEATURES
 
-    from backend.app.services.graph_service import RELATIONSHIPS
-
-    neural = trace["neural"][0]
-    mean = neural.mean().item()
-    std = neural.std(correction=0).item()
-    raw = neural[j].item()
-    normalized = (raw - mean) / max(std, 1e-6)
-    features = trace["evidence"][0, j].tolist()
-    coefficients = softplus(model.head.raw).tolist()
-    gate = model.head.gate(trace["student"]).sigmoid().item()
-    evidence = gate * sum(x * y for x, y in zip(features, coefficients, strict=True))
-    reconstructed = normalized + evidence + context
-    if not math.isclose(score, reconstructed, abs_tol=1e-5, rel_tol=0):
+    scale, std = trace["scale"].item(), trace["std"][0].item()
+    branches = {}
+    for name in ("gcn", "gmf"):
+        logits = trace[name][0]
+        # Centring each branch separately keeps the two parts additive.
+        branches[name] = scale * (logits[j] - logits.mean()).item() / std
+    features = dict(zip(FEATURES, trace["features"][0, j].tolist(), strict=True))
+    weights = dict(zip(FEATURES, trace["weights"].tolist(), strict=True))
+    evidence = {k: features[k] * weights[k] for k in FEATURES}
+    learned = branches["gcn"] + branches["gmf"]
+    reconstructed = learned + sum(evidence.values())
+    if not math.isclose(score, reconstructed, abs_tol=1e-4, rel_tol=0):
         raise ModelUnavailable
+    attention = trace["attention"][0, j]
+    context = [i for i, (field, _) in found.items() if field != "skills"]
+    context += [i for _, i in choices]
     return ScoreTrace(
         occupation_id=code,
-        concepts=[nodes[i]["uid"] for i in indices],
+        concepts=[nodes[i]["name"] for i, (field, _) in found.items() if field == "skills"],
         pool=trace["pool"][0].tolist(),
+        context=[nodes[i]["name"] for i in dict.fromkeys(context)],
         student=trace["student"][0].tolist(),
-        root=model.neural.entity[j].tolist(),
-        attention=dict(zip(RELATIONSHIPS.values(), trace["weights"][0, j].tolist(), strict=True)),
-        neighborhood=(trace["weights"][0, j] @ trace["messages"][j]).tolist(),
-        gcn=trace["graph_score"][0, j].item(),
-        gmf=trace["gmf_score"][0, j].item(),
-        raw=raw,
-        mean=mean,
+        root=trace["root"][j].tolist(),
+        attention=dict(zip(RELATIONS, attention.tolist(), strict=True)),
+        neighborhood=(attention @ trace["message"][j]).tolist(),
+        factor=trace["factor"][j].tolist(),
+        raw_gcn=trace["gcn"][0, j].item(),
+        raw_gmf=trace["gmf"][0, j].item(),
+        mean=trace["mean"][0].item(),
         std=std,
-        standardized=normalized,
+        scale=scale,
+        gcn=branches["gcn"],
+        gmf=branches["gmf"],
+        learned=learned,
+        size_correction=model.discount[j].item(),
         features=features,
-        coefficients=coefficients,
-        gate=gate,
+        weights=weights,
         evidence=evidence,
-        context=context,
         score=score,
         reconstructed=reconstructed,
     )

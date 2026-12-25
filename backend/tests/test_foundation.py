@@ -24,7 +24,6 @@ def client(tmp_path):
         neo4j_password="",
         profile_db_path=tmp_path / "profiles.sqlite3",
         chroma_path=tmp_path / "chroma",
-        embedding_path=tmp_path / "embeddings",
     )
     with TestClient(create_app(settings)) as test_client:
         yield test_client
@@ -97,6 +96,7 @@ def test_only_implemented_routes_registered(client):
         "/recommendations/skills",
         "/recommendations/skills/inspect",
         "/recommendations/explain",
+        "/recommendations/explain/local",
         "/skills/normalize",
     }
     assert client.post("/recommendations", json=minimal_profile()).status_code == 404
@@ -271,12 +271,11 @@ def test_paths_independent_of_working_directory(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     # Disabling the dotenv file does not disable inherited process settings.
     for key in list(os.environ):
-        if key.lower() in {"profile_db_path", "chroma_path", "embedding_path"}:
+        if key.lower() in {"profile_db_path", "chroma_path"}:
             monkeypatch.delenv(key)
     settings = Settings(_env_file=None)
     assert settings.profile_db_path == PROJECT_ROOT / "storage/profiles.sqlite3"
     assert settings.chroma_path == PROJECT_ROOT / "storage/chroma"
-    assert settings.embedding_path == PROJECT_ROOT / "storage/graph_embeddings"
     monkeypatch.setenv("PROFILE_DB_PATH", "overridden/test.db")
     assert Settings(_env_file=None).profile_db_path == PROJECT_ROOT / "overridden/test.db"
     settings = Settings(_env_file=None, profile_db_path="custom/test.sqlite3")

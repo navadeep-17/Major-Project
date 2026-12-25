@@ -254,7 +254,9 @@ def save_roadmap(payload: SaveRoadmap, request: Request):
     with private(request, True):
         pass
     plan = roadmap(request, payload.plan.occupation_id, payload.inputs)
-    if not plan.steps or plan != payload.plan:
+    # A plan can consist of practice alone when no reviewed resource exists.
+    useful = plan.steps or any(goal.practice for goal in plan.objectives)
+    if not useful or plan != payload.plan:
         raise HTTPException(409, "Create a current roadmap with activities before saving.")
     with private(request, True) as (user, _):
         user.save(

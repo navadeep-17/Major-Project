@@ -1,4 +1,4 @@
-"""CC-SK4 scores verified observations and the frozen joint neural interactions."""
+"""Serve the CC-SK10 ranker. Weights are frozen and every asset is checked before use."""
 
 import json
 from functools import lru_cache
@@ -6,16 +6,19 @@ from hashlib import sha256
 
 from backend.app.core.config import PROJECT_ROOT
 from backend.app.repositories.occupation_facts import label_key
-from backend.app.schemas.guidance import GraphReason, SkillPreview, SkillRow
+from backend.app.schemas.guidance import Basis, GraphReason, SkillPreview, SkillRow
 from backend.app.services.ranking import ModelUnavailable
 from backend.app.services.ranking.graph import _graph_index
+from backend.app.services.ranking.present import family, preparation, profile_strength
 from backend.app.services.software import identifier, key
 
-ROOT = PROJECT_ROOT / "private/cc-sk3"
+ROOT = PROJECT_ROOT / "private/cc-sk10"
+LOCK = PROJECT_ROOT / "docs/skill_model/sk10/lock.json"
+SHOWN = 8
 
 
 def checked(path, expected):
-    if path.is_symlink() or path.stat().st_size > 16000000:
+    if path.is_symlink() or path.stat().st_size > 16_000_000:
         raise ModelUnavailable
     content = path.read_bytes()
     if sha256(content).hexdigest() != expected:
@@ -27,16 +30,16 @@ def checked(path, expected):
 def decode(blob, metadata):
     from safetensors.torch import load
 
-    from ml.sk3.model import restore
+    from ml.sk10.model import restore
 
     return restore(load(blob)), json.loads(metadata)
 
 
 def bundle(generation):
     try:
-        lock = json.loads((PROJECT_ROOT / "docs/skill_model/sk3/lock.json").read_bytes())
+        lock = json.loads(LOCK.read_bytes())
         model, data = decode(
-            checked(ROOT / "joint.safetensors", lock["checkpoint"]),
+            checked(ROOT / "model.safetensors", lock["checkpoint"]),
             checked(ROOT / "mapping.json", lock["mapping"]),
         )
         if data["generation"] != generation:
@@ -47,7 +50,13 @@ def bundle(generation):
 
 
 def features(profile, nodes):
-    lookup = {label_key(n["name"]): i for i, n in enumerate(nodes)}
+    """Map confirmed claims to concepts. Skills and stated interests stay separate."""
+    # Knowledge areas share names with skills, so they are reachable only by confirmed key.
+    lookup = {
+        label_key(n["name"]): i
+        for i, n in enumerate(nodes)
+        if n["kind"] not in ("Knowledge", "DWA")
+    }
     blocked = {key(s.name) for s in profile.skills if s.possession != "has_skill"}
     found = {}
     omitted = []
@@ -74,7 +83,23 @@ def features(profile, nodes):
     return dict(sorted(found.items())), omitted
 
 
-def overlaps(code, graph, nodes, found):
+def reviewed(profile, nodes):
+    """Confirmed study areas and activities, addressed by their published key."""
+    choices = {}
+    omitted = []
+    if not profile.contexts:
+        return choices, omitted
+    keys = {n["uid"]: i for i, n in enumerate(nodes) if n["kind"] in ("Knowledge", "DWA")}
+    for item in profile.contexts:
+        i = keys.get(item.key)
+        if i is None or nodes[i]["name"] != item.name:
+            omitted.append(item.name)
+            continue
+        choices[item.role, i] = item.name
+    return choices, omitted
+
+
+def overlaps(code, graph, nodes, found, shared):
     for i, (field, text) in found.items():
         n = nodes[i]
         for edge in graph.incoming[n["uid"]]:
@@ -99,105 +124,102 @@ def overlaps(code, graph, nodes, found):
                 similarity=None,
                 observation_weight=1,
                 contribution=0,
+                shared_by=shared[i],
             )
             break
 
 
+def context_overlaps(code, nodes, choices, shared):
+    from backend.app.services.context_graph import TYPES, VERSION
+    from backend.app.services.context_rank import strengths
+
+    supported = strengths() if choices else {}
+    for (role, i), label in choices.items():
+        node = nodes[i]
+        value, row = supported[node["uid"]].get(code, (0, None))
+        if value <= 0:
+            continue
+        yield GraphReason(
+            occupation_id=code,
+            input_field=role,
+            input_text=label,
+            node_uid=VERSION + ":" + node["uid"],
+            node_kind=node["kind"],
+            node_name=label,
+            element_id=node["uid"],
+            relationship=TYPES[node["kind"]]
+            if node["kind"] == "Knowledge"
+            else "PERFORMS_TASK/MAPS_TO_DWA",
+            source_file=row["source_file"],
+            source_row=row["source_row"],
+            scale_id=row.get("scale_id"),
+            value=row.get("value"),
+            date=row["date"],
+            match="exact",
+            similarity=None,
+            observation_weight=value,
+            contribution=0,
+            shared_by=shared[i],
+        )
+
+
+def score(model, found, choices):
+    """Every candidate score for one student, with the intermediate tensors."""
+    import torch
+
+    skills = [i for i, (field, _) in found.items() if field == "skills"]
+    stated = [i for i, (field, _) in found.items() if field != "skills"]
+    stated += [i for _, i in choices]
+    # The same concept confirmed under two roles is one statement, not two votes.
+    context = list(dict.fromkeys(stated)) or [-1]
+    trace = {}
+    with torch.inference_mode():
+        scores = model(torch.tensor([skills]), torch.tensor([context]), trace)[0]
+    if not scores.isfinite().all():
+        raise ModelUnavailable
+    return scores, trace
+
+
 def skills_preview(profile, state, *, diagnostics=None):
     snap = state.catalogue.snapshot()
-    model, d, checkpoint = bundle(snap.generation)
-    found, excluded = features(profile, d["nodes"])
+    model, data, checkpoint = bundle(snap.generation)
+    nodes, codes = data["nodes"], data["codes"]
+    found, excluded = features(profile, nodes)
+    choices, unmatched = reviewed(profile, nodes)
+    excluded += unmatched
+    shared = model.observed.sum(1).int().tolist()
     rows = []
-    from backend.app.services.context_graph import GEN, TYPES, VERSION
-    from backend.app.services.context_graph import graph as context_graph
-    from backend.app.services.context_rank import adjustment, coefficient, strengths
-
-    choices = {}
-    if profile.contexts:
-        try:
-            if snap.generation != GEN:
-                raise ModelUnavailable
-            z = context_graph()
-            supported = strengths()
-            for item in profile.contexts:
-                if item.key not in supported or z["nodes"][item.key]["name"] != item.name:
-                    excluded.append(item.name)
-                    continue
-                choices[item.role, item.key] = item.name
-        except (ValueError, OSError) as exc:
-            raise ModelUnavailable from exc
     if any(field == "skills" for field, _ in found.values()):
-        import torch
+        from backend.app.services.ranking.inspection import decompose
 
-        with torch.inference_mode():
-            x = torch.tensor([list(found)])
-            if diagnostics is None:
-                scores = model(x)[0]
-            else:
-                trace = {}
-                scores = model(x, trace)[0]
-            points = torch.zeros_like(scores)
-            if choices:
-                try:
-                    points = coefficient() * adjustment(choices, d["codes"])
-                except (ValueError, OSError) as exc:
-                    raise ModelUnavailable from exc
-                scores = scores + points
-            if not scores.isfinite().all():
-                raise ModelUnavailable
-            order = scores.argsort(descending=True, stable=True)[:8].tolist()
+        scores, trace = score(model, found, choices)
         graph = _graph_index(state.catalogue, snap.generation)
         jobs = {s.occupation_id: s for s in snap.summaries}
+        order = scores.argsort(descending=True, stable=True)[:SHOWN].tolist()
         for rank, j in enumerate(order, 1):
-            code = d["codes"][j]
+            code = codes[j]
+            parts = decompose(model, trace, nodes, found, choices, code, j, scores[j].item())
             if diagnostics is not None:
-                from backend.app.services.ranking.inspection import decompose
-
-                with torch.inference_mode():
-                    diagnostics.append(
-                        decompose(
-                            model,
-                            trace,
-                            d["nodes"],
-                            found,
-                            code,
-                            j,
-                            points[j].item(),
-                            scores[j].item(),
-                        )
-                    )
-            reasons = list(overlaps(code, graph, d["nodes"], found))
-            for (role, key_id), label in choices.items():
-                strength, r = supported[key_id].get(code, (0, None))
-                if strength <= 0:
-                    continue
-                kind = z["nodes"][key_id]["kind"]
-                reasons.append(
-                    GraphReason(
-                        occupation_id=code,
-                        input_field=role,
-                        input_text=label,
-                        node_uid=VERSION + ":" + key_id,
-                        node_kind=kind,
-                        node_name=label,
-                        element_id=key_id,
-                        relationship=TYPES[kind]
-                        if kind == "Knowledge"
-                        else "PERFORMS_TASK/MAPS_TO_DWA",
-                        source_file=r["source_file"],
-                        source_row=r["source_row"],
-                        scale_id=r.get("scale_id"),
-                        value=r.get("value"),
-                        date=r["date"],
-                        match="exact",
-                        similarity=None,
-                        observation_weight=strength,
-                        contribution=0,
-                    )
-                )
+                diagnostics.append(parts)
+            try:
+                reasons = [
+                    *overlaps(code, graph, nodes, found, shared),
+                    *context_overlaps(code, nodes, choices, shared),
+                ]
+                typical = preparation(code)
+            except (ValueError, OSError) as exc:
+                raise ModelUnavailable from exc
+            given = parts.evidence
             rows.append(
                 SkillRow(
-                    context_points=points[j].item(),
+                    basis=Basis(
+                        skills=given["skills"] + given["importance"],
+                        context=given["knowledge"] + given["direction"],
+                        learned=parts.learned,
+                    ),
+                    family=family(code),
+                    preparation=typical,
+                    context_points=given["knowledge"] + given["direction"],
                     rank=rank,
                     occupation=jobs[code],
                     score=scores[j].item(),
@@ -207,10 +229,11 @@ def skills_preview(profile, state, *, diagnostics=None):
     return SkillPreview(
         generation=snap.generation,
         checkpoint=checkpoint,
-        candidates=len(d["codes"]),
-        encoded=[d["nodes"][i]["name"] for i in found] if rows else [],
+        candidates=len(codes),
+        encoded=[nodes[i]["name"] for i in found] if rows else [],
         context_used=[f"{role} · {label}" for (role, _), label in choices.items()] if rows else [],
         excluded=excluded,
+        profile_strength=profile_strength(found, choices, shared, len(codes)),
         suggestions=rows,
         source=snap.source,
         attribution=snap.attribution,

@@ -136,7 +136,8 @@ def test_budget_on_whole_chain(rows, cost):
     [
         {"verified_at": None},
         {"verified_at": NOW - timedelta(days=91)},
-        {"reviewed_at": NOW - timedelta(days=91)},
+        {"reviewed_at": NOW - timedelta(days=366), "verified_at": NOW - timedelta(days=366)},
+        {"reviewed_at": NOW - timedelta(days=366)},
         {"verified_at": NOW + timedelta(days=1)},
     ],
 )
@@ -233,3 +234,141 @@ def test_total_budget_counts_each_course_once(rows):
     assert matcher.match("2.A.1.d", rows, selected, Preferences(budget_inr=19), NOW)[0] is None
     assert matcher.match("2.A.1.d", rows, selected, Preferences(budget_inr=20), NOW)[0] == second.id
     assert matcher.match("2.A.1.c", rows, selected, Preferences(budget_inr=10), NOW)[1] == []
+
+
+def test_old_review_is_offered_last_and_flagged(rows, client, local):
+    """Every review once expired on the same day, which would have emptied every plan."""
+    old = {"reviewed_at": NOW - timedelta(days=91), "verified_at": NOW - timedelta(days=91)}
+    assert matcher.match("2.A.1.c", rows, {}, Preferences(), NOW)[0] == "google-writing"
+    rows["google-writing"] = rows["google-writing"].model_copy(update=old)
+    assert matcher.match("2.A.1.c", rows, {}, Preferences(), NOW)[0] == "engl101"
+    row = matcher.RESOURCES.validate_json(local.read_bytes())[0].model_copy(update=old)
+    local.write_bytes(matcher.RESOURCES.dump_json([row]))
+    data = client.post(URL, json={"objective_ids": [SKILL]}).json()
+    assert data["status"] == "ready" and data["steps"][0]["needs_recheck"]
+    assert "over 90 days ago" in data["message"]
+
+
+def test_reviewed_resources_are_usable_on_the_review_date():
+    items = matcher.RESOURCES.validate_json(matcher.REVIEWED.read_bytes())
+    last = max(r.verified_at for r in items)
+    assert all(matcher.is_current(r, last) and not matcher.needs_recheck(r, last) for r in items)
+    by_id = {r.id: r for r in items}
+    for row in items:
+        assert matcher.dependency_order(by_id, row.id)[-1] == row.id
+
+
+def test_reported_prerequisite_is_left_out(rows):
+    (css,) = rows["mdn-css"].skill_ids
+    html = frozenset(rows["mdn-html"].skill_ids)
+    chain = matcher.match(css, rows, {}, Preferences(), NOW)[1]
+    assert [r.id for r in chain] == ["mdn-html", "mdn-css"]
+    chain = matcher.match(css, rows, {}, Preferences(), NOW, known=html)[1]
+    assert [r.id for r in chain] == ["mdn-css"]
+    # Knowing the goal itself never removes the resource the student asked for.
+    known = frozenset(rows["mdn-css"].skill_ids)
+    assert matcher.match(css, rows, {}, Preferences(), NOW, known=known)[0] == "mdn-css"
+
+
+def test_resource_choice_follows_other_goals_then_career_tools(rows):
+    def pick(**extra):
+        return matcher.match("2.B.3.e", rows, {}, Preferences(), NOW, **extra)[0]
+
+    java = next(i for i in rows["cs101"].skill_ids if i.startswith("sw:"))
+    python = next(i for i in rows["cs105"].skill_ids if i.startswith("sw:"))
+    assert pick() == "cs107"  # The shortest published time.
+    assert pick(tools={python: 1, java: 2}) == "cs105"
+    assert pick(tools={python: 1, java: 2}, goals={java}) == "cs101"
+
+
+def published_task(number, text, core=True):
+    from backend.app.repositories.occupation_facts import OccupationFact
+    from backend.app.services.career_tasks import CareerTask
+
+    fact = OccupationFact(
+        text=text,
+        source_field="tasks.statement",
+        source_file="Task Statements.txt",
+        source_row=number,
+        element_id=f"Task:{number}",
+        date=None,
+        scale_id=None,
+        value=None,
+        points=0,
+        words=frozenset(),
+    )
+    return CareerTask(fact, None, core, frozenset())
+
+
+def test_practice_step_without_resource_or_index(client, local, monkeypatch):
+    from backend.app.services import learning_plan
+
+    tasks = [published_task(11, "Fixture leading task."), published_task(12, "Fixture second.")]
+    monkeypatch.setattr(learning_plan, "career_tasks", lambda *_: tasks)
+    local.write_text("[]")
+    data = client.post(URL, json={"objective_ids": [SKILL]}).json()
+    assert data["status"] == "unavailable" and not data["steps"]
+    assert "practice steps" in data["message"]
+    (objective,) = data["objectives"]
+    practice = objective["practice"]
+    assert objective["resource_id"] is None and practice["basis"] == "leading_task"
+    assert practice["task"] == "Fixture leading task."
+    assert practice["reference"]["source_file"] == "Task Statements.txt"
+    assert practice["reference"]["source_row"] == 11
+    assert "does not link" in practice["text"]
+
+
+def test_practice_uses_the_closest_task_when_the_index_answers(client, local, monkeypatch):
+    from backend.app.services import learning_plan, retrieval
+
+    tasks = [
+        published_task(11, "Fixture leading task."),
+        published_task(12, "Fixture close task."),
+        published_task(13, "Fixture supplemental task.", core=False),
+    ]
+    seen = []
+
+    def rank(snapshot, root, code, topic, queries):
+        seen.extend(queries)
+        scores = [(tasks[2], 0.9), (tasks[1], 0.6), (tasks[0], 0.2)]
+        rows = [SimpleNamespace(fact=t.fact, similarity=s) for t, s in scores]
+        return [rows for _ in queries], "fixture"
+
+    monkeypatch.setattr(learning_plan, "career_tasks", lambda *_: tasks)
+    monkeypatch.setattr(retrieval, "rank_statements", rank)
+    body = {"objective_ids": [SKILL], "profile": {"goals": ["private fixture goal"]}}
+    practice = client.post(URL, json=body).json()["objectives"][0]["practice"]
+    assert practice["basis"] == "closest_wording" and practice["task"] == "Fixture close task."
+    # Only the public skill text is used as a query.
+    assert seen == ["Fixture essential skill. Synthetic element definition."]
+
+
+def test_start_week_and_goal_order(client, local, records, tmp_path):
+    records[0]["transferable_skills"][0].update(scale_id="IM", value=4.5)
+    test_careers.publish(tmp_path, records)
+    items = matcher.RESOURCES.validate_json(matcher.REVIEWED.read_bytes())
+    chosen = [r for r in items if r.id in ("engl101", "comm101")]
+    for row, uid in zip(chosen, [SKILL, "2.B.1.a"], strict=True):
+        row.skill_ids, row.reviewed_at, row.verified_at = [uid], NOW, NOW
+    local.write_bytes(matcher.RESOURCES.dump_json(chosen))
+    body = profile("does_not_have_skill") | {
+        "objective_ids": ["2.B.1.a", SKILL],
+        "preferences": {"weekly_hours": 10},
+    }
+    data = client.post(URL, json=body).json()
+    # A reported absence leads, although the other skill is rated higher.
+    assert [o["skill"]["element_id"] for o in data["objectives"]] == [SKILL, "2.B.1.a"]
+    weeks = [(s["start_week"], s["end_week"]) for s in data["steps"]]
+    first, second = (s["resource"]["hours"] for s in data["steps"])
+    assert weeks[0] == (1, -(-first // 10))
+    assert weeks[1] == (first // 10 + 1, -(-(first + second) // 10))
+
+
+def test_link_check_identifies_itself(monkeypatch, rows):
+    opener = MagicMock()
+    monkeypatch.setattr(import_resources, "build_opener", lambda *_: opener)
+    opener.open.side_effect = TimeoutError
+    import_resources.verify(rows["engl101"])
+    request = opener.open.call_args.args[0]
+    assert request.get_header("User-agent") == "resource-link-check/1.0"
+    assert request.full_url == rows["engl101"].url

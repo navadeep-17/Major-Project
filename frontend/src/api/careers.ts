@@ -1,6 +1,9 @@
 import { BASE, PUBLIC_REQUEST } from "./base";
 import type { CareerDetailResponse, CareerListResponse } from "./careerTypes";
 
+/** Asking again won’t help: the code or search itself is wrong. */
+export class BadLink extends Error {}
+
 async function get<T>(path: string, signal: AbortSignal): Promise<T> {
   const timeout = AbortSignal.timeout(30_000);
   try {
@@ -10,24 +13,24 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
     });
     const body = await response.json();
     if (!response.ok) {
-      throw new Error(
-        typeof body?.detail?.message === "string"
-          ? body.detail.message
-          : "Career browsing is unavailable. Please try again.",
-      );
+      if (response.status === 404)
+        throw new BadLink("We don’t have a career with that code. The link may be old.");
+      if (response.status === 422)
+        throw new BadLink("That search or link isn’t one we can read. Check it for typing mistakes.");
+      throw new Error("Career information isn’t available right now.");
     }
     return body as T;
   } catch (error) {
     if (signal.aborted) throw error;
     if (error instanceof SyntaxError)
       throw new Error(
-        "Career browsing returned unreadable data. Please try again.",
+        "Career information came back in a form we can’t read. Try again.",
       );
     if (timeout.aborted)
-      throw new Error("Loading careers took too long. Please try again.");
+      throw new Error("Loading took too long. Try again.");
     if (error instanceof TypeError)
       throw new Error(
-        "Could not reach career browsing. Check the backend and try again.",
+        "Career information can’t be reached right now. Try again in a moment.",
       );
     throw error;
   }

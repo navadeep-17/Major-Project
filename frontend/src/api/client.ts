@@ -15,6 +15,13 @@ export class ApiError extends Error {
   }
 }
 
+/** The validator writes for developers. The common cases get a student's version. */
+const plain = (message: string) =>
+  message
+    .replace(/^String should have at most (\d+) characters?$/, "is too long. Keep it under $1 characters.")
+    .replace(/^List should have at most (\d+) items.*$/, "has too many entries. Keep up to $1.")
+    .replace(/^Value error, /, "");
+
 function readErrors(body: unknown): FieldError[] {
   if (
     !body ||
@@ -33,9 +40,13 @@ function readErrors(body: unknown): FieldError[] {
       return [];
     const loc =
       "loc" in issue && Array.isArray(issue.loc)
-        ? issue.loc.slice(1).join(" → ")
+        ? issue.loc
+            .slice(1)
+            .map((part) => (typeof part === "number" ? `entry ${part + 1}` : part))
+            .join(", ")
         : "profile";
-    return [{ field: loc.replaceAll("_", " "), message: issue.msg }];
+    const field = loc.replaceAll("_", " ");
+    return [{ field: field[0].toUpperCase() + field.slice(1), message: plain(issue.msg) }];
   });
 }
 
@@ -54,8 +65,8 @@ export async function validateProfile(
     if (!response.ok) {
       throw new ApiError(
         response.status === 422
-          ? "A few details need attention. Please check the fields below."
-          : "Profile validation is unavailable right now. Your entries are still here; please try again.",
+          ? "Fix these details, then try again."
+          : "Your answers can’t be checked right now. They are still here, so try again in a moment.",
         readErrors(body),
       );
     }
@@ -69,7 +80,7 @@ export async function validateProfile(
       !("profile" in body)
     ) {
       throw new ApiError(
-        "The server returned an unexpected response. Please try again.",
+        "The server sent an unexpected reply. Try again.",
       );
     }
     return body as ProfileValidationResponse;
@@ -77,10 +88,10 @@ export async function validateProfile(
     if (error instanceof ApiError) throw error;
     if (controller.signal.aborted)
       throw new ApiError(
-        "Validation took too long. Your entries are still here; please try again.",
+        "Checking your answers took too long. They are still here, so try again.",
       );
     throw new ApiError(
-      "Could not reach the validation service. Check that the backend is running, then try again.",
+      "The server can’t be reached. Your answers are still here, so try again in a moment.",
     );
   } finally {
     window.clearTimeout(timeout);

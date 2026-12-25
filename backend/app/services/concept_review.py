@@ -11,6 +11,36 @@ from backend.app.services.resume_parser import NEGATION
 from backend.app.services.software import identifier, key, software_match
 
 _lock = Lock()
+SHOWN = 5
+# Leave room for matches by meaning. "coding" should still reach Programming.
+TYPED = 3
+# Product names are short and arbitrary, so nonsense reaches .61 against them. Skills are words.
+FLOOR = {"Skill": 0.55, "Software": 0.62}
+
+
+@lru_cache(maxsize=1)
+def names(generation):
+    """Lookup keys, the name first and then each word, with the careers that list it."""
+    model, data, _ = bundle(generation)
+    listed = model.observed.sum(1).int().tolist()
+    return [
+        (key(n["name"]), key(n["name"]).split(), listed[i], n)
+        for i, n in enumerate(data["nodes"])
+        if n["kind"] in FLOOR
+    ]
+
+
+def completions(text, generation):
+    """Names a student may be part-way through typing, most widely listed first."""
+    typed = key(text)
+    if len(typed) < 2:
+        return []
+    found = [
+        (-listed, name, node)
+        for name, words, listed, node in names(generation)
+        if name.startswith(typed) or (len(typed) > 2 and any(w.startswith(typed) for w in words))
+    ]
+    return [row[2] for row in sorted(found, key=lambda row: row[:2])[:TYPED]]
 
 
 @lru_cache(maxsize=1)
@@ -21,6 +51,26 @@ def vectors(generation, checkpoint):
     return encode(
         local_encoder(), [n["name"] for n in data["nodes"] if n["kind"] in ("Software", "Skill")]
     )
+
+
+def similar(text, nodes, generation, checkpoint, choices):
+    """Names close in meaning. Typed completions still work without the local encoder."""
+    try:
+        with _lock:
+            scores = vectors(generation, checkpoint) @ encode(local_encoder(), [text])[0]
+    except EmbeddingsUnavailable:
+        if choices:
+            return []
+        raise
+    shown = {c.element_id for c in choices}
+    near = [
+        nodes[i] for i in (-scores).argsort(kind="stable")[:SHOWN] if close(nodes[i], scores[i])
+    ]
+    return [n for n in near if identifier(n) not in shown][: SHOWN - len(choices)]
+
+
+def close(node, score):
+    return score >= FLOOR[node["kind"]]
 
 
 def review(text, snapshot):
@@ -52,14 +102,18 @@ def review(text, snapshot):
             for n in nodes:
                 if label_key(n["name"]) == key(text):
                     add(n, "exact_name")
-            if not choices and len(text) >= 3:
-                with _lock:
-                    matrix = vectors(snapshot.generation, checkpoint)
-                    scores = matrix @ encode(local_encoder(), [text])[0]
-                for i in (-scores).argsort(kind="stable")[:5]:
-                    if scores[i] >= 0.55:
-                        add(nodes[i], "semantic")
-    ambiguous = bool(len(choices) > 1 and all(c.match != "semantic" for c in choices))
+            if not choices:
+                for n in completions(text, snapshot.generation):
+                    add(n, "completion")
+                if len(text) >= 3:
+                    for n in similar(text, nodes, snapshot.generation, checkpoint, choices):
+                        add(n, "semantic")
+    return respond(text, choices, snapshot)
+
+
+def respond(text, choices, snapshot):
+    certain = [c for c in choices if c.match in ("exact_name", "reviewed_alias")]
+    ambiguous = len(certain) > 1
     mapping = SkillMapping(
         input=text,
         status="ambiguous" if ambiguous else "candidates" if choices else "unmapped",

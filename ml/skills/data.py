@@ -23,8 +23,8 @@ def digest(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
-def build():
-    snapshot = CatalogueRepository(get_settings().catalogue_path).snapshot()
+def screen(snapshot):
+    """Occupations and unambiguous concepts eligible for ranking, with every source row."""
     index = GraphIndex.build(graph_from_snapshot(snapshot))
     labels = Counter(index.label_keys.values())
     jobs = defaultdict(dict)
@@ -34,15 +34,26 @@ def build():
             continue
         for e in edges:
             job = index.nodes[e["source_uid"]]["occupation_id"]
-            p = e["properties"]
-            jobs[job].setdefault(uid, [REL.index(e["type"]), p["source_file"], p["source_row"]])
+            jobs[job].setdefault(uid, e)
     codes = sorted(
-        c for c, d in jobs.items() if len(d) >= 12 and any(x[0] in (2, 3, 5) for x in d.values())
+        c
+        for c, d in jobs.items()
+        if len(d) >= 12 and any(REL.index(e["type"]) in (2, 3, 5) for e in d.values())
     )
     uids = sorted(set().union(*(jobs[c] for c in codes)))
-    nodes = [index.nodes[u] for u in uids]
-    lookup = {u: i for i, u in enumerate(uids)}
-    observations = [{lookup[u]: p for u, p in jobs[c].items()} for c in codes]
+    return codes, [index.nodes[u] for u in uids], [jobs[c] for c in codes]
+
+
+def build():
+    snapshot = CatalogueRepository(get_settings().catalogue_path).snapshot()
+    codes, nodes, jobs = screen(snapshot)
+    lookup = {n["uid"]: i for i, n in enumerate(nodes)}
+
+    def source(e):
+        p = e["properties"]
+        return [REL.index(e["type"]), p["source_file"], p["source_row"]]
+
+    observations = [{lookup[u]: source(e) for u, e in d.items()} for d in jobs]
     degree = Counter(k for d in observations for k in d)
     rng = random.Random(2826)
     order = list(range(len(codes)))

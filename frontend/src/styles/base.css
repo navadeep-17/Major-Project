@@ -1,0 +1,182 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--text-md) / 1.5 Overpass, "Segoe UI", system-ui, sans-serif;
+  font-synthesis: none;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+h4 {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+p,
+li,
+dd {
+  overflow-wrap: anywhere;
+}
+p {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+summary {
+  cursor: pointer;
+}
+[hidden] {
+  display: none !important;
+}
+/* One focus treatment everywhere: an ink ring that stays visible on white, plus the signal colour
+   that stays visible on ink. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--signal);
+  border-radius: var(--corner);
+}
+main:focus,
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.quiet {
+  color: var(--slate);
+  font-size: var(--text-sm);
+}
+:is(h2, h3) + .quiet {
+  margin-top: var(--s1);
+}
+.fine {
+  color: var(--slate);
+  font-size: var(--text-xs);
+}
+.stack {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+}
+.stack > * {
+  min-width: 0;
+}
+.stack-sm {
+  gap: var(--s2);
+}
+.stack-lg {
+  gap: var(--s6);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+.page {
+  width: min(100%, calc(var(--page) + 2 * var(--gutter)));
+  margin-inline: auto;
+  padding: var(--s6) var(--gutter) var(--s8);
+}
+.page-head {
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s6);
+}
+.page-head > p {
+  font-size: var(--text-lg);
+  color: var(--slate);
+  line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

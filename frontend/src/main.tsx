@@ -1,13 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { AccountProvider } from "./components/Account";
 import App from "./App";
-import "./styles.css";
+import { AccountProvider } from "./state/account";
+import { StoreProvider } from "./state/store";
+import "./styles/index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AccountProvider>
-      <App />
+      <StoreProvider>
+        <App />
+      </StoreProvider>
     </AccountProvider>
   </StrictMode>,
 );
