@@ -55,10 +55,10 @@ def configure():
     if CONFIG.exists() or any((HOME / "data/databases").iterdir()) or (HOME / "data/dbms").exists():
         raise ValueError("Lab already configured")
     ROOT.chmod(0o700)
-    with (HOME / "conf/neo4j.conf").open("a") as stream:
+    with (HOME / "conf/neo4j.conf").open("a", encoding="utf-8") as stream:
         stream.write(SETTINGS)
     password = secrets.token_hex(32)
-    with CONFIG.open("x") as stream:
+    with CONFIG.open("x", encoding="utf-8") as stream:
         CONFIG.chmod(0o600)
         stream.write(f"NEO4J_URI={URI}\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD={password}\n")
     result = run("neo4j-admin", "dbms", "set-initial-password", password, capture_output=True)

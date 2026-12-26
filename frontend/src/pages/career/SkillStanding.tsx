@@ -1,15 +1,16 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CareerDetail } from "../../api/careerTypes";
 import { compareSkills, type Analysis, type Comparison, type Technical } from "../../api/skillGaps";
+import { findSkills, isExact, type Concept } from "../../api/concepts";
 import type { SkillPossession } from "../../api/types";
 import { Disclosure } from "../../components/Disclosure";
 import { Marker, statusWords } from "../../components/Marker";
 import { Loading, Problem } from "../../components/Notice";
 import { useRemote } from "../../lib/remote";
 import { demandNote, orderTools, standing } from "../../lib/standing";
-import { count, importanceWord, listNames, shortName } from "../../lib/text";
+import { count, importanceWord, listNames, nameKey, shortName } from "../../lib/text";
 import { planLink } from "../../router";
-import { findSkill } from "../../state/draft";
+import { findSkill, MAX_SKILLS } from "../../state/draft";
 import { lineColour, useStore } from "../../state/store";
 
 /** How many open questions, and how many tools, to show before asking for more. */
@@ -33,6 +34,17 @@ export function SkillStanding({
     (signal) => compareSkills(code, generation, skills, signal),
     true,
   );
+  const near = useRef<string | undefined>(undefined);
+  // An answered skill moves to another group and takes its buttons with it. Go on with the next one.
+  useEffect(() => {
+    const id = near.current;
+    near.current = undefined;
+    if (!id || document.activeElement !== document.body) return;
+    const next = document.querySelector<HTMLElement>(
+      `.standing [data-id="${CSS.escape(id)}"] .answers button`,
+    );
+    (next ?? document.getElementById("standing-title"))?.focus();
+  }, [data]);
   if (error)
     return (
       <Problem title="Your skills couldn’t be compared" retry={retry}>
@@ -41,7 +53,15 @@ export function SkillStanding({
     );
   if (!data) return <Loading>Comparing your skills with this career</Loading>;
   return (
-    <div aria-busy={loading} className="stack stack-lg standing">
+    <div
+      aria-busy={loading}
+      className="stack stack-lg standing"
+      onClick={(event) => {
+        const row = (event.target as Element).closest(".answers")?.closest("li");
+        const next = row?.nextElementSibling ?? row?.previousElementSibling;
+        if (row) near.current = next instanceof HTMLElement ? next.dataset.id : row.dataset.id;
+      }}
+    >
       <Summary data={data} />
       {exploration && stale && (
         <p className="notice" role="status">
@@ -69,7 +89,7 @@ function Summary({ data }: { data: Analysis }) {
     );
   return (
     <section className="stack" aria-labelledby="standing-title">
-      <h2 id="standing-title">
+      <h2 id="standing-title" tabIndex={-1}>
         {important.length
           ? `${count(important.length, "skill")} matter most in this work`
           : "No skill is rated important for this work"}
@@ -313,19 +333,33 @@ function Row({
   answerable?: boolean;
   note?: string;
 }) {
-  const { draft, putSkill } = useStore();
+  const { draft, putSkill, removeSkill } = useStore();
+  const [full, setFull] = useState(false);
   const skill = findSkill(draft.skills, { name: row.name, canonical_element_id: row.element_id });
   const rated = "importance" in row.evidence ? row.evidence : null;
-  const answer = (possession: SkillPossession) =>
-    putSkill({
+  function answer(possession: SkillPossession) {
+    const kept = putSkill({
       name: row.name,
       canonical_element_id: row.element_id,
       possession,
       proficiency: "unknown",
       source: "self_reported",
     });
+    setFull(!kept);
+    if (!kept || row.basis !== "conflicting_reports") return;
+    // The other answer sits under another name for the same tool. This one replaces it.
+    for (const other of draft.skills.filter((s) => !s.canonical_element_id && s !== skill))
+      findSkills(other.name, AbortSignal.timeout(30_000))
+        .then((found) => {
+          // O*NET lists some tools twice, with one name and two ids.
+          const same = (c: Concept) =>
+            c.element_id === row.element_id || nameKey(c.name) === nameKey(row.name);
+          if (found.some((c) => isExact(c) && same(c))) removeSkill(other);
+        })
+        .catch(() => {});
+  }
   return (
-    <li data-status={row.status}>
+    <li data-status={row.status} data-id={row.element_id}>
       <Marker status={row.status} colour={lineColour(skill)} />
       <div>
         <p>
@@ -341,6 +375,12 @@ function Row({
         {row.basis === "conflicting_reports" && (
           <p className="conflict">
             Your profile has two different answers for this. Choose the right one.
+          </p>
+        )}
+        {full && (
+          <p role="alert" className="conflict">
+            Your list is full at {MAX_SKILLS} skills.{" "}
+            <a href="#profile">Remove one</a>, then answer this.
           </p>
         )}
         {skill?.source === "resume_self_reported" && (

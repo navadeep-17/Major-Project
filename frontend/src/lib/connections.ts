@@ -1,5 +1,6 @@
 import { isDistinctive, type Match, type Matches, type Reason } from "../api/matches";
 import type { SkillEntry } from "../state/draft";
+import { IMPORTANT } from "./standing";
 import { nameKey } from "./text";
 
 export interface Line {
@@ -11,8 +12,17 @@ export interface Line {
 
 export const skillReasons = (match: Match) =>
   match.reasons.filter((r) => r.input_field === "skills");
+/** Drop study areas and interests that did nothing for this match. The ranker skips anything O*NET
+ *  rates below 3, so listing one here would claim a fit that isn't there. */
+export const countedReasons = <T extends { input_field?: string; value?: number | null }>(
+  reasons: T[],
+  context = 0,
+) =>
+  reasons.filter(
+    (r) => r.input_field === "skills" || (context > 0 && (r.value ?? IMPORTANT) >= IMPORTANT),
+  );
 export const contextReasons = (match: Match) =>
-  match.reasons.filter((r) => r.input_field !== "skills");
+  countedReasons(match.reasons, match.basis.context).filter((r) => r.input_field !== "skills");
 export const reasonFor = (match: Match, skill: SkillEntry): Reason | undefined =>
   skillReasons(match).find((r) => nameKey(r.input_text) === nameKey(skill.name));
 

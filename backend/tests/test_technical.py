@@ -115,9 +115,14 @@ def lookup(monkeypatch):
     monkeypatch.setattr(concepts, "bundle", lambda *_: (model, dict(nodes=nodes), "fixture"))
     monkeypatch.setattr(concepts, "vectors", lambda *_: np.eye(3))
     monkeypatch.setattr(concepts, "local_encoder", lambda: None)
-    concepts.names.cache_clear()
-    yield lambda text: concepts.review(text, snapshot).mappings[0]
-    concepts.names.cache_clear()
+    concepts._names.clear()
+
+    def review(text):
+        return concepts.review(text, snapshot).mappings[0]
+
+    review.snapshot = snapshot
+    yield review
+    concepts._names.clear()
 
 
 def points(monkeypatch, *scores):
@@ -166,3 +171,44 @@ def test_withheld_education_is_never_called_the_most_common():
     assert most_common([("Degree", 84.8), ("Diploma", 10.0)]) == ("Degree", 84.8)
     assert most_common([("Diploma", 19.77), ("None", 0.0)]) is None
     assert most_common([]) is None
+
+
+def twice(name="Microsoft Outlook"):
+    """One product under two categories, as O*NET files 151 of them."""
+    return [SkillConcept(f"sw:{c}:x", name, c) for c in ("mail", "calendar")]
+
+
+def test_product_under_two_categories_is_found_and_marked(lookup, monkeypatch):
+    points(monkeypatch, 0.0, 0.0, 0.0)
+    lookup.snapshot.software_concepts["microsoft outlook"] = twice()
+    monkeypatch.setattr(
+        concepts, "career_counts", lambda _: SimpleNamespace(listed={("", "sw:mail:x"): 642})
+    )
+    for text, method in (("Microsoft Outlook", "exact_name"), ("outl", "completion")):
+        match = lookup(text)
+        assert found(match) == [("Microsoft Outlook", method)] and match.status == "candidates"
+        assert not match.candidates[0].used_in_ranking
+    assert lookup("Python").candidates[0].used_in_ranking
+
+
+@pytest.mark.parametrize("chosen", [None, 0, 1])
+def test_one_answer_covers_every_listing_of_a_product(client, records, tmp_path, chosen):
+    tool = records[0]["software_skills"][0]
+    other = dict(tool, element_id=tool["element_id"] + ".9", source_row=tool["source_row"] + 1)
+    records[1]["software_skills"] = [other]
+    test_careers.publish(tmp_path, records)
+    ids = [
+        c.element_id
+        for c in client.app.state.catalogue.snapshot().software_concepts[
+            tool["workplace_example"].casefold()
+        ]
+    ]
+    assert len(ids) == 2
+    skill = dict(
+        name=tool["workplace_example"],
+        possession="has_skill",
+        canonical_element_id=None if chosen is None else ids[chosen],
+    )
+    data = client.post(BASE + "/skill-gaps", json={"profile": {"skills": [skill]}}).json()
+    assert [r["status"] for r in data["technical"]] == ["has_skill"]
+    assert not data["outside_evidence"] and not data["unresolved"]

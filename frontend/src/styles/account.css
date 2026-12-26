@@ -2,7 +2,12 @@
   margin-bottom: var(--s5);
 }
 .account-status {
+  width: fit-content;
   margin-bottom: var(--s4);
+  padding: var(--s2) var(--s4);
+  border-radius: var(--corner);
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 600;
 }
 .saved-skills {
@@ -48,4 +53,14 @@
 }
 .privacy .disclosure-body {
   gap: var(--s6);
+}
+.account-messages {
+  position: sticky;
+  z-index: 10;
+  top: 4rem;
+}
+@media (max-width: 52rem) {
+  .account-messages {
+    top: var(--s2);
+  }
 }

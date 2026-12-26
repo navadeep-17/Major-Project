@@ -19,7 +19,18 @@ An independent review of the project at [0715278](https://github.com/navadeep-17
 | 11 | Medium | A valid PDF was occasionally rejected | 1 of 160 | `resume_parser.py` | Fixed |
 | 12 | Medium | GMF factors were one learned row per occupation, so unlabelled occupations could not be ranked fairly | 920 × 32 table | `ml/skills/model.py` | Fixed |
 | 13 | Low | A label index was built during setup and never read | No reader in the application | `embeddings.py` | Removed |
-| 14 | Open | No student has judged any list | None exists | | Needs a study |
+| 14 | Critical | On Windows no career could be ranked. Git rewrote line endings, so a checksummed reference file was refused | Reproduced with a Windows-style checkout: 285 files changed, every lock mismatched | `.gitattributes` | Fixed |
+| 15 | High | The model could not be restored on Windows or Linux, even from the prepared pack | A gzip header names the system that wrote it (19 on macOS) and the whole file was hashed | `context_graph.py`, `sk4/build.py`, `restore_model.py` | Fixed |
+| 16 | High | A late lookup could move the keyboard focus onto "I have this" while the student typed, adding a skill they never claimed | Reproduced with the real backend | `SkillPicker.tsx` | Fixed |
+| 17 | High | An ended session, 30 minutes of typing, or signing in from another tab erased unsaved answers without a word | Reproduced | `state/account.tsx`, `state/store.tsx` | Fixed |
+| 18 | High | 151 tools filed under two O*NET categories could not be added by typing, and the page said the student had not mentioned them | Microsoft Outlook (639 careers), Visio, SQL Server, MySQL, SolidWorks | `software.py`, `gap_service.py`, `concept_review.py` | Fixed, except in ranking |
+| 19 | High | The first evidence requests after a start failed when two arrived together | 503 in 3 of 3 cold runs. Now 8 of 8 succeed | `retrieval.py`, `embeddings.py` | Fixed |
+| 20 | High | A setup that followed the README had no language model, so any word that was not an exact name failed | "maths" returned 503 | `scripts/fetch_encoder.py`, README | Fixed |
+| 21 | Medium | On Windows the résumé memory limit watched the launcher process instead of the one reading the file | A virtual environment starts Python as a child there | `resume_parser.py` | Fixed |
+| 22 | Medium | A career was said to fit a field of study that added nothing to its score, or a task was called the closest when another was closer | Biology and Physicists. 29 of 390 "closest" claims | `connections.ts`, `explanations.py` | Fixed |
+| 23 | Medium | Running the link checker without internet removed every learning resource | Simulated outage | `import_resources.py` | Fixed |
+| 24 | Medium | Pages scrolled sideways on phones 401 to 436 pixels wide | 412 px | `shell.css` | Fixed |
+| 25 | Open | No student has judged any list | None exists | | Needs a study |
 
 ## 1. Ranker (findings 1, 2, 12)
 
@@ -39,7 +50,7 @@ An independent review of the project at [0715278](https://github.com/navadeep-17
 - **Code.** `scripts/restore_model.py`, `scripts/model_assets.py`.
 - **Architecture.** Training is seeded and single threaded. No lock is ever rewritten.
 - **Evidence.** A rebuild from nothing gave byte-identical graph, mapping and model files in 27 seconds.
-- **Limits.** Checked on Apple Silicon only. Other processors may need the asset pack.
+- **Limits.** The trained weights do not repeat on Intel or AMD processors. Those computers use the pack ([section 7](#7-windows-and-second-review-findings-14-to-24)).
 
 ## 3. Evidence and explanations (findings 4, 5, 9)
 
@@ -78,5 +89,20 @@ An independent review of the project at [0715278](https://github.com/navadeep-17
 - **Correction.** A new interface in which each confirmed skill is a line and each career a stop. Students add, confirm, compare and plan. The calculation has its own page for reviewers. Lookup completes partial names by how many careers list them, so no tool list is kept in the interface.
 - **Code.** `frontend/src`, `backend/app/services/concept_review.py`.
 - **Architecture.** Every screen reads the real API. Nothing is kept in browser storage. Students see no score or percentage.
-- **Evidence.** Four browser suites pass on a production build. No sideways scrolling from 320 to 1280 pixels on the main screens. An automated check of 12 screens found no text below AA contrast and no unnamed control.
-- **Limits.** Tested in Chromium only. No screen reader and no student has tried it. A three-career comparison scrolls inside its table on a phone.
+- **Evidence.** Four browser suites pass on a production build. The main screens do not scroll sideways at the ten widths checked from 320 to 1280 pixels. The first version of this page claimed that too early, see finding 24. An automated check of 12 screens found no text below AA contrast and no unnamed control.
+- **Limits.** Tested in Chromium only. No screen reader and no student has tried it.
+
+## 7. Windows and second review (findings 14 to 24)
+
+Two reviewers who had not seen the first review tested the branch at `bf2ddf5`, one through the API and one in a browser. They reported 31 problems. All are fixed except the limits below.
+
+- **Problem.** The project worked on the computer it was built on. On Windows it could not rank at all.
+- **Root cause.** Files were checked by the exact bytes on disk, and those depend on the system. Only one system had ever been tested.
+- **Correction.** Git keeps one line ending everywhere. The context graph is checked by its content, and the locked record is unchanged. `restore_model --pack` places a prepared model without unzipping by hand, and checks each file first. Text files name their encoding. The browser tests and the launcher run on Windows, Linux and Mac.
+- **Code.** `.gitattributes`, `.github/workflows/checks.yml`, `scripts`, `frontend/tests/local.py`, `frontend/tests/launch.py`.
+- **Model.** No weight, score or lock changed. The independent arithmetic check and the CC-SK4 baseline still pass.
+- **Evidence.** [Verification](verification.md).
+- **Limits.**
+  - The 151 tools count in comparisons, explanations and plans, not in ranking. The trained model does not contain them, and adding them needs a new study.
+  - Two tabs saving different profiles overwrite each other.
+  - The same match can be saved twice after a page reload.

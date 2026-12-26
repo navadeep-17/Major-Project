@@ -240,7 +240,7 @@ def test_persistence_progress_and_withdrawal(client, settings, credentials):
         assert data["profile"]["skills"][0]["possession"] == "does_not_have_skill"
         saved = data["items"][0]
         assert saved["completed"] == 1 and saved["progress"][0]["milestone"] == 1
-        matcher.LOCAL.write_text("[]")
+        matcher.LOCAL.write_text("[]", encoding="utf-8")
         assert dashboard(other)["items"][0]["outdated"]
         assert other.post("/account/consent", json={"enabled": False}).is_success
         assert dashboard(other) == {"items": [], "profile": None}
@@ -381,3 +381,10 @@ def test_resume_claim_requires_explicit_owner_save(client, credentials, settings
         assert dashboard(other)["profile"] is None
     assert client.post("/account/consent", json={"enabled": False}).is_success
     assert dashboard(client)["profile"] is None
+
+
+@pytest.mark.parametrize("path", ["register", "login"])
+def test_half_a_surrogate_pair_is_refused(client, path):
+    body = b'{"username": "student-A", "password": "\\ud800' + b"p" * 20 + b'"}'
+    headers = {"content-type": "application/json"}
+    assert client.post(f"/account/{path}", content=body, headers=headers).status_code == 422

@@ -16,7 +16,9 @@ class Password(BaseModel):
     @field_validator("password")
     @classmethod
     def not_blank(cls, value):
-        if not value.get_secret_value().strip():
+        text = value.get_secret_value()
+        # Half of a surrogate pair is valid JSON but cannot be stored or hashed.
+        if not text.strip() or any("\ud800" <= ch <= "\udfff" for ch in text):
             raise ValueError("Use a passphrase")
         return value
 

@@ -1,4 +1,5 @@
 import { Save } from "../../components/Save";
+import { unusedInRanking } from "../../lib/ranking";
 import { count, shortName } from "../../lib/text";
 import { lineColour, useStore } from "../../state/store";
 
@@ -76,6 +77,13 @@ export function ProfileSummary({
         </button>
       </div>
       {!owned.length && <p className="quiet">Add one skill you have to continue.</p>}
+      {have.length > 0 && have.every(unusedInRanking) && (
+        <p className="quiet">
+          Add another skill to get matches.{" "}
+          {have.length === 1 ? "The tool you added doesn’t" : "The tools you added don’t"} change
+          them yet.
+        </p>
+      )}
       {(others > 0 || loose > 0 || draft.contexts.length > 0) && (
         <p className="quiet">
           {[

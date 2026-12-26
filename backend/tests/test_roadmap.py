@@ -75,7 +75,7 @@ def test_reported_priorities(client, local, weeks, expect):
 
 
 def test_unavailable_and_no_observations(client, local, records):
-    local.write_text("broken")
+    local.write_text("broken", encoding="utf-8")
     data = client.post(URL, json=profile("does_not_have_skill")).json()
     assert data["status"] == "unavailable" and not data["steps"]
     url = f"/careers/{records[1]['occupation_id']}/roadmap"
@@ -182,7 +182,7 @@ def test_verifier_rejects_wrong_page_and_network_failure(monkeypatch, rows):
     )
     assert import_resources.verify(rows["engl101"])
     opener.open.side_effect = TimeoutError
-    assert not import_resources.verify(rows["engl101"])
+    assert import_resources.verify(rows["engl101"]) is None
 
 
 def test_import_disables_failed_links(local, tmp_path, monkeypatch):
@@ -191,6 +191,16 @@ def test_import_disables_failed_links(local, tmp_path, monkeypatch):
     monkeypatch.setattr(import_resources, "verify", lambda row: False)
     assert not import_resources.ingest(local, target, snapshot)
     assert matcher.load_catalogue(target, {SKILL})["engl101"].verified_at is None
+
+
+def test_link_check_without_a_connection_changes_nothing(local, tmp_path, monkeypatch):
+    snapshot = SimpleNamespace(skill_concepts=[SimpleNamespace(element_id=SKILL)])
+    target = tmp_path / "published.json"
+    target.write_bytes(b"before")
+    monkeypatch.setattr(import_resources, "verify", lambda row: None)
+    with pytest.raises(SystemExit, match="nothing was changed"):
+        import_resources.ingest(local, target, snapshot)
+    assert target.read_bytes() == b"before"
 
 
 def test_partial_and_unknown_estimates(client, local, records, tmp_path):
@@ -305,7 +315,7 @@ def test_practice_step_without_resource_or_index(client, local, monkeypatch):
 
     tasks = [published_task(11, "Fixture leading task."), published_task(12, "Fixture second.")]
     monkeypatch.setattr(learning_plan, "career_tasks", lambda *_: tasks)
-    local.write_text("[]")
+    local.write_text("[]", encoding="utf-8")
     data = client.post(URL, json={"objective_ids": [SKILL]}).json()
     assert data["status"] == "unavailable" and not data["steps"]
     assert "practice steps" in data["message"]
@@ -313,6 +323,11 @@ def test_practice_step_without_resource_or_index(client, local, monkeypatch):
     practice = objective["practice"]
     assert objective["resource_id"] is None and practice["basis"] == "leading_task"
     assert practice["task"] == "Fixture leading task."
+    assert "one of the career's core tasks" in practice["text"]
+    # Some careers have no core task, so the step must not call this one a main task.
+    tasks[:] = [published_task(11, "Fixture leading task.", core=False)]
+    data = client.post(URL, json={"objective_ids": [SKILL]}).json()
+    assert "one of the tasks O*NET lists" in data["objectives"][0]["practice"]["text"]
     assert practice["reference"]["source_file"] == "Task Statements.txt"
     assert practice["reference"]["source_row"] == 11
     assert "does not link" in practice["text"]

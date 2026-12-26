@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
+import { focusNext } from "../../lib/focus";
 import { go } from "../../router";
 import { useStore } from "../../state/store";
 import { Background } from "./Background";
@@ -27,6 +28,21 @@ export function ProfilePage({ start }: { start?: string }) {
   const [warned, setWarned] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
   const problem = useRef<HTMLHeadingElement>(null);
+  const added = useRef<HTMLParagraphElement>(null);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (start === "resume") setWay("resume");
+  }, [start]);
+  // The button that added them is gone, so the keyboard continues from the result.
+  useEffect(() => {
+    if (notice) added.current?.focus();
+  }, [notice]);
   useEffect(() => {
     if (error) problem.current?.focus();
   }, [error]);
@@ -44,7 +60,8 @@ export function ProfilePage({ start }: { start?: string }) {
     setError(null);
     try {
       await explore();
-      go("results");
+      // The student may have opened another page while the answers were checked.
+      if (here.current) go("results");
     } catch (issue) {
       setError(
         issue instanceof ApiError ? issue : new ApiError("Something went wrong. Try again."),
@@ -70,7 +87,7 @@ export function ProfilePage({ start }: { start?: string }) {
           {error && (
             <div role="alert" className="notice error profile-error">
               <h2 ref={problem} tabIndex={-1}>
-                Your profile needs a small fix
+                {error.title}
               </h2>
               <p>{error.message}</p>
               {error.fields.length > 0 && (
@@ -106,7 +123,11 @@ export function ProfilePage({ start }: { start?: string }) {
                 ))}
               </div>
             </fieldset>
-            {notice && <p role="status">{notice}</p>}
+            {notice && (
+              <p role="status" ref={added} tabIndex={-1}>
+                {notice}
+              </p>
+            )}
             {way === "type" && (
               <SkillPicker
                 onLoose={setLoose}
@@ -149,6 +170,7 @@ export function ProfilePage({ start }: { start?: string }) {
                   if (confirm("Clear everything on this page? Saved profiles are not affected.")) {
                     clear();
                     setNotice("");
+                    focusNext(() => document.querySelector<HTMLElement>("[name=way]:checked"));
                   }
                 }}
               >

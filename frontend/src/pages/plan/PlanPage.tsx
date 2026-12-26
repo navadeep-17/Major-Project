@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createPlan, type Roadmap } from "../../api/roadmap";
+import { createPlan, MAX_GOALS, type Roadmap } from "../../api/roadmap";
 import { compareSkills, type Analysis } from "../../api/skillGaps";
 import type { StudentSkill } from "../../api/types";
 import { CareerHead } from "../../components/CareerHead";
@@ -13,8 +13,9 @@ import { GoalPicker } from "./GoalPicker";
 import { PlanRoute } from "./PlanRoute";
 
 export function PlanIndex() {
-  const { exploration, stale } = useStore();
+  const { exploration, stale, plan } = useStore();
   const matches = stale ? undefined : exploration?.data?.suggestions;
+  const kept = plan.current?.result && plan.current;
   return (
     <div className="page">
       <header className="page-head">
@@ -24,6 +25,11 @@ export function PlanIndex() {
             ? "Choose the career you want to work towards."
             : "Pick a career first. Then choose skills, set your time, and get a step-by-step route."}
         </p>
+        {kept && (
+          <p className="notice">
+            <a href={planLink(kept.code)}>Go back to your roadmap to {kept.title}</a>
+          </p>
+        )}
       </header>
       {matches?.length ? (
         <>
@@ -79,7 +85,29 @@ export function PlanPage({ code }: { code: string }) {
 }
 
 function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
-  const [result, setResult] = useState<Roadmap | null>(null);
+  const { plan: memory } = useStore();
+  const answers = JSON.stringify(skills);
+  // Hours and budget outlive a change of skills. Goals and the finished route don't.
+  const [{ kept, same }] = useState(() => {
+    const last = memory.current?.code === data.occupation_id ? memory.current : null;
+    return {
+      kept: last,
+      same: last?.skills === answers && last.generation === data.generation,
+    };
+  });
+  const [result, setResult] = useState<Roadmap | null>(same ? (kept?.result ?? null) : null);
+  const made = useRef(false);
+  const before = (name: string) => kept?.values.find(([key]) => key === name)?.[1];
+  const remember = (values: FormData, result: Roadmap | null) => {
+    memory.current = {
+      code: data.occupation_id,
+      title: data.title,
+      generation: data.generation,
+      skills: answers,
+      values: [...values].map(([key, value]) => [key, String(value)]),
+      result,
+    };
+  };
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const request = useRef<AbortController | null>(null);
@@ -87,7 +115,7 @@ function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
-    if (!result) return;
+    if (!result || !made.current) return;
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: "start" });
   }, [result]);
@@ -112,23 +140,37 @@ function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
         onSubmit={async (event) => {
           event.preventDefault();
           if (busy) return;
-          const answers = new FormData(event.currentTarget);
+          const values = new FormData(event.currentTarget);
+          const goals = values.getAll("objective").length;
+          if (!goals || goals > MAX_GOALS) {
+            setError(
+              goals
+                ? `You ticked ${goals} skills. Choose ${MAX_GOALS} or fewer for one plan.`
+                : "Tick at least one skill you want to learn first.",
+            );
+            return;
+          }
           const controller = new AbortController();
           request.current = controller;
           setBusy(true);
           setError("");
           setResult(null);
           try {
-            const plan = await createPlan(data, skills, answers, controller.signal);
-            if (!controller.signal.aborted) setResult(plan);
+            const plan = await createPlan(data, skills, values, controller.signal);
+            if (controller.signal.aborted) return;
+            made.current = true;
+            remember(values, plan);
+            setResult(plan);
           } catch (issue) {
             if (!controller.signal.aborted)
               setError(
                 issue instanceof TypeError
-                  ? "The planning service can’t be reached. Try again in a moment."
-                  : issue instanceof Error
-                    ? issue.message
-                    : "The plan couldn’t be made. Try again.",
+                  ? "We can’t reach the server right now. Try again in a moment."
+                  : issue instanceof DOMException
+                    ? "This is taking too long. Try again in a moment."
+                    : issue instanceof Error
+                      ? issue.message
+                      : "The plan couldn’t be made. Try again.",
               );
           } finally {
             if (!controller.signal.aborted) setBusy(false);
@@ -139,9 +181,18 @@ function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
           if ((event.target as unknown as HTMLInputElement).type === "search") return;
           setResult(null);
           setError("");
+          remember(new FormData(event.currentTarget), null);
         }}
       >
-        <GoalPicker data={data} disabled={busy} />
+        <GoalPicker
+          data={data}
+          disabled={busy}
+          chosen={
+            same
+              ? kept?.values.flatMap(([key, value]) => (key === "objective" ? [value] : []))
+              : undefined
+          }
+        />
         <fieldset className="stack" disabled={busy}>
           <legend>
             <h2>Fit it around your time</h2>
@@ -152,19 +203,19 @@ function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
           <div className="field-grid time-fields">
             <label className="field">
               Hours a week
-              <input type="number" name="weekly" min="0.25" max="168" step="0.25" inputMode="decimal" />
+              <input type="number" name="weekly" defaultValue={before("weekly")} min="0.25" max="168" step="0.25" inputMode="decimal" />
             </label>
             <label className="field">
               Number of weeks
-              <input type="number" name="weeks" min="1" max="520" inputMode="numeric" />
+              <input type="number" name="weeks" defaultValue={before("weeks")} min="1" max="520" inputMode="numeric" />
             </label>
             <label className="field">
               Most you can spend (₹)
-              <input type="number" name="budget" min="0" max="10000000" inputMode="numeric" placeholder="0 for free only" />
+              <input type="number" name="budget" defaultValue={before("budget")} min="0" max="10000000" inputMode="numeric" placeholder="0 for free only" />
             </label>
             <label className="field">
               Kind of material
-              <select name="format">
+              <select name="format" defaultValue={before("format")}>
                 <option value="">Anything</option>
                 <option value="course">Courses</option>
                 <option value="guide">Guides</option>
@@ -174,7 +225,7 @@ function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
           </div>
         </fieldset>
         <div className="row">
-          <button className="button primary" type="submit" disabled={busy}>
+          <button className="button primary" type="submit" aria-disabled={busy}>
             Create my roadmap
           </button>
           <a href={careerLink(data.occupation_id, "skills")}>Check my skills first</a>
@@ -195,6 +246,7 @@ function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
               className="button small"
               onClick={() => {
                 setResult(null);
+                if (form.current) remember(new FormData(form.current), null);
                 requestAnimationFrame(() => {
                   form.current?.scrollIntoView({ block: "start" });
                   form.current?.querySelector<HTMLInputElement>("input:checked")?.focus({ preventScroll: true });

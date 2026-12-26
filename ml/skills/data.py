@@ -145,8 +145,8 @@ def audit(data):
 
 
 def read():
-    data = json.loads((WORK / "split.json").read_text())
-    if audit(data) != json.loads((DOC / "audit.json").read_text()):
+    data = json.loads((WORK / "split.json").read_text(encoding="utf-8"))
+    if audit(data) != json.loads((DOC / "audit.json").read_text(encoding="utf-8")):
         raise ValueError("Split changed")
     return data
 
@@ -158,4 +158,4 @@ if __name__ == "__main__":
         raise ValueError("Source/split mismatch")
     print(result)
     WORK.mkdir(mode=0o700, parents=True, exist_ok=True)
-    (WORK / "split.json").write_text(json.dumps(data))
+    (WORK / "split.json").write_text(json.dumps(data), encoding="utf-8", newline="\n")

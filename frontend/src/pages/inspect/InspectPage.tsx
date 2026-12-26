@@ -129,6 +129,9 @@ function Inspection({
           <div>
             <dt>Model checkpoint</dt>
             <dd className="evidence-id">{data.checkpoint}</dd>
+            {data.published === false && (
+              <dd>Trained on this computer. Its order can differ slightly from the published one.</dd>
+            )}
           </div>
           <div>
             <dt>Data generation</dt>

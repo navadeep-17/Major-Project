@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 from uuid import uuid4
 
 from backend.app.repositories.occupation_facts import OccupationFact
@@ -49,13 +50,18 @@ def embedding_text(passage):
     return f"{passage.title}: {passage.topic}. {passage.excerpt}"
 
 
+_opening = Lock()
+
+
 def client_for(root):
     import chromadb
     from chromadb.config import Settings
 
-    return chromadb.PersistentClient(
-        path=str(Path(root) / "db"), settings=Settings(anonymized_telemetry=False)
-    )
+    # Chroma shares one system per path and registers it before it is ready to use.
+    with _opening:
+        return chromadb.PersistentClient(
+            path=str(Path(root) / "db"), settings=Settings(anonymized_telemetry=False)
+        )
 
 
 def build_index(snapshot, corpus_root, root, encoder=None):

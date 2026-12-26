@@ -1,5 +1,6 @@
 import type { Matches } from "../../api/matches";
 import type { StudentProfile } from "../../api/types";
+import { unusedInRanking } from "../../lib/ranking";
 import { count, listNames, nameKey, shortName } from "../../lib/text";
 
 const headings = {
@@ -9,13 +10,39 @@ const headings = {
   good: "",
 };
 
+/** Skills the student has that the ranking left out, by the reason. */
+function leftOut(data: Matches, { skills }: StudentProfile) {
+  const excluded = new Set(data.excluded.map(nameKey));
+  const out = skills.filter((s) => s.possession === "has_skill" && excluded.has(nameKey(s.name)));
+  // A listed skill is also left out when a "not yet" kept as a note names the same tool.
+  const doubt = skills.some((s) => s.possession !== "has_skill" && !s.canonical_element_id);
+  const listed = out.filter((s) => s.canonical_element_id);
+  const names = (some: typeof out) => some.map((s) => shortName(s.name));
+  return {
+    tools: names(listed.filter((s) => unusedInRanking(s) || !doubt)),
+    twice: names(listed.filter((s) => !unusedInRanking(s) && doubt)),
+    unlisted: names(out.filter((s) => !s.canonical_element_id)),
+  };
+}
+
 /** Plain words for how much the profile gave us to work with. */
-export function StrengthNotice({ data }: { data: Matches }) {
+export function StrengthNotice({ data, ranked }: { data: Matches; ranked: StudentProfile }) {
   const { level, recognized, suggestions } = data.profile_strength;
   if (level === "good") return null;
+  const { tools } = leftOut(data, ranked);
+  const only = level === "none" && tools.length > 0;
   return (
     <section className="notice tip strength" aria-labelledby="strength-title">
-      <h2 id="strength-title">{headings[level] ?? "Add more to your profile"}</h2>
+      <h2 id="strength-title">
+        {only ? "Add another skill to get matches" : (headings[level] ?? "Add more to your profile")}
+      </h2>
+      {only && (
+        <p>
+          {listNames(tools)} {tools.length === 1 ? "counts" : "count"} when you compare careers, but{" "}
+          {tools.length === 1 ? "it can’t" : "they can’t"} change your matches yet. Add another
+          skill you have, such as Writing or Mathematics.
+        </p>
+      )}
       {level !== "none" && (
         <p>
           These matches use {count(recognized, "skill")}. That’s enough to start exploring, but many
@@ -42,16 +69,32 @@ export function StrengthNotice({ data }: { data: Matches }) {
 }
 
 /** Say what was left out of matching and why, so nothing disappears silently. */
-export function LeftOut({ data, profile }: { data: Matches; profile: StudentProfile }) {
-  const status = new Map(profile.skills.map((s) => [nameKey(s.name), s.possession]));
-  const names = (test: (possession?: string) => boolean) =>
-    data.excluded.filter((name) => test(status.get(nameKey(name)))).map(shortName);
-  const unmatched = names((p) => p === "has_skill");
-  const answered = names((p) => p === "does_not_have_skill" || p === "unknown");
-  const notes = names((p) => p === undefined);
+export function LeftOut({
+  data,
+  ranked,
+  profile,
+}: {
+  data: Matches;
+  /** The answers these matches were made from. */
+  ranked: StudentProfile;
+  /** The answers now. A later "not yet" is left out too, without changing the list. */
+  profile: StudentProfile;
+}) {
+  const { tools, twice, unlisted } = leftOut(data, ranked);
+  const known = new Set(ranked.skills.map((s) => nameKey(s.name)));
+  const answered = profile.skills
+    .filter((s) => s.possession !== "has_skill")
+    .map((s) => shortName(s.name));
+  const notes = data.excluded.filter((name) => !known.has(nameKey(name)));
   const parts = [
-    unmatched.length &&
-      `${listNames(unmatched)} ${unmatched.length === 1 ? "isn’t" : "aren’t"} on the O*NET list we match with.`,
+    // With no matches at all, the notice above has already said this.
+    tools.length > 0 &&
+      data.suggestions.length > 0 &&
+      `${listNames(tools)} ${tools.length === 1 ? "counts when you compare careers, but doesn’t" : "count when you compare careers, but don’t"} change your matches yet.`,
+    twice.length > 0 &&
+      `${listNames(twice)} ${twice.length === 1 ? "was" : "were"} left out because your profile has two different answers.`,
+    unlisted.length > 0 &&
+      `${listNames(unlisted)} ${unlisted.length === 1 ? "isn’t" : "aren’t"} on the O*NET list we match with.`,
     answered.length &&
       `${listNames(answered)} ${answered.length === 1 ? "was" : "were"} left out because you marked ${answered.length === 1 ? "it" : "them"} not yet or not sure.`,
     notes.length &&

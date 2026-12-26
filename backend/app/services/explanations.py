@@ -22,6 +22,7 @@ from backend.app.services.evidence_corpus import (
 from backend.app.services.gap_service import compare_skills
 from backend.app.services.ranking.present import most_common
 from backend.app.services.retrieval import MIN_SIMILARITY, rank_statements
+from backend.app.services.software import key as tool_key
 
 LABELS = {
     "field": "study area",
@@ -205,7 +206,7 @@ def evidence_for(payload, state, *, need_index=True):
     supplied = [s.name for s in profile.skills if s.possession == "has_skill"]
     supplied += [*profile.interests, *profile.preferred_activities]
     supplied += [c.name for c in profile.contexts]
-    matched = {r.input_text for r in reasons}
+    matched = {tool_key(r.input_text) for r in reasons}
     return Evidence(
         snapshot=snapshot,
         code=code,
@@ -215,7 +216,7 @@ def evidence_for(payload, state, *, need_index=True):
         gaps=gaps,
         standing=standings(snapshot, code, pairs),
         generation=generation,
-        without=[name for name in dict.fromkeys(supplied) if name not in matched],
+        without=[name for name in dict.fromkeys(supplied) if tool_key(name) not in matched],
     )
 
 
@@ -325,7 +326,8 @@ def task_claim(item):
     if item.link:
         text += f" O*NET links it to “{item.link}”, which you chose."
     elif item.inputs:
-        text += f" Among this career's tasks, its wording is closest to {joined(item.inputs)}."
+        among = "core tasks" if item.task.core else "tasks"
+        text += f" Among this career's {among}, its wording is closest to {joined(item.inputs)}."
     return cite(item, text, "tasks")
 
 
@@ -378,6 +380,8 @@ def check_claims(evidence):
         elif row.status == "does_not_have_skill":
             kind = "reported_absence"
             ending = "You said you do not have it yet. It could be a learning goal."
+        elif row.basis == "self_reported" and row.status == "unknown":
+            ending = "You said you are not sure about it, so it is an open question and not a gap."
         fact, passage = index[key]
         detail = tool_text(row) if hasattr(row, "sources") else skill_text(row, evidence.gaps)
         inputs = () if row.basis == "unreported" else (row.name,)

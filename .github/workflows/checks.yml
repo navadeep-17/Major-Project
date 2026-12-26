@@ -1,0 +1,121 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUNBUFFERED: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  HF_HUB_DISABLE_SYMLINKS_WARNING: "1"
+  # The processor build of PyTorch. The default Linux build adds gigabytes of GPU libraries.
+  PIP_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+  EXTRAS: ".[dev,training,resume,embeddings,retrieval,llm,graph]"
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install "$EXTRAS"
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - run: ruff check . && ruff format --check .
+      - run: npm --prefix frontend run build
+      - name: Backend tests
+        # A stuck test prints where it is waiting and fails, instead of using up the job.
+        timeout-minutes: 10
+        run: python -m pytest -v -rs --durations=10 -o faulthandler_timeout=90 -o faulthandler_exit_on_timeout=true
+      - name: Rebuild the model, or explain and leave nothing behind
+        # Other processors round differently, so the expected result here is the explanation.
+        run: |
+          if python -m scripts.restore_model 2>&1 | tee restore.log; then
+            echo "This system repeats the published weights."
+          else
+            grep -q "Use the prepared pack instead" restore.log
+            test ! -e private/cc-sk10
+            test -z "$(find private -name '.restore-*')"
+            test -f private/cc-sk4/context.json.gz
+          fi
+          rm restore.log
+      - run: python -m evaluation.verify
+      - name: Tracked files are unchanged
+        run: git diff --exit-code && test -z "$(git status --porcelain)"
+
+  app:
+    name: Application (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install "$EXTRAS"
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - name: Train the published recipe on this system
+        run: python -m scripts.restore_model --local
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/huggingface
+          key: minilm-c9745ed-${{ runner.os }}
+      - run: python -m scripts.fetch_encoder
+      - name: Check served scores with independent arithmetic
+        run: python -m evaluation.primary_trace
+      - name: Build and check evidence search
+        run: |
+          python -m scripts.ingest_evidence
+          python -m scripts.build_evidence_index
+          python -m evaluation.primary_index
+          python -m evaluation.primary_workflow
+      - name: Start, rank and stop as a student would
+        run: python frontend/tests/launch.py
+      - name: Browser suites in Chrome
+        run: python frontend/tests/local.py
+      - name: Browser suites in Edge
+        if: runner.os == 'Windows'
+        run: python frontend/tests/local.py
+        env:
+          BROWSER_CHANNEL: msedge
+      - name: Tracked files are unchanged
+        run: git diff --exit-code && test -z "$(git status --porcelain)"

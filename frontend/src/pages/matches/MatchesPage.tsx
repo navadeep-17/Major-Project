@@ -7,6 +7,8 @@ import { Loading, Problem } from "../../components/Notice";
 import { SourceNote } from "../../components/SourceNote";
 import { linesFor } from "../../lib/connections";
 import { count, sentence } from "../../lib/text";
+import { careerLink } from "../../router";
+import { forRanking } from "../../state/draft";
 import { useStore } from "../../state/store";
 import { MatchDetail } from "./MatchDetail";
 import { MatchList } from "./MatchList";
@@ -48,7 +50,7 @@ export function MatchesPage({ selected }: { selected?: string }) {
           key={exploration.key}
           selected={selected}
           data={exploration.data}
-          profile={exploration.profile}
+          ranked={exploration.profile}
         />
       )}
     </div>
@@ -57,7 +59,7 @@ export function MatchesPage({ selected }: { selected?: string }) {
 
 function Start({ changed }: { changed: boolean }) {
   const { draft, explore } = useStore();
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const ready = draft.skills.some((s) => s.possession === "has_skill");
   return (
@@ -82,17 +84,14 @@ function Start({ changed }: { changed: boolean }) {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              setError("");
+              setError(null);
               try {
                 await explore();
               } catch (issue) {
                 setError(
                   issue instanceof ApiError
-                    ? [
-                        issue.message,
-                        ...issue.fields.map((f) => `${sentence(f.field)}: ${f.message}`),
-                      ].join(" ")
-                    : "Something went wrong. Try again.",
+                    ? issue
+                    : new ApiError("Something went wrong. Try again."),
                 );
                 setBusy(false);
               }
@@ -108,21 +107,32 @@ function Start({ changed }: { changed: boolean }) {
           Browse careers
         </a>
       </div>
-      {error && <Problem title="Your profile needs a small fix">{error}</Problem>}
+      {error && (
+        <Problem title={error.title}>
+          {[error.message, ...error.fields.map((f) => `${sentence(f.field)}: ${f.message}`)].join(
+            " ",
+          )}
+        </Problem>
+      )}
     </div>
   );
 }
 
 function Results({
-  selected,
+  selected: requested,
   data,
-  profile,
+  ranked,
 }: {
   selected?: string;
   data: Matches;
-  profile: StudentProfile;
+  ranked: StudentProfile;
 }) {
-  const { draft, picked, togglePick } = useStore();
+  const { draft, profile: answers, picked, togglePick } = useStore();
+  // Same order either way, but the newest answers make for a truer explanation.
+  const profile = useMemo(() => forRanking(answers), [answers]);
+  const selected = data.suggestions.find(
+    (m) => m.occupation.occupation_id === requested,
+  )?.occupation.occupation_id;
   const { skills } = draft;
   const [family, setFamily] = useState("");
   const [zone, setZone] = useState("");
@@ -168,14 +178,22 @@ function Results({
   if (!data.suggestions.length)
     return (
       <div className="stack">
-        <StrengthNotice data={data} />
-        <LeftOut data={data} profile={profile} />
+        <StrengthNotice data={data} ranked={ranked} />
+        <LeftOut data={data} ranked={ranked} profile={profile} />
       </div>
     );
   return (
     <div className="matches" data-selected={selected ? "" : undefined}>
       <div className="matches-list stack">
-        <StrengthNotice data={data} />
+        {requested && !selected && (
+          <p className="notice" role="status">
+            <span>
+              That career isn’t in your matches.{" "}
+              <a href={careerLink(requested)}>See its own page</a>.
+            </span>
+          </p>
+        )}
+        <StrengthNotice data={data} ranked={ranked} />
         {(families.length > 1 || zones.length > 1) && (
           <div className="filters">
             {families.length > 1 && (
@@ -233,7 +251,7 @@ function Results({
             </div>
           </div>
         )}
-        <LeftOut data={data} profile={profile} />
+        <LeftOut data={data} ranked={ranked} profile={profile} />
         <p className="quiet">
           <a href="#profile">Edit my profile</a>
         </p>

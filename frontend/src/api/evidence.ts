@@ -50,10 +50,10 @@ export async function retrieveEvidence(
         signal: AbortSignal.any([signal, timeout]),
       },
     );
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
     if (!response.ok)
       throw new Error(
-        data?.detail?.message || "Evidence retrieval is unavailable.",
+        data?.detail?.message || "We can’t search the source text right now.",
       );
     if (
       data?.method !== "extractive-evidence-v1" ||
@@ -70,11 +70,11 @@ export async function retrieveEvidence(
           typeof p.excerpt !== "string",
       )
     )
-      throw new Error("Unexpected evidence response.");
+      throw new Error("We got an answer we can’t read. Try again in a moment.");
     return data as EvidenceResponse;
   } catch (error) {
     if (timeout.aborted)
-      throw new Error("Evidence retrieval timed out. Try again.");
+      throw new Error("The search is taking too long. Try again.");
     throw error;
   }
 }

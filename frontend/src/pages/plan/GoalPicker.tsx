@@ -8,16 +8,25 @@ import { lineColour, useStore } from "../../state/store";
 
 const SHOWN = 12;
 
-/** Choose what to learn. Only skills the student said they lack start ticked. */
-export function GoalPicker({ data, disabled }: { data: Analysis; disabled: boolean }) {
+/** Choose what to learn. Only skills the student said they lack start ticked, unless the student
+ *  already made their own choice. */
+export function GoalPicker({
+  data,
+  disabled,
+  chosen,
+}: {
+  data: Analysis;
+  disabled: boolean;
+  chosen?: string[];
+}) {
   const { next, laterNo, ask, askMinor, have } = standing(data);
   const tools = orderTools(data);
   const [filter, setFilter] = useState("");
   // Tools the student ticked stay in view, whatever the search says.
-  const [kept, setKept] = useState<string[]>([]);
+  const [kept, setKept] = useState<string[]>(chosen ?? []);
   const found = tools.filter((t) => t.name.toLowerCase().includes(filter.trim().toLowerCase()));
   const visible = new Set([...found.slice(0, SHOWN).map((t) => t.element_id), ...kept]);
-  const ticked = new Set(data.learning_need_ids);
+  const ticked = new Set(chosen ?? data.learning_need_ids);
   // The server may point out where to start. Those stay suggestions, never assumptions.
   const first = new Set(data.suggested_goal_ids ?? []);
   const suggested = (rows: Comparison[]) => rows.filter((r) => first.has(r.element_id));

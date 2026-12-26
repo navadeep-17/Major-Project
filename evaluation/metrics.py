@@ -95,10 +95,12 @@ def write_report(output, report, table):
         raise ValueError("Choose a new directory under evaluation/results")
     payload = json.dumps({**provenance(), **report}, indent=2, allow_nan=False)
     target.mkdir(mode=0o700)
-    (target / "report.json").write_text(payload + "\n")
+    (target / "report.json").write_text(payload + "\n", encoding="utf-8", newline="\n")
     (target / "report.md").write_text(
         table
         + "\n\n## Limitations\n\n"
         + report["limitations"]
-        + "\n\nSee report.json for provenance, denominators and intervals.\n"
+        + "\n\nSee report.json for provenance, denominators and intervals.\n",
+        encoding="utf-8",
+        newline="\n",
     )

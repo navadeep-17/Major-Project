@@ -2,8 +2,10 @@
 
 import gzip
 import json
+import zlib
 from functools import lru_cache
 from hashlib import sha256
+from io import BytesIO
 
 from backend.app.core.config import PROJECT_ROOT
 from backend.app.repositories.occupation_facts import OccupationFact
@@ -13,6 +15,10 @@ WORK = PROJECT_ROOT / "private/cc-sk4"
 FILE = WORK / "context.json.gz"
 GEN = "9cbedaf6d58a7e1df82a9f61e0416ccbfb9197aaf99f3dbad4695c2ac515b5bd"
 VERSION = "onet-context-v1:" + GEN
+# Of the unpacked JSON. A gzip header names the operating system that wrote it, so the packed
+# digest in graph.json only repeats on macOS.
+CONTENT = "fb8641839c8ff4d7e9c53c59143e44941eada3a030b530f2cc0bc5749827a0ef"
+LIMIT = 32_000_000
 TYPES = {
     "Knowledge": "HAS_KNOWLEDGE",
     "Task": "PERFORMS_TASK",
@@ -28,12 +34,21 @@ def canonical(z):
     return json.dumps(z, sort_keys=True, separators=(",", ":")).encode()
 
 
+def unpack(raw):
+    """The verified JSON bytes inside a packed graph, whichever system packed it."""
+    try:
+        with gzip.GzipFile(fileobj=BytesIO(raw)) as stream:
+            content = stream.read(LIMIT + 1)
+    except (OSError, EOFError, zlib.error) as exc:
+        raise ValueError("Corrupt context graph") from exc
+    if len(content) > LIMIT or sha256(content).hexdigest() != CONTENT:
+        raise ValueError("Corrupt context graph")
+    return content
+
+
 @lru_cache(maxsize=1)
 def _load(stamp):
-    raw = FILE.read_bytes()
-    if sha256(raw).hexdigest() != json.loads((DOC / "graph.json").read_bytes())["sha256"]:
-        raise ValueError("Corrupt context graph")
-    z = json.loads(gzip.decompress(raw))
+    z = json.loads(unpack(FILE.read_bytes()))
     if z["version"] != VERSION:
         raise ValueError("Context version mismatch")
     return z

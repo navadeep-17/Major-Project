@@ -5,6 +5,7 @@ from threading import Lock
 
 from backend.app.repositories.occupation_facts import label_key
 from backend.app.schemas.skills import SkillCandidate, SkillMapping, SkillNormalizationResponse
+from backend.app.services.career_counts import career_counts
 from backend.app.services.embeddings import EmbeddingsUnavailable, encode, local_encoder
 from backend.app.services.ranking.skills import bundle
 from backend.app.services.resume_parser import NEGATION
@@ -18,26 +19,61 @@ TYPED = 3
 FLOOR = {"Skill": 0.55, "Software": 0.62}
 
 
-@lru_cache(maxsize=1)
-def names(generation):
+def describe(node):
+    return dict(
+        element_id=identifier(node),
+        name=node["name"],
+        description=node.get("category") or node.get("description"),
+    )
+
+
+def comparison_only(concept):
+    """A tool in the catalogue that the trained ranker does not have."""
+    return dict(
+        element_id=concept.element_id,
+        name=concept.name,
+        description=concept.description,
+        used_in_ranking=False,
+    )
+
+
+_names = {}
+
+
+def names(snapshot):
     """Lookup keys, the name first and then each word, with the careers that list it."""
-    model, data, _ = bundle(generation)
-    listed = model.observed.sum(1).int().tolist()
-    return [
-        (key(n["name"]), key(n["name"]).split(), listed[i], n)
-        for i, n in enumerate(data["nodes"])
-        if n["kind"] in FLOOR
-    ]
+    if snapshot.generation not in _names:
+        model, data, _ = bundle(snapshot.generation)
+        listed = model.observed.sum(1).int().tolist()
+        rows = [
+            (key(n["name"]), listed[i], describe(n))
+            for i, n in enumerate(data["nodes"])
+            if n["kind"] in FLOOR
+        ]
+        known = {row[0] for row in rows}
+        extra = [found for name, found in snapshot.software_concepts.items() if name not in known]
+        counts = career_counts(snapshot).listed if extra else {}
+        rows += [
+            (
+                key(found[0].name),
+                max(counts.get(("", c.element_id), 0) for c in found),
+                comparison_only(found[0]),
+            )
+            for found in extra
+        ]
+        _names.clear()
+        _names[snapshot.generation] = [(name, name.split(), n, row) for name, n, row in rows]
+    return _names[snapshot.generation]
 
 
-def completions(text, generation):
+def completions(text, snapshot):
     """Names a student may be part-way through typing, most widely listed first."""
     typed = key(text)
     if len(typed) < 2:
         return []
     found = [
-        (-listed, name, node)
-        for name, words, listed, node in names(generation)
+        (-listed, name, row)
+        for name, words, listed, row in names(snapshot)
         if name.startswith(typed) or (len(typed) > 2 and any(w.startswith(typed) for w in words))
     ]
     return [row[2] for row in sorted(found, key=lambda row: row[:2])[:TYPED]]
@@ -79,35 +115,28 @@ def review(text, snapshot):
     supported = {identifier(n): n for n in nodes}
     choices = []
 
-    def add(node, method):
-        choices.append(
-            SkillCandidate(
-                element_id=identifier(node),
-                name=node["name"],
-                description=node.get("category") or node.get("description"),
-                match=method,
-            )
-        )
+    def add(row, method):
+        choices.append(SkillCandidate(**row, match=method))
 
     if not NEGATION.search(text):
         match = software_match(text, snapshot.software_concepts)
         if match:
             for c in match.candidates:
-                if c.element_id in supported:
-                    add(
-                        supported[c.element_id],
-                        "exact_name" if label_key(text) == label_key(c.name) else "reviewed_alias",
-                    )
+                known = supported.get(c.element_id)
+                add(
+                    describe(known) if known else comparison_only(c),
+                    "exact_name" if label_key(text) == label_key(c.name) else "reviewed_alias",
+                )
         else:
             for n in nodes:
                 if label_key(n["name"]) == key(text):
-                    add(n, "exact_name")
+                    add(describe(n), "exact_name")
             if not choices:
-                for n in completions(text, snapshot.generation):
-                    add(n, "completion")
+                for row in completions(text, snapshot):
+                    add(row, "completion")
                 if len(text) >= 3:
                     for n in similar(text, nodes, snapshot.generation, checkpoint, choices):
-                        add(n, "semantic")
+                        add(describe(n), "semantic")
     return respond(text, choices, snapshot)
 
 

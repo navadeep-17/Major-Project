@@ -51,6 +51,10 @@ def commands(gemini):
                     "HOME",
                     "USERPROFILE",
                     "SYSTEMROOT",
+                    "SYSTEMDRIVE",
+                    "WINDIR",
+                    "COMSPEC",
+                    "PATHEXT",
                     "TEMP",
                     "TMP",
                     "TMPDIR",
@@ -66,11 +70,26 @@ def commands(gemini):
     return services
 
 
+def encoder_ready():
+    """Look for the pinned encoder on disk. Nothing is downloaded or loaded."""
+    from backend.app.services.embeddings import MODEL_ID, MODEL_REVISION
+
+    try:
+        from huggingface_hub import try_to_load_from_cache
+    except ImportError:
+        return False
+    found = try_to_load_from_cache(MODEL_ID, "modules.json", revision=MODEL_REVISION)
+    return isinstance(found, str)
+
+
 def check_ports(ports):
     for port in ports:
         with socket.socket() as sock:
             if os.name == "posix":
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            else:
+                # Without this, Windows can share a port with a program that is already using it.
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
             try:
                 sock.bind((HOST, port))
             except OSError:
@@ -94,6 +113,9 @@ def run(services):
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
+    if hasattr(signal, "SIGBREAK"):
+        # Windows sends this for Ctrl+Break and when the console window is closed.
+        signal.signal(signal.SIGBREAK, stop)
     try:
         for port, (cwd, args, env) in services.items():
             children[port] = subprocess.Popen(
@@ -105,7 +127,7 @@ def run(services):
         while not stopping:
             for port, child in list(children.items()):
                 if child.poll() is not None:
-                    raise SystemExit(f"Service on {port} exited. See README troubleshooting.")
+                    raise SystemExit(f"Service on {port} exited. Its message is above.")
             if waiting:
                 for port in list(waiting):
                     with socket.socket() as sock:
@@ -114,7 +136,7 @@ def run(services):
                             waiting.remove(port)
             if not waiting and not announced:
                 print(
-                    f"Career Compass ready at http://{HOST}:5173/ · Ctrl+C stops all services",
+                    f"Career Compass ready at http://{HOST}:5173/. Ctrl+C stops all services.",
                     flush=True,
                 )
                 announced = True
@@ -122,6 +144,11 @@ def run(services):
                 raise SystemExit(f"Startup timed out on {sorted(waiting)}.")
             time.sleep(0.25)
     finally:
+        if stopping and os.name == "nt":
+            # Ctrl+C reached the children too. Let them close their files before ending them.
+            patience = time.monotonic() + 5
+            while time.monotonic() < patience and any(c.poll() is None for c in children.values()):
+                time.sleep(0.1)
         for port, child in children.items():
             if child.poll() is None:
                 # Uvicorn re-raises its exit signal. SIGINT lets Python finalize
@@ -150,6 +177,12 @@ if __name__ == "__main__":
         print(
             "Optional résumé parsing unavailable. Install .[resume] inside this virtual "
             "environment. The isolated worker ignores user-site packages.",
+            file=sys.stderr,
+        )
+    if not encoder_ready():
+        print(
+            "Search by meaning is off, so only exact and partly typed skill names are found. "
+            "Run python -m scripts.fetch_encoder once to turn it on.",
             file=sys.stderr,
         )
     os.umask(0o077)

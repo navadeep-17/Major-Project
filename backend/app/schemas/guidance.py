@@ -77,6 +77,8 @@ class SkillPreview(Schema):
     context_used: list[str] = Field(default_factory=list)
     generation: str
     checkpoint: str
+    # False when this computer trained its own copy of the recipe. Results can differ slightly.
+    published: bool = True
     candidates: int
     encoded: list[str]
     excluded: list[str]

@@ -13,7 +13,9 @@ from scripts import import_onet as importer
 
 @pytest.fixture
 def tables():
-    return json.loads((Path(__file__).parent / "fixtures/onet31_synthetic.json").read_text())
+    return json.loads(
+        (Path(__file__).parent / "fixtures/onet31_synthetic.json").read_text(encoding="utf-8")
+    )
 
 
 def archive_at(path, tables, mutate=None):
@@ -168,7 +170,10 @@ def test_bad_checksum_preserves_previous_generation(source, tmp_path):
         importer.import_release(source, output, "2026-10-11")
     assert (output / "CURRENT.json").read_bytes() == pointer
     assert (destination / "catalogue.jsonl").exists()
-    assert json.loads((output / "validation_failure.json").read_text())["status"] == "failed"
+    assert (
+        json.loads((output / "validation_failure.json").read_text(encoding="utf-8"))["status"]
+        == "failed"
+    )
 
 
 def test_validation_failure_preserves_previous_generation(source, tables, tmp_path, monkeypatch):
@@ -181,7 +186,7 @@ def test_validation_failure_preserves_previous_generation(source, tables, tmp_pa
     with pytest.raises(importer.ImportFailure):
         importer.import_release(source, output, "2026-10-11")
     assert (output / "CURRENT.json").read_bytes() == pointer
-    report = json.loads((output / "validation_failure.json").read_text())
+    report = json.loads((output / "validation_failure.json").read_text(encoding="utf-8"))
     assert report["missing_field_counts"]["Occupation Data.txt"]["Title"] == 1
     assert report["error_counts"]["missing_required_field"] == 1
 

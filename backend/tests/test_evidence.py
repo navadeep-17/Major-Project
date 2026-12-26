@@ -16,7 +16,7 @@ from backend.app.services.evidence_corpus import (
     occupation_passages,
     read_corpus,
 )
-from backend.app.services.retrieval import build_index, open_index, retrieve
+from backend.app.services.retrieval import build_index, client_for, open_index, retrieve
 from backend.tests.test_careers import publish, records  # noqa: F401
 
 
@@ -71,7 +71,7 @@ def test_corpus_provenance_and_determinism(tmp_path, snapshot):
 def test_corrupted_corpus_rejected(tmp_path, snapshot):
     root = tmp_path / "evidence"
     ingest(snapshot, root)
-    next(root.glob("*/passages.jsonl")).write_text("not valid")
+    next(root.glob("*/passages.jsonl")).write_text("not valid", encoding="utf-8")
     with pytest.raises(EvidenceUnavailable):
         read_corpus(snapshot, root)
 
@@ -173,9 +173,9 @@ def test_tampered_document_rejected(snapshot, indexed):
 def test_incompatible_index_rejected(snapshot, indexed):
     root, _ = indexed
     pointer = root / "CURRENT.json"
-    raw = json.loads(pointer.read_text())
+    raw = json.loads(pointer.read_text(encoding="utf-8"))
     raw["metadata"]["catalogue_generation"] = "x"
-    pointer.write_text(json.dumps(raw))
+    pointer.write_text(json.dumps(raw), encoding="utf-8")
     with pytest.raises(EvidenceUnavailable):
         open_index(snapshot, root)
 
@@ -256,3 +256,33 @@ def test_source_rows_join_exactly(snapshot):
                 if fact.element_id:
                     found, source = index[source_key(reference)]
                     assert found == fact and source.evidence_id == passage.evidence_id
+
+
+def test_first_requests_share_one_client_and_one_encoder(tmp_path, monkeypatch):
+    """Two early requests used to open Chroma at the same moment, and both failed."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    chromadb = pytest.importorskip("chromadb")
+    from backend.app.services import embeddings
+
+    active, most, loads = [0], [0], []
+
+    def slow(*_, **__):
+        active[0] += 1
+        most[0] = max(most[0], active[0])
+        time.sleep(0.02)
+        active[0] -= 1
+        return "client"
+
+    monkeypatch.setattr(chromadb, "PersistentClient", slow)
+    monkeypatch.setattr(embeddings, "load_encoder", lambda **_: loads.append(slow()) or "encoder")
+    embeddings._encoder.cache_clear()
+    try:
+        with ThreadPoolExecutor(4) as pool:
+            assert set(pool.map(lambda _: client_for(tmp_path), range(4))) == {"client"}
+            assert most == [1]
+            assert set(pool.map(lambda _: embeddings.local_encoder(), range(4))) == {"encoder"}
+        assert len(loads) == 1
+    finally:
+        embeddings._encoder.cache_clear()

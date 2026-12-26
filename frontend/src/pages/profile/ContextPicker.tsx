@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { findContext, type ContextOption } from "../../api/concepts";
 import { Combobox, type Option } from "../../components/Combobox";
 import { Icon } from "../../components/Icon";
+import { focusNext } from "../../lib/focus";
 import { splitEntries } from "../../lib/text";
 import { MAX_CONTEXTS, type Details } from "../../state/draft";
 import { useStore } from "../../state/store";
@@ -17,7 +18,10 @@ export const roles: { id: string; label: string; from?: keyof Details }[] = [
   { id: "career", label: "My career goal involves", from: "goals" },
   { id: "learning", label: "I want to learn", from: "goals" },
 ];
-export const roleLabel = (id: string) => roles.find((r) => r.id === id)?.label ?? id;
+/** Typed notes reach a match under their own names. */
+const notes: Record<string, string> = { interests: "interest", preferred_activities: "activity" };
+export const roleLabel = (id: string) =>
+  roles.find((r) => r.id === (notes[id] ?? id))?.label ?? id;
 
 export function ContextPicker() {
   const { draft, setContexts } = useStore();
@@ -113,7 +117,10 @@ export function ContextPicker() {
                 type="button"
                 className="icon-button"
                 aria-label={`Remove ${item.name}`}
-                onClick={() => setContexts(items.filter((_, i) => i !== index))}
+                onClick={() => {
+                  setContexts(items.filter((_, i) => i !== index));
+                  focusNext(() => input.current);
+                }}
               >
                 <Icon name="close" size={16} />
               </button>

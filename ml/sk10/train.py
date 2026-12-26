@@ -214,9 +214,9 @@ def main():
     )
     path = DOC / "lock.json"
     text = json.dumps(record, indent=1) + "\n"
-    if path.exists() and path.read_text() != text:
+    if path.exists() and path.read_text(encoding="utf-8") != text:
         raise SystemExit("Replay differs from the committed CC-SK10 lock. Do not serve it.")
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8", newline="\n")
     for arm in ARMS:
         print(arm, *(round(r["mean"], 4) for r in runs if r["arm"] == arm))
 

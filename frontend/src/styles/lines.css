@@ -69,6 +69,7 @@
   color: var(--rule);
 }
 .chip > .chip-remove {
+  flex: none;
   padding-inline: 0.55rem;
   color: var(--slate);
 }

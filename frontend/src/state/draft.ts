@@ -81,12 +81,19 @@ export function toProfile({ skills, contexts, details: d }: Draft): StudentProfi
     qualifications: lines(d.qualifications),
     projects: lines(d.projects),
     certifications: lines(d.certifications),
-    contexts,
+    contexts: contexts.map(({ role, key, name, confirmed }) => ({ role, key, name, confirmed })),
     subjects: list(d.subjects),
     interests: list(d.interests),
     preferred_activities: list(d.preferred_activities),
     goals: list(d.goals),
-    skills: skills.map(({ id: _, line: __, ...skill }) => skill),
+    // One fixed order of fields, so the same answers always compare as equal.
+    skills: skills.map(({ name, canonical_element_id, possession, proficiency, source }) => ({
+      name,
+      canonical_element_id,
+      possession,
+      proficiency,
+      source,
+    })),
     preferences: {
       work_environments: list(d.work_environments),
       locations: list(d.locations),
@@ -121,6 +128,9 @@ export function fromProfile(profile: StudentProfile): Draft {
   };
 }
 
+export const sameAnswers = (a: StudentProfile, b: StudentProfile) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
 /** Free-text notes are for validation and optional owner storage only, never for ranking. */
 export const forRanking = (profile: StudentProfile): StudentProfile => ({
   ...profile,
@@ -128,6 +138,32 @@ export const forRanking = (profile: StudentProfile): StudentProfile => ({
   projects: [],
   certifications: [],
 });
+
+/** Only the answers that can change the order of matches. A "not yet" blocks a skill the student
+ *  has when both name the same tool. The server knows every other name for a tool and this page
+ *  doesn't, so a "not yet" counts here whenever either side has no O*NET id to compare. */
+export function rankingKey(profile: StudentProfile) {
+  const have = profile.skills.filter((s) => s.possession === "has_skill");
+  const unsure = have.some((s) => !s.canonical_element_id);
+  const ids = new Set(have.map((s) => s.canonical_element_id));
+  const names = new Set(have.map((s) => nameKey(s.name)));
+  const blocks = profile.skills.filter(
+    (s) =>
+      s.possession !== "has_skill" &&
+      (!s.canonical_element_id ||
+        unsure ||
+        ids.has(s.canonical_element_id) ||
+        names.has(nameKey(s.name))),
+  );
+  const skill = (s: StudentSkill) => JSON.stringify([nameKey(s.name), s.canonical_element_id]);
+  return JSON.stringify([
+    have.map(skill).sort(),
+    blocks.map(skill).sort(),
+    (profile.contexts ?? []).map((c) => c.role + " " + c.key).sort(),
+    profile.interests.map(nameKey).sort(),
+    profile.preferred_activities.map(nameKey).sort(),
+  ]);
+}
 
 export const findSkill = (
   skills: SkillEntry[],

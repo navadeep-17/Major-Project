@@ -19,7 +19,7 @@ from ml.skills.study import ranks, restore, sha, xy
 def main():
     torch.set_num_threads(1)
     d = read()
-    lock = json.loads((DOC / "lock.json").read_text())
+    lock = json.loads((DOC / "lock.json").read_text(encoding="utf-8"))
     assert digest(d) == lock["split"]
     x, y = xy(d, "test")
     jobs = len(d["codes"])
@@ -94,7 +94,9 @@ def main():
         summary[method] = dict(**means, ci=intervals(a), joint_minus_method=intervals(joint - a))
         print(method, *(round(v, 5) for v in means.values()))
     (DOC / "results.json").write_text(
-        json.dumps(dict(summary=summary, runs=output), indent=2) + "\n"
+        json.dumps(dict(summary=summary, runs=output), indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
 

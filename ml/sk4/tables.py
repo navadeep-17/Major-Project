@@ -58,7 +58,7 @@ def main():
     for i, (label, first, points) in enumerate(log["first"]):
         pair = r["pairs"][i // 2]
         text.append(f"{label} | {first} | {points:g} | {pair['own']:.2f} vs {pair['cross']:.2f}")
-    (DOC / "tables.md").write_text("\n".join(text) + "\n")
+    (DOC / "tables.md").write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

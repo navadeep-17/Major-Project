@@ -56,7 +56,9 @@ def main():
             m.neural.means[:, :, :32].sum(1) / m.neural.present.sum(1, keepdim=True)
         ),
     )
-    (DOC / "diagnosis.json").write_text(json.dumps(study, indent=2) + "\n")
+    (DOC / "diagnosis.json").write_text(
+        json.dumps(study, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":

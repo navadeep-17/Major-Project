@@ -15,6 +15,10 @@ export function BulkAdd({ initial, done }: { initial: string; done: (message: st
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const active = useRef<AbortController | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (rows) heading.current?.focus();
+  }, [!!rows]);
   useEffect(() => {
     if (initial) void match(initial);
     return () => active.current?.abort();
@@ -106,6 +110,9 @@ export function BulkAdd({ initial, done }: { initial: string; done: (message: st
           value={text}
           placeholder="Python, SQL, writing, active listening"
           onChange={(e) => {
+            // The answers on their way are for the earlier list.
+            active.current?.abort();
+            setBusy(false);
             setText(e.target.value);
             setRows(null);
           }}
@@ -127,7 +134,9 @@ export function BulkAdd({ initial, done }: { initial: string; done: (message: st
       {rows && (
         <>
           <div className="row spread">
-            <h3>Tick the ones you have</h3>
+            <h3 ref={heading} tabIndex={-1}>
+              Tick the ones you have
+            </h3>
             {sure.length > 1 && (
               <button
                 type="button"

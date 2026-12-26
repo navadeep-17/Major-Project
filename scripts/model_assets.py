@@ -1,6 +1,7 @@
 """Pack the served model for a machine that cannot rebuild it. Local file only, no upload.
 
-Unzip it over the repository root. Every path is on a fixed allowlist of public assets.
+Place it with scripts/restore_model.py --pack. Every path is on a fixed allowlist of public
+assets.
 """
 
 import hashlib
@@ -33,6 +34,8 @@ def main():
     target = PROJECT_ROOT / f"artifacts/Career-Compass-{label}-offline-assets.zip"
     target.parent.mkdir(exist_ok=True)
     prefix = "Career-Compass/"
+    if target.exists():
+        raise SystemExit(f"{target} already exists. Move it aside to write a new pack.")
     hashes = {}
     with zipfile.ZipFile(target, "x", compression=zipfile.ZIP_DEFLATED) as archive:
 
@@ -41,10 +44,11 @@ def main():
             archive.writestr(prefix + path, content)
             return hashes[path]
 
-        from backend.app.services.context_graph import DOC, FILE
+        from backend.app.services.context_graph import FILE, unpack
 
+        unpack(FILE.read_bytes())
         for path, expected in (
-            (FILE, json.loads((DOC / "graph.json").read_bytes())["sha256"]),
+            (FILE, hashlib.sha256(FILE.read_bytes()).hexdigest()),
             (root / checkpoint, sha),
             (root / "mapping.json", lock["mapping"]),
             (folder / "manifest.json", snapshot.generation),
@@ -85,7 +89,7 @@ def main():
         restored = CatalogueRepository(Path(work) / prefix / "data/processed/onet-31.0").snapshot()
         assert restored.generation == snapshot.generation and len(restored.summaries) == 1016
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
-    target.with_suffix(".zip.sha256").write_text(f"{digest}  {target.name}\n")
+    target.with_suffix(".zip.sha256").write_bytes(f"{digest}  {target.name}\n".encode())
     print(target.name, digest)
 
 

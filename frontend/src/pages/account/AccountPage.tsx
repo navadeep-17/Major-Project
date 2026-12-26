@@ -1,29 +1,38 @@
-import { useContext, useEffect, useState } from "react";
-import { account, type Dashboard } from "../../api/account";
+import { useContext, useEffect, useRef, useState } from "react";
+import {
+  account,
+  AccountError,
+  accountMessage,
+  type Dashboard,
+} from "../../api/account";
+import type { StudentProfile } from "../../api/types";
 import { Loading, Problem } from "../../components/Notice";
 import { go } from "../../router";
 import { AccountContext, notifyTabs } from "../../state/account";
+import { fromProfile, sameAnswers, toProfile } from "../../state/draft";
 import { useStore } from "../../state/store";
 import { Privacy } from "./Privacy";
 import { SavedItems } from "./SavedItems";
 import { SavedProfile } from "./SavedProfile";
 import { SignIn } from "./SignIn";
 
-const message = (e: unknown) =>
-  e instanceof TypeError
-    ? "The account service can’t be reached. Try again in a moment."
-    : e instanceof Error
-      ? e.message
-      : "Request failed. Try again.";
 export type Update = (path: string, body: unknown) => Promise<boolean>;
 
 export function AccountPage() {
-  const { session, loading, refresh } = useContext(AccountContext);
-  const { load } = useStore();
+  const { session, status, refresh } = useContext(AccountContext);
+  const { load, profile: current, empty, saved, forgetSaved } = useStore();
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const used = useRef<Element | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // The server may be back since the last look.
+    if (status === "unknown") void refresh().catch(() => {});
+    // Once, when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     let current = true;
     setData(null);
@@ -36,23 +45,50 @@ export function AccountPage() {
         .catch((e) => {
           if (current) {
             setData(null);
-            setError(message(e));
+            setError(accountMessage(e));
           }
         });
     return () => {
       current = false;
     };
   }, [session]);
-  if (loading)
+  // Controls are off while a change is saved, which drops keyboard focus. Put it back after.
+  useEffect(() => {
+    if (busy || !used.current) return;
+    const target = used.current;
+    used.current = null;
+    if (target instanceof HTMLElement && target.isConnected) target.focus({ preventScroll: true });
+    else title.current?.focus();
+  }, [busy]);
+  if (!session && status === "loading")
     return (
       <div className="page">
         <Loading>Checking whether you’re signed in</Loading>
       </div>
     );
+  if (!session && status === "unknown")
+    return (
+      <div className="page">
+        <header className="page-head">
+          <h1>Account</h1>
+        </header>
+        <Problem
+          title="We can’t reach your account"
+          retry={() => void refresh().catch(() => {})}
+        >
+          We can’t tell if you’re signed in right now. You can still use the other pages.
+        </Problem>
+      </div>
+    );
   if (!session) return <SignIn />;
 
+  const leave = () => {
+    notifyTabs("out");
+    location.reload();
+  };
   const update: Update = async (path, body) => {
     if (busy) return false;
+    used.current = document.activeElement;
     setBusy(true);
     setError("");
     setNotice("");
@@ -62,26 +98,43 @@ export function AccountPage() {
         ["logout", "delete"].includes(path) ||
         (path === "consent" && session.storage)
       ) {
-        notifyTabs();
-        location.reload();
+        leave();
         return true;
       }
-      if (path === "consent") await refresh();
-      else setData(await account<Dashboard>("dashboard", session));
+      if (path === "consent") {
+        await refresh();
+        notifyTabs("in");
+      } else setData(await account<Dashboard>("dashboard", session));
+      if (path === "remove") forgetSaved();
       setNotice(path === "feedback" ? "Feedback saved." : "Your account is updated.");
       return true;
     } catch (e) {
-      setError(message(e));
+      // Signing out of a session that has already ended still means leaving nothing behind.
+      if (path === "logout" && e instanceof AccountError && e.status === 401) leave();
+      setError(accountMessage(e));
       return false;
     } finally {
       setBusy(false);
     }
   };
+  function edit(stored: StudentProfile) {
+    const same = sameAnswers(toProfile(fromProfile(stored)), current);
+    const unsaved = !empty && !same && !saved.has("profile" + JSON.stringify(current));
+    if (
+      unsaved &&
+      !confirm("Your profile page has answers you haven’t saved. Replace them with your saved profile?")
+    )
+      return;
+    load(stored);
+    go("profile");
+  }
   return (
     <div className="page account">
       <header className="page-head">
         <div className="row spread">
-          <h1>{session.username}</h1>
+          <h1 ref={title} tabIndex={-1}>
+            {session.username}
+          </h1>
           <button
             type="button"
             className="button"
@@ -92,10 +145,13 @@ export function AccountPage() {
           </button>
         </div>
       </header>
-      {error && <Problem title="That didn’t work">{error}</Problem>}
-      <p role="status" className={busy || notice ? "account-status" : "sr-only"}>
-        {busy ? "Updating" : notice}
-      </p>
+      {/* Changes happen far down the page, so what came of them stays in view. */}
+      <div className="account-messages">
+        {error && <Problem title="That didn’t work">{error}</Problem>}
+        <p role="status" className={busy || notice ? "account-status" : "sr-only"}>
+          {busy ? "Updating" : notice}
+        </p>
+      </div>
       <fieldset disabled={busy} className="stack stack-lg">
         {!session.storage ? (
           <form
@@ -123,7 +179,11 @@ export function AccountPage() {
         ) : !data ? (
           error ? (
             <div className="row">
-              <button type="button" className="button" onClick={() => location.reload()}>
+              <button
+                type="button"
+                className="button"
+                onClick={() => void refresh().catch((e) => setError(accountMessage(e)))}
+              >
                 Reload my account
               </button>
             </div>
@@ -132,13 +192,7 @@ export function AccountPage() {
           )
         ) : (
           <>
-            <SavedProfile
-              profile={data.profile}
-              edit={(profile) => {
-                load(profile);
-                go("profile");
-              }}
-            />
+            <SavedProfile profile={data.profile} edit={edit} />
             <SavedItems items={data.items} update={update} />
           </>
         )}

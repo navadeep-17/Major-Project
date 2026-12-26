@@ -2,6 +2,7 @@ import { useState } from "react";
 import { findSkills, isExact, type Concept } from "../../api/concepts";
 import { Combobox } from "../../components/Combobox";
 import { Marker } from "../../components/Marker";
+import { unrankedNote } from "../../lib/ranking";
 import { nameKey, shortName } from "../../lib/text";
 import { go } from "../../router";
 import { useStore } from "../../state/store";
@@ -56,7 +57,9 @@ export function HomePage() {
                       key: c.element_id,
                       value: c,
                       label: shortName(c.name),
-                      detail: c.description,
+                      detail: [c.description, c.used_in_ranking === false && `(${unrankedNote})`]
+                        .filter(Boolean)
+                        .join(" "),
                     }))
                   }
                   onPick={start}

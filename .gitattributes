@@ -1,0 +1,5 @@
+# Study records are checked byte for byte, so Git must not rewrite line endings on Windows.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.ico binary

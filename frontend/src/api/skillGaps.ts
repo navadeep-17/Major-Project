@@ -73,11 +73,13 @@ export async function compareSkills(
       signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
     },
   );
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
   if (!response.ok)
     throw new Error(
       data?.detail?.message ||
-        "Could not compare these skills. Review your profile and retry.",
+        (response.status === 422
+          ? "Something in your profile can’t be compared. Check your skills and try again."
+          : "We can’t compare your skills right now. Try again in a moment."),
     );
   if (
     data?.method !== "occupational-skill-comparison-v1" ||
@@ -109,6 +111,6 @@ export async function compareSkills(
       (row: Analysis["unresolved"][number]) => !Array.isArray(row.candidates),
     )
   )
-    throw new Error("Unexpected skill comparison response.");
+    throw new Error("We got an answer we can’t read. Try again in a moment.");
   return data;
 }

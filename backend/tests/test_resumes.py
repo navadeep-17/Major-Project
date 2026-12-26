@@ -160,6 +160,8 @@ def test_local_review(client, make, mime, tmp_path, caplog, parsers):
         (b"%PDF-", "text/plain", 415),
         (b"x" * (MAX_BYTES + 1), PDF, 413),
     ],
+    # Without names, the last test is called after its two megabytes, which Windows refuses.
+    ids=["empty", "cut", "broken zip", "zip as pdf", "pdf as docx", "text", "too large"],
 )
 def test_invalid_uploads(client, data, mime, code, parsers):
     assert send(client, data, mime).status_code == code
@@ -391,3 +393,16 @@ def test_worker_exits_between_timeout_and_memory_sample(monkeypatch, parsers):
     monkeypatch.setattr(psutil, "Process", MagicMock(return_value=monitor))
     assert resume_parser.parse(b"test only", "pdf") == "Skills"
     worker.kill.assert_not_called()
+
+
+def test_very_long_list_and_invisible_marks_are_read():
+    concepts = [SkillConcept(str(i), f"Skill {i}", None) for i in range(80)]
+    line = ", ".join(c.name for c in concepts[:48])
+    assert len("Skills: " + line * 2) > 500
+    rows = resume_parser.proposals(f"Skills: {line}, {'x' * 90}, {'y' * 90}", concepts)["skills"]
+    assert {r["mapping"].input for r in rows} == {c.name for c in concepts[:48]}
+    denied = f"Skills\nNo experience with {line}, {'x' * 90}, {'y' * 90}"
+    assert not resume_parser.proposals(denied, concepts)["skills"]
+    marked = "Skills\n\u200bSkill 1, Sk\u200bill 2\n\uf095 Skill 3"
+    rows = resume_parser.proposals(marked, concepts)["skills"]
+    assert [r["mapping"].input for r in rows] == ["Skill 1", "Skill 2", "Skill 3"]

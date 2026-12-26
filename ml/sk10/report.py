@@ -286,7 +286,7 @@ def main():
         gates=gates,
         adopted=group == "test" and all(gates.values()),
     )
-    target_file.write_text(json.dumps(record, indent=1) + "\n")
+    target_file.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
     for name in ["CC-SK4", "CC-SK3", "Direct overlap", "Rarity overlap", "MiniLM", chosen]:
         print(f"{name:<18}", {t: round(table[name][t]["ndcg"], 4) for t in tasks})
     print("primary gain", whole, "\ncomponents", comparisons, "\ngates", gates)

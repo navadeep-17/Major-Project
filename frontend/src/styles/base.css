@@ -93,7 +93,7 @@ textarea {
 button {
   cursor: pointer;
 }
-button:disabled {
+button:is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
 }
 summary {

@@ -1,5 +1,5 @@
 import { useContext, useState, type FormEvent } from "react";
-import { account } from "../../api/account";
+import { account, accountMessage } from "../../api/account";
 import { AccountContext, notifyTabs } from "../../state/account";
 
 export function SignIn() {
@@ -9,6 +9,7 @@ export function SignIn() {
   const [pending, setPending] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pending) return;
     const form = e.currentTarget;
     const data = new FormData(form);
     setPending(true);
@@ -19,15 +20,13 @@ export function SignIn() {
         password: data.get("password"),
       });
       form.reset();
-      notifyTabs();
+      notifyTabs("in");
       await refresh();
     } catch (issue) {
       setError(
         issue instanceof TypeError
-          ? "The account service can’t be reached. You can keep exploring without signing in."
-          : issue instanceof Error
-            ? issue.message
-            : "Request failed. Try again.",
+          ? "We can’t reach your account right now. You can keep exploring without signing in."
+          : accountMessage(issue),
       );
     } finally {
       setPending(false);
@@ -79,7 +78,7 @@ export function SignIn() {
           </p>
         )}
         <div className="row">
-          <button className="button primary" disabled={pending}>
+          <button className="button primary" aria-disabled={pending}>
             {register ? "Create account" : "Sign in"}
           </button>
           <button

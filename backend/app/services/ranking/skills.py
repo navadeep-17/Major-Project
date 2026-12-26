@@ -35,9 +35,22 @@ def decode(blob, metadata):
     return restore(load(blob)), json.loads(metadata)
 
 
+def expected():
+    """Published digests, with the checkpoint this computer trained if it has its own."""
+    lock = json.loads(LOCK.read_bytes())
+    own = ROOT / "local.json"
+    if own.exists():
+        lock["checkpoint"] = json.loads(own.read_bytes())["checkpoint"]
+    return lock
+
+
+def published(checkpoint):
+    return checkpoint == json.loads(LOCK.read_bytes())["checkpoint"]
+
+
 def bundle(generation):
     try:
-        lock = json.loads(LOCK.read_bytes())
+        lock = expected()
         model, data = decode(
             checked(ROOT / "model.safetensors", lock["checkpoint"]),
             checked(ROOT / "mapping.json", lock["mapping"]),
@@ -229,6 +242,7 @@ def skills_preview(profile, state, *, diagnostics=None):
     return SkillPreview(
         generation=snap.generation,
         checkpoint=checkpoint,
+        published=published(checkpoint),
         candidates=len(codes),
         encoded=[nodes[i]["name"] for i in found] if rows else [],
         context_used=[f"{role} · {label}" for (role, _), label in choices.items()] if rows else [],

@@ -71,7 +71,7 @@ def main():
             f"{name} | {len(row['encoded'])} | {a['top'][0]['title']} | "
             f"{b['top'][0]['title']} | {a['count']} → {b['count']}"
         )
-    (DOC / "tables.md").write_text("\n".join(out) + "\n")
+    (DOC / "tables.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -84,7 +84,9 @@ def main():
     summary = {m: sum(r[m]["fit"] for r in counted) / len(counted) for m in ("CC-SK4", "CC-SK10")}
     print("\n", len(counted), summary)
     (DOC / "disciplines.json").write_text(
-        json.dumps(dict(expected=EXPECTED, mean=summary, cases=rows), indent=1) + "\n"
+        json.dumps(dict(expected=EXPECTED, mean=summary, cases=rows), indent=1) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
 

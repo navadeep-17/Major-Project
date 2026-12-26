@@ -86,8 +86,11 @@ def practices(snapshot, code, goals, root):
             text = f"Plan or simulate a small version of this task and practise {goal.name} in it."
         else:
             fact = next((f for f in facts if f.element_id not in used), facts[0])
+            opening = "one of the tasks O*NET lists for this career"
+            if fact.element_id in core:
+                opening = "one of the career's core tasks"
             text = (
-                "This is one of the career's main tasks. O*NET does not link it to "
+                f"This is {opening}. O*NET does not link it to "
                 f"{goal.name}. Work out where {goal.name} would help, then try that part."
             )
         used.add(fact.element_id)

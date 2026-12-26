@@ -58,17 +58,17 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
     reports = {}
     unresolved = []
     for skill in profile.skills:
+        # The same product can be filed under two categories. One answer covers every listing.
         matches = snapshot.software_concepts.get(key(skill.name), [])
-        if matches:
-            choices = [m for m in matches if skill.canonical_element_id in (None, m.element_id)]
-            if len(choices) == 1 and (
-                skill.source != "resume_self_reported" or skill.canonical_element_id
-            ):
-                tool = choices[0]
+        chosen = skill.canonical_element_id
+        if any(chosen in (None, m.element_id) for m in matches) and (
+            skill.source != "resume_self_reported" or chosen
+        ):
+            for tool in matches:
                 tools[tool.element_id] = tool.name
                 reports.setdefault(tool.element_id, set()).add(skill.possession)
                 sources.setdefault(tool.element_id, set()).add(skill.source)
-                continue
+            continue
         candidate = software_match(skill.name, snapshot.software_concepts)
         if candidate and candidate.status == "ambiguous":
             unresolved.append(candidate)
@@ -170,6 +170,8 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
     )
     names = {concept.element_id: concept.name for concept in snapshot.skill_concepts}
     names.update(tools)
+    shown = {key(row.name) for row in technical}
+    outside = [names[k] for k in reports if k not in observed and key(names[k]) not in shown]
     return GapAnalysis(
         technical=sorted(technical, key=lambda t: (t.basis == "unreported", t.priority.rank)),
         occupation_id=occupation_id,
@@ -180,6 +182,6 @@ def compare_skills(snapshot: Snapshot, occupation_id: str, profile: StudentProfi
         attribution=snapshot.attribution,
         comparisons=comparisons,
         unresolved=unresolved,
-        outside_evidence=[names[k] for k in reports if k not in observed],
+        outside_evidence=list(dict.fromkeys(outside)),
         suggested_goal_ids=suggest(comparisons, technical),
     )

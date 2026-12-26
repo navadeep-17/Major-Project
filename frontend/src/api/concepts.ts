@@ -1,3 +1,4 @@
+import { learn } from "../lib/ranking";
 import { BASE, JSON_POST } from "./base";
 
 export interface Concept {
@@ -5,6 +6,8 @@ export interface Concept {
   name: string;
   description: string | null;
   match: string;
+  /** False for a tool that counts in comparisons and plans but can't change the matches. */
+  used_in_ranking: boolean;
 }
 export interface ContextOption {
   key: string;
@@ -26,7 +29,9 @@ async function normalize(skills: string[], signal: AbortSignal) {
   const body = await response.json().catch(() => null);
   if (!response.ok || !Array.isArray(body?.mappings))
     throw new Error("Skill lookup is unavailable.");
-  return body.mappings as Mapping[];
+  const mappings: Mapping[] = body.mappings;
+  for (const { candidates } of mappings) learn(candidates);
+  return mappings;
 }
 
 /** Suggestions for one typed term. Matching a concept never says the student has the skill. */

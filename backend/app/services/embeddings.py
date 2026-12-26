@@ -1,6 +1,7 @@
 """The pinned local MiniLM encoder. The application never downloads it."""
 
 from functools import lru_cache
+from threading import Lock
 
 MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
 MODEL_REVISION = "c9745ed1d9f207416be6d2e6f8de32d1f16199bf"
@@ -11,9 +12,18 @@ class EmbeddingsUnavailable(Exception):
     """Missing, corrupt, incompatible or unavailable local embedding resources."""
 
 
+_loading = Lock()
+
+
 @lru_cache(maxsize=1)
-def local_encoder():
+def _encoder():
     return load_encoder(allow_download=False)
+
+
+def local_encoder():
+    """One shared encoder. The cache alone would load a copy for each early request."""
+    with _loading:
+        return _encoder()
 
 
 def load_encoder(*, allow_download=False):

@@ -8,7 +8,17 @@ from zipfile import ZipFile
 
 from backend.app.core.config import PROJECT_ROOT, get_settings
 from backend.app.repositories.catalogue import CatalogueRepository
-from backend.app.services.context_graph import DOC, FILE, GEN, TYPES, VERSION, WORK, canonical
+from backend.app.services.context_graph import (
+    CONTENT,
+    DOC,
+    FILE,
+    GEN,
+    TYPES,
+    VERSION,
+    WORK,
+    canonical,
+    unpack,
+)
 from backend.app.services.graph_service import graph_from_snapshot
 
 
@@ -148,7 +158,10 @@ def build(snapshot):
     base = graph_from_snapshot(snapshot)
     kinds = Counter(n["kind"] for n in nodes.values() if n["kind"] != "Occupation")
     data = dict(version=VERSION, nodes=nodes, rows=rows)
-    raw = gzip.compress(canonical(data), mtime=0)
+    content = canonical(data)
+    if sha256(content).hexdigest() != CONTENT:
+        raise SystemExit("The context graph differs from the recorded one. Do not serve it.")
+    raw = gzip.compress(content, mtime=0)
     report = dict(
         version=VERSION,
         sha256=sha256(raw).hexdigest(),
@@ -163,15 +176,14 @@ def build(snapshot):
             relationships=len(base.relationships) + sum(rel.values()),
         ),
     )
+    # The packed digest depends on the operating system. The content was checked above.
+    recorded = json.loads((DOC / "graph.json").read_bytes())
+    assert json.loads(json.dumps(report)) | {"sha256": recorded["sha256"]} == recorded
     WORK.mkdir(exist_ok=True, parents=True)
-    for path, blob in [
-        (FILE, raw),
-        (DOC / "graph.json", json.dumps(report, indent=2, sort_keys=True).encode() + b"\n"),
-    ]:
-        if path.exists():
-            assert path.read_bytes() == blob
-        else:
-            path.write_bytes(blob)
+    if FILE.exists():
+        unpack(FILE.read_bytes())
+    else:
+        FILE.write_bytes(raw)
     print(report["after"])
 
 

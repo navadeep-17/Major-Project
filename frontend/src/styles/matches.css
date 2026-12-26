@@ -218,8 +218,10 @@ mark {
   border-top: 1.5px solid var(--rule);
 }
 
+/* Text for screen readers is positioned, and would widen the page if it left this box. */
 .compare-scroll,
 .table-scroll {
+  position: relative;
   overflow-x: auto;
 }
 .compare {

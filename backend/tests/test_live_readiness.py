@@ -21,7 +21,8 @@ def test_lab_rejects_existing_database_and_remote_target(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         neo4j_lab.initialize()
     config.write_text(
-        "NEO4J_URI=bolt://outside.invalid\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD=" + "x" * 64
+        "NEO4J_URI=bolt://outside.invalid\nNEO4J_USERNAME=neo4j\nNEO4J_PASSWORD=" + "x" * 64,
+        encoding="utf-8",
     )
     monkeypatch.setattr(sys, "argv", ["lab", "import"])
     with pytest.raises(SystemExit) as caught:

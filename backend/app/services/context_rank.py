@@ -28,10 +28,14 @@ def strengths():
 
 
 def search(query):
+    if not any(ch.isalnum() for ch in query):
+        return []
     z = graph()
     keys = list(strengths())
     exact = [k for k in keys if label_key(query) == label_key(z["nodes"][k]["name"])]
-    literal = [k for k in keys if label_key(query) in label_key(z["nodes"][k]["name"])]
+    # From the start of a word, so "art" does not find "start".
+    typed = " " + label_key(query)
+    literal = [k for k in keys if typed in " " + label_key(z["nodes"][k]["name"])]
     if not exact:
         from backend.app.services.embeddings import EmbeddingsUnavailable, encode, local_encoder
 

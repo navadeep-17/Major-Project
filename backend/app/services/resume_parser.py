@@ -17,6 +17,20 @@ class InvalidDocument(Exception):
     pass
 
 
+def memory(process):
+    """Bytes held by the worker. On Windows a venv python.exe starts the real one as a child."""
+    total = process.memory_info().rss
+    if sys.platform == "win32":
+        import psutil
+
+        for child in process.children(recursive=True):
+            try:
+                total += child.memory_info().rss
+            except psutil.NoSuchProcess:
+                pass
+    return total
+
+
 def parse(data, kind):
     import psutil
 
@@ -42,7 +56,7 @@ def parse(data, kind):
                     if monotonic() > deadline:
                         raise InvalidDocument from None
                     try:
-                        rss = monitor.memory_info().rss
+                        rss = memory(monitor)
                     except psutil.NoSuchProcess:
                         # The worker can exit between the pipe timeout and RSS sampling.
                         # The process table can report that before waitpid does, so allow a
@@ -142,11 +156,15 @@ NEGATION = re.compile(
 
 # Common Symbol/Wingdings list markers. Keep separators inside skill lists.
 PDF_BULLETS = str.maketrans(dict.fromkeys("\uf0b7\uf0a7\uf0d8", "•"))
+# Zero-width marks, and icon-font glyphs that stand alone. A glyph inside a word is unreadable
+# text, so that line is still left out.
+INVISIBLE = re.compile("[\u200b\u2060\ufeff]|(?<!\\S)[\ue000-\uf8ff]+(?!\\S)")
 SOFT_WORD = re.compile(r"\w+(?:\u00ad+\w+)+")
 
 
 def review_line(raw, words):
-    line = " ".join(normalize("NFKC", raw).translate(PDF_BULLETS).split()).strip("•·▪*- ")
+    text = INVISIBLE.sub("", normalize("NFKC", raw).translate(PDF_BULLETS))
+    line = " ".join(text.split()).strip("•·▪*- ")
     if len(line) > 500:
         return ""
     if "\u00ad" in line:
@@ -178,6 +196,18 @@ def review_line(raw, words):
     return "" if any(category(ch).startswith("C") for ch in line) else line
 
 
+def pieces(raw):
+    """Split one very long list at its separators. A denial must stay with what it denies."""
+    if len(raw) <= 500 or NEGATION.search(raw) or CONTACT.search(raw):
+        return [raw]
+    rows = [""]
+    for part in re.split(r"(?<=[,;|•·])", raw):
+        if len(rows[-1]) + len(part) > 480:
+            rows.append("")
+        rows[-1] += part
+    return rows
+
+
 def proposals(text, concepts, software=None):
     from backend.app.services.software import PROSE_NAMES, mentions, software_match
 
@@ -197,7 +227,8 @@ def proposals(text, concepts, software=None):
         else None
     )
     attempts = 0
-    for number, raw in enumerate(text.splitlines(), 1):
+    numbered = ((n, part) for n, raw in enumerate(text.splitlines(), 1) for part in pieces(raw))
+    for number, raw in numbered:
         line = review_line(raw, words)
         if not line:
             continue

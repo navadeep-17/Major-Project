@@ -1,6 +1,7 @@
 import type { SavedItem } from "../../api/account";
 import { Disclosure } from "../../components/Disclosure";
 import { SourceNote } from "../../components/SourceNote";
+import { countedReasons } from "../../lib/connections";
 import { count } from "../../lib/text";
 import { careerLink, planLink } from "../../router";
 import { PlanRoute } from "../plan/PlanRoute";
@@ -102,16 +103,19 @@ function SavedPlan({
           </span>
         </p>
       )}
-      <div className="stack stack-sm">
-        <p>
-          <strong>
-            {item.completed} of {count(item.progress.length, "step")} completed
-          </strong>
-          {marked > 0 && `, ${count(marked, "goal")} reached`}
-        </p>
-        <progress aria-label="Steps completed" value={item.completed} max={item.progress.length} />
-        <p className="fine">This is your own record. It doesn’t certify a skill.</p>
-      </div>
+      {/* A plan made only of practice has no steps to count. */}
+      {item.progress.length > 0 && (
+        <div className="stack stack-sm">
+          <p>
+            <strong>
+              {item.completed} of {count(item.progress.length, "step")} completed
+            </strong>
+            {marked > 0 && `, ${count(marked, "goal")} reached`}
+          </p>
+          <progress aria-label="Steps completed" value={item.completed} max={item.progress.length} />
+          <p className="fine">This is your own record. It doesn’t certify a skill.</p>
+        </div>
+      )}
       <Disclosure title="Open the plan" open>
         <PlanRoute
           plan={item.payload}
@@ -134,7 +138,8 @@ function SavedPlan({
 
 function SavedMatch({ item }: { item: Extract<SavedItem, { kind: "recommendation" }> }) {
   const p = item.payload;
-  const reasons = p.reasons ?? [...(p.interest_alignment ?? []), ...(p.existing_preparation ?? [])];
+  const all = p.reasons ?? [...(p.interest_alignment ?? []), ...(p.existing_preparation ?? [])];
+  const reasons = p.basis ? countedReasons(all, p.basis.context) : all;
   return (
     <>
       <p>

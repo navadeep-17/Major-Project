@@ -3,11 +3,13 @@ import { findSkills, isExact, type Concept } from "../../api/concepts";
 import type { SkillPossession } from "../../api/types";
 import { Combobox, type Option } from "../../components/Combobox";
 import { Marker } from "../../components/Marker";
+import { unrankedNote } from "../../lib/ranking";
 import { nameKey, shortName } from "../../lib/text";
 import { findSkill, MAX_SKILLS } from "../../state/draft";
 import { useStore } from "../../state/store";
 
-type Staged = Pick<Concept, "name" | "description"> & { element_id?: string };
+type Staged = Pick<Concept, "name" | "description"> &
+  Partial<Pick<Concept, "element_id" | "used_in_ranking">>;
 
 /** Everyday phrasings for students who don't know what a "skill" is called. Each one runs the same
  *  lookup and confirmation as typing. */
@@ -38,8 +40,10 @@ export function SkillPicker({
   const [text, setText] = useState("");
   const [waiting, setWaiting] = useState<Staged | null>(staged);
   const [message, setMessage] = useState("");
-  const [answered, setAnswered] = useState<SkillPossession>("has_skill");
+  const [said, setSaid] = useState<Staged | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const lookup = useRef<AbortController | null>(null);
+  const typing = useRef(false);
   const confirm = useRef<HTMLButtonElement>(null);
   const full = draft.skills.length >= MAX_SKILLS;
   const existing = waiting
@@ -50,8 +54,14 @@ export function SkillPicker({
     if (staged) stage(null);
   }, [staged, stage]);
   useEffect(() => {
-    if (waiting) confirm.current?.focus();
+    // A press of the space bar while typing must never answer this question.
+    if (waiting && !typing.current) confirm.current?.focus();
+    typing.current = false;
   }, [waiting]);
+  useEffect(() => () => lookup.current?.abort(), []);
+  // What was just noted, for as long as it is still true.
+  const noted =
+    said && findSkill(draft.skills, { name: said.name, canonical_element_id: said.element_id });
 
   const loose = waiting ? shortName(waiting.name) : text.trim();
   useEffect(() => onLoose(loose), [loose, onLoose]);
@@ -62,10 +72,13 @@ export function SkillPicker({
       key: c.element_id,
       value: c,
       label: shortName(c.name),
-      detail:
-        shortName(c.name) === c.name
-          ? c.description
-          : `${c.name.replace(/ [A-Z0-9]+$/, "")}. ${c.description ?? ""}`,
+      detail: [
+        shortName(c.name) !== c.name && c.name.replace(/ [A-Z0-9]+$/, "") + ".",
+        c.description,
+        c.used_in_ranking === false && `(${unrankedNote})`,
+      ]
+        .filter(Boolean)
+        .join(" "),
     }));
     if (!found.some(isExact))
       options.push({
@@ -78,8 +91,28 @@ export function SkillPicker({
   }
 
   function choose(value: Staged) {
+    lookup.current?.abort();
     setWaiting(value);
     setMessage("");
+    setSaid(null);
+  }
+  /** Look up one of the everyday phrases. Typing, or another choice, cancels it. */
+  async function start(name: string) {
+    lookup.current?.abort();
+    const controller = new AbortController();
+    lookup.current = controller;
+    setMessage("Looking that up");
+    try {
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]);
+      const found = (await findSkills(name, signal)).find(isExact);
+      if (controller.signal.aborted) return;
+      if (!found) throw new Error("Not on the list");
+      typing.current = document.activeElement === input.current;
+      choose(found);
+    } catch {
+      if (!controller.signal.aborted)
+        setMessage("We can’t look that up right now. Try again in a moment.");
+    }
   }
   function answer(possession: SkillPossession) {
     if (!waiting) return;
@@ -90,20 +123,13 @@ export function SkillPicker({
       proficiency: "unknown",
       source: "self_reported",
     });
-    const label = shortName(waiting.name);
-    setMessage(
-      possession === "has_skill"
-        ? `${label} added to the skills you have.`
-        : possession === "unknown"
-          ? `${label} noted as not sure.`
-          : `${label} noted as not yet.`,
-    );
-    setAnswered(possession);
+    setSaid(waiting);
     setWaiting(null);
     setText("");
     input.current?.focus();
   }
 
+  const label = noted ? shortName(noted.name) : "";
   if (full)
     return <p>You’ve reached {MAX_SKILLS} skills. Remove one to add another.</p>;
   return (
@@ -117,9 +143,11 @@ export function SkillPicker({
         text={text}
         onText={(next) => {
           // Changing the words cancels an unanswered question about the earlier ones.
+          lookup.current?.abort();
           setText(next);
           setWaiting(null);
           setMessage("");
+          setSaid(null);
         }}
         search={search}
         onPick={choose}
@@ -131,7 +159,6 @@ export function SkillPicker({
             nameKey(o.value.name).endsWith(" " + typed)
           );
         }}
-        onRaw={(raw) => choose({ name: raw, description: null })}
         onPasteList={onPasteList}
       />
       {waiting && (
@@ -145,6 +172,7 @@ export function SkillPicker({
                 This isn’t matched to a listed skill, so it may not count towards matches.
               </p>
             )}
+            {waiting.used_in_ranking === false && <p className="quiet">{unrankedNote}</p>}
             {existing && (
               <p className="quiet">
                 Already on your list. Choosing again replaces your earlier answer.
@@ -176,9 +204,15 @@ export function SkillPicker({
           </div>
         </div>
       )}
-      <p role="status" className={message ? "added" : "sr-only"}>
-        {message && <Marker status={answered} />}
-        {message}
+      <p role="status" className={message || noted ? "added" : "sr-only"}>
+        {noted && <Marker status={noted.possession} />}
+        {!noted
+          ? message
+          : noted.possession === "has_skill"
+            ? `${label} added to the skills you have.`
+            : noted.possession === "unknown"
+              ? `${label} noted as not sure.`
+              : `${label} noted as not yet.`}
       </p>
       {!draft.skills.length && !waiting && (
         <div className="starters">
@@ -189,14 +223,7 @@ export function SkillPicker({
                 <button
                   type="button"
                   className="button small"
-                  onClick={async () => {
-                    try {
-                      const found = await findSkills(name, AbortSignal.timeout(30_000));
-                      choose(found.find(isExact) ?? { name, description: null });
-                    } catch {
-                      choose({ name, description: null });
-                    }
-                  }}
+                  onClick={() => void start(name)}
                 >
                   {phrase}
                 </button>

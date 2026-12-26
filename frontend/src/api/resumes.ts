@@ -1,3 +1,4 @@
+import { learn } from "../lib/ranking";
 import { BASE, PUBLIC_REQUEST } from "./base";
 import type { StudentSkill } from "./types";
 
@@ -12,6 +13,7 @@ export type Candidate = {
   element_id: string;
   name: string;
   description: string | null;
+  used_in_ranking: boolean;
 };
 export interface Row {
   field: Section | "skills";
@@ -73,6 +75,7 @@ export async function reviewResume(
         : "Local review unavailable. You can enter details manually.",
     );
   const review: Review = data;
+  learn([...review.vocabulary, ...review.skills.flatMap((s) => s.mapping.candidates)]);
   return [
     ...review.skills.map(({ line, mapping }): Row => ({
       field: "skills",

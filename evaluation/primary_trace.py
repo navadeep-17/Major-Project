@@ -14,7 +14,7 @@ from backend.app.core.config import get_settings
 from backend.app.repositories.catalogue import CatalogueRepository
 from backend.app.schemas.profiles import StudentProfile
 from backend.app.services.ranking.inspection import decompose
-from backend.app.services.ranking.skills import bundle, features, reviewed, score
+from backend.app.services.ranking.skills import bundle, features, published, reviewed, score
 from evaluation.cases import CASES, profile
 from ml.sk10.data import DOC
 from ml.sk10.model import FEATURES
@@ -121,13 +121,17 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = run()
     path = DOC / "trace.json"
+    if args.record and not published(result["checkpoint"]):
+        raise SystemExit("Only the published model may be recorded.")
     if args.record:
-        path.write_text(json.dumps(result, indent=1) + "\n")
+        path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     expected = json.loads(path.read_bytes())
-    stable = ("checkpoint", "profiles", "candidates", "rankings")
+    # A model trained on this computer has its own rankings. Its arithmetic must still hold.
+    ours = published(result["checkpoint"])
+    stable = ("profiles", "candidates", *(("checkpoint", "rankings") if ours else ()))
     if any(result[k] != expected[k] for k in stable):
         raise SystemExit("Deployed rankings differ from the published trace.")
-    summary = {k: result[k] for k in (*stable, "max_error")}
+    summary = {k: result[k] for k in (*stable, "checkpoint", "max_error")} | {"published": ours}
     e = result["example"]
     summary["example"] = {k: e[k] for k in ("title", "gcn", "gmf", "evidence", "score")}
     print(json.dumps(summary, indent=2))

@@ -22,7 +22,7 @@ from ml.sk4.study import inputs, load, metrics, write
 def pairs(m, d):
     keys = {v["name"]: k for k, v in graph()["nodes"].items() if v["kind"] == "DWA"}
     out = []
-    for line in (DOC / "protocol.md").read_text().splitlines()[-5:]:
+    for line in (DOC / "protocol.md").read_text(encoding="utf-8").splitlines()[-5:]:
         text, labels = line[3:].split(" — ")
         skills = [dict(name=n, possession="has_skill") for n in text.split(", ")]
         ids, excluded = features(StudentProfile(skills=skills), d["nodes"])

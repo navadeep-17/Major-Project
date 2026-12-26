@@ -33,6 +33,7 @@ class DirectOnly(HTTPRedirectHandler):
 
 
 def verify(row):
+    """True or False when the page answered, None when it could not be reached."""
     try:
         with build_opener(DirectOnly()).open(
             Request(row.url, headers=AGENT), timeout=25
@@ -53,9 +54,11 @@ def verify(row):
         return True
     except HTTPError as exc:
         exc.close()
+        return None if exc.code == 429 or exc.code >= 500 else False
+    except ValueError:
         return False
-    except (OSError, HTTPException, ValueError):
-        return False
+    except (OSError, HTTPException):
+        return None
 
 
 def ingest(source, target, snapshot):
@@ -69,14 +72,20 @@ def ingest(source, target, snapshot):
             raise ValueError(f"Invalid prerequisite chain for {key}") from exc
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(verify, catalogue.values()))
+    if all(result is None for result in results):
+        raise SystemExit("No page could be reached, so nothing was changed. Check the connection.")
     for row, valid in zip(catalogue.values(), results, strict=True):
+        if valid is None:
+            # An outage is not evidence about the page. Its last check still stands and still ages.
+            print("Not reached, last check kept:", row.id)
+            continue
         row.verified_at = utc_now() if valid else None
         if not valid:
             print("Unavailable:", row.id)
     with NamedTemporaryFile(dir=target.parent, delete=False) as temp:
         temp.write(RESOURCES.dump_json(list(catalogue.values()), indent=2) + b"\n")
     Path(temp.name).replace(target)
-    print(f"Verified {sum(results)} of {len(results)} resources")
+    print(f"Verified {results.count(True)} of {len(results)} resources")
     return all(results)
 
 

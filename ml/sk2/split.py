@@ -182,7 +182,7 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
 
     def write(name, data):
-        (WORK / name).write_text(json.dumps(data))
+        (WORK / name).write_text(json.dumps(data), encoding="utf-8", newline="\n")
 
     np.save(WORK / "mask.npy", mask)
     write("development.json", dict(graph=e["graph"], train=q["train"], validation=q["validation"]))
@@ -194,9 +194,9 @@ def main():
     path = DOC / "audit.json"
     text = json.dumps(report, indent=2) + "\n"
     if path.exists():
-        assert path.read_text() == text
+        assert path.read_text(encoding="utf-8") == text
     else:
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ const describe = (error: unknown) => {
   if (error instanceof DOMException && error.name === "TimeoutError")
     return "This is taking too long. Try again in a moment.";
   if (error instanceof TypeError)
-    return "The service can’t be reached. Check that it is running, then try again.";
+    return "We can’t reach the server right now. Try again in a moment.";
   return error instanceof Error && error.message
     ? error.message
     : "Something went wrong. Try again.";

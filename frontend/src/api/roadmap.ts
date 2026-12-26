@@ -44,6 +44,9 @@ export interface Roadmap {
   timing: "within_target" | "over_target" | "unknown";
 }
 
+/** The most goals the server takes for one plan. */
+export const MAX_GOALS = 35;
+
 export async function createPlan(
   data: Analysis,
   skills: StudentSkill[],
@@ -71,10 +74,13 @@ export async function createPlan(
       body: JSON.stringify(inputs),
     },
   );
-  const body = await res.json();
+  const body = await res.json().catch(() => null);
   if (!res.ok)
     throw new Error(
-      body?.detail?.message || "Check your preferences and try again.",
+      body?.detail?.message ||
+        (res.status === 422
+          ? "Check your hours, weeks and budget, then try again."
+          : "We can’t make a plan right now. Try again in a moment."),
     );
   if (
     body?.occupation_id !== data.occupation_id ||
@@ -88,6 +94,6 @@ export async function createPlan(
         !step.resource.verified_at,
     )
   )
-    throw new Error("Unexpected learning plan response.");
+    throw new Error("We got an answer we can’t read. Try again in a moment.");
   return { ...body, inputs };
 }

@@ -33,7 +33,7 @@ export function Combobox<T>({
   onPick: (value: T) => void;
   /** Enter picks this option straight away. Otherwise Enter moves into the list. */
   pickOnEnter?: (option: Option<T>) => boolean;
-  /** Enter with nothing to choose from, including when suggestions are unavailable. */
+  /** Enter after a search that found nothing. A search that failed is tried again instead. */
   onRaw?: (text: string) => void;
   onPasteList?: (text: string) => void;
   inputRef?: React.RefObject<HTMLInputElement | null>;
@@ -48,6 +48,7 @@ export function Combobox<T>({
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);
   const [state, setState] = useState<"idle" | "searching" | "ready" | "failed">("idle");
+  const [attempt, setAttempt] = useState(0);
   const enterWaiting = useRef(false);
   const latest = useRef(search);
   latest.current = search;
@@ -57,6 +58,8 @@ export function Combobox<T>({
   useEffect(() => {
     setOptions([]);
     setAt(-1);
+    // Enter answered the earlier words. More typing means the student isn't done.
+    enterWaiting.current = false;
     if (!query) {
       setState("idle");
       setOpen(false);
@@ -83,7 +86,7 @@ export function Combobox<T>({
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  }, [query, attempt]);
 
   useEffect(() => {
     list.current?.children[at]?.scrollIntoView({ block: "nearest" });
@@ -163,6 +166,7 @@ export function Combobox<T>({
               event.preventDefault();
               if (expanded && at >= 0) pick(options[at]);
               else if (state === "searching") enterWaiting.current = !!query;
+              else if (state === "failed") setAttempt((n) => n + 1);
               else enter(options);
             }
           }}
@@ -193,7 +197,7 @@ export function Combobox<T>({
               ? `${options.length} suggestions. Use the arrow keys to choose.`
               : "No suggestions"
             : state === "failed"
-              ? "Suggestions aren’t available right now. You can still add the exact name of a skill."
+              ? "Suggestions aren’t working right now. Type the full name, or press Enter to try again."
               : ""}
       </span>
     </div>

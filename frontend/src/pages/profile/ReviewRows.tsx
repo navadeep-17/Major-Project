@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Candidate } from "../../api/resumes";
 import { chosenSkill, type Row } from "../../api/resumes";
+import { unrankedNote } from "../../lib/ranking";
 import { nameKey, shortName } from "../../lib/text";
 import { findSkill, type SkillEntry } from "../../state/draft";
 import { useStore } from "../../state/store";
@@ -76,6 +77,7 @@ export function SkillReview({
             {chosen?.description && <p className="quiet">{chosen.description}</p>}
           </>
         )}
+        {chosen?.used_in_ranking === false && <p className="quiet">{unrankedNote}</p>}
         {existing && (
           <p className="conflict">
             {earlier[existing.possession]}{" "}

@@ -53,7 +53,7 @@ def corpus(client, tmp_path):
     )
 
     def run():
-        (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+        (tmp_path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         return evaluate(tmp_path, repo)
 
     return manifest, run
@@ -124,7 +124,7 @@ def test_approximation_is_only_an_option(corpus, tmp_path):
 def test_private_cli_failure_does_not_echo_input(tmp_path, monkeypatch, capsys):
     from evaluation.extraction import main
 
-    (tmp_path / "manifest.json").write_text('{"unexpected":"private-marker"}')
+    (tmp_path / "manifest.json").write_text('{"unexpected":"private-marker"}', encoding="utf-8")
     monkeypatch.setattr(
         "sys.argv",
         ["extraction", "--folder", str(tmp_path), "--output", "evaluation/results/unused"],

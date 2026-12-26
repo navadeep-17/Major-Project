@@ -2,7 +2,16 @@
 const { execFileSync } = require("node:child_process");
 const assert = require("node:assert/strict");
 const { join } = require("node:path");
-const { run, url, fits, skillBox, suggestions, addContext } = require("./helpers.cjs");
+const {
+  python,
+  run,
+  url,
+  fits,
+  skillBox,
+  suggestions,
+  addSkill,
+  addContext,
+} = require("./helpers.cjs");
 
 const root = join(__dirname, "../..");
 const lines = [
@@ -69,7 +78,7 @@ run(async (browser) => {
     mimeType:
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     buffer: execFileSync(
-      join(root, ".venv/bin/python"),
+      python,
       [
         "-c",
         "import json,sys;from backend.tests.test_resumes import docx;sys.stdout.buffer.write(docx(json.loads(sys.argv[1])))",
@@ -203,6 +212,37 @@ run(async (browser) => {
   await page.getByRole("heading", { name: "Similar careers" }).waitFor();
   await page.getByText(/This describes groups of US jobs/).waitFor();
   await fits(page, "career");
+
+  // A tool the ranking doesn't have can still be added, and the page says what it does.
+  await page.goto(url("#profile"));
+  await page.reload();
+  const note = "doesn’t change your matches yet";
+  await skillBox(page).fill("MySQL");
+  await suggestions(page).filter({ hasText: note }).first().click();
+  await page.locator(".confirm-skill").getByText(note).waitFor();
+  await page.locator(".confirm-skill").getByRole("button", { name: "I have this" }).click();
+  await page.getByRole("button", { name: "See my matches" }).click();
+  await page.getByRole("heading", { name: "Add another skill to get matches" }).waitFor();
+  await page.goto(url("#career/15-1242.00/skills"));
+  await page.getByText("Tools people use in this work").click();
+  await page.locator(".tools li[data-status=has_skill]").filter({ hasText: "MySQL" }).waitFor();
+
+  // A subject that added nothing to a match isn't given as a reason for it.
+  await page.goto(url("#profile"));
+  await addSkill(page, "Programming");
+  await addContext(page, "field", "Biology");
+  const last = ranked();
+  await page.getByRole("button", { name: "See my matches" }).click();
+  const unused = (await (await last).json()).suggestions.filter(
+    (s) => !s.basis.context && s.reasons.some((r) => r.input_field === "field"),
+  );
+  assert(unused.length);
+  await page.locator(".left-out").getByText("MySQL counts when you compare careers").waitFor();
+  for (const { occupation } of unused) {
+    await page.goto(url("#results/" + occupation.occupation_id));
+    await page.locator(".match-detail").getByRole("heading", { name: occupation.title }).waitFor();
+    assert.equal(await page.locator(".context-links").count(), 0);
+  }
   assert.deepEqual(errors, []);
   console.log(
     "confirmed software, eight exact scores, calculation, comparison, roadmap and context passed",

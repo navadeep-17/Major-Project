@@ -46,7 +46,7 @@ export function EvidenceSearch({ occupationId }: { occupationId: string }) {
       if (!controller.signal.aborted)
         setError(
           issue instanceof TypeError
-            ? "The evidence service can’t be reached."
+            ? "We can’t reach the source text right now."
             : issue instanceof Error
               ? issue.message
               : "Source passages aren’t available.",
@@ -60,7 +60,7 @@ export function EvidenceSearch({ occupationId }: { occupationId: string }) {
       className="stack evidence"
       onSubmit={(event) => {
         event.preventDefault();
-        void lookup();
+        if (!loading) void lookup();
       }}
     >
       <div className="evidence-form">
@@ -92,7 +92,7 @@ export function EvidenceSearch({ occupationId }: { occupationId: string }) {
             }}
           />
         </label>
-        <button className="button" type="submit" disabled={loading}>
+        <button className="button" type="submit" aria-disabled={loading}>
           Find passages
         </button>
       </div>

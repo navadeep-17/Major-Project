@@ -6,8 +6,8 @@ from ml.skills.data import DOC
 
 
 def main():
-    runs = json.loads((DOC / "lock.json").read_text())["runs"]
-    results = json.loads((DOC / "results.json").read_text())["summary"]
+    runs = json.loads((DOC / "lock.json").read_text(encoding="utf-8"))["runs"]
+    results = json.loads((DOC / "results.json").read_text(encoding="utf-8"))["summary"]
     arms = ["gcn", "gmf", "joint", "free", "randomized"]
     colors = dict(zip(arms, ["#14529c", "#993969", "#00765a", "#6b6474", "#996320"], strict=True))
     svg = [
@@ -69,7 +69,9 @@ def main():
         label(852, y + 5, f"{v:.5f}")
     label(150, 763, "0")
     label(690, 763, "0.06")
-    (DOC / "comparison.svg").write_text("\n".join(svg + ["</g></svg>"]) + "\n")
+    (DOC / "comparison.svg").write_text(
+        "\n".join(svg + ["</g></svg>"]) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":

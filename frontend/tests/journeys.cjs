@@ -7,6 +7,7 @@ const {
   run,
   url,
   fits,
+  hold,
   skillBox,
   suggestions,
   addSkill,
@@ -119,18 +120,23 @@ run(async (browser) => {
       assert.equal(await page.locator(".tally dd").count(), 3);
       await page.getByText(/not\s+counted as missing/).waitFor();
       await fits(page, "skill comparison");
+      // A "not yet" here moves the keyboard to the next skill and leaves the matches alone.
+      await page.getByRole("button", { name: "Not yet" }).first().click();
+      await page.locator(".tally [data-status=does_not_have_skill] dd", { hasText: /^1$/ }).waitFor();
+      await page.locator(".standing .answers button:focus").waitFor();
       await page.locator(".career-head .back").click();
       await page.locator(".match-list > li").first().waitFor();
-      // Two careers side by side.
+      // Three careers side by side, the most a student can pick.
       const boxes = page.locator(".compare-check input");
       await boxes.nth(0).check();
       await boxes.nth(1).check();
+      await boxes.nth(2).check();
       // The floating bar must not cover the last link in the open match.
       await page
         .getByRole("link", { name: "See the calculation behind this match" })
         .click({ trial: true });
       await page.getByRole("link", { name: "Compare them" }).click();
-      await page.locator("table.compare thead a").nth(1).waitFor();
+      await page.locator("table.compare thead a").nth(2).waitFor();
       await fits(page, "side by side");
       await page.locator(".back").click();
     }
@@ -150,7 +156,21 @@ run(async (browser) => {
   await page.goto(url());
   await page.reload();
   await page.goto(url("#profile"));
+  // A slow lookup never opens a question, or takes the keyboard, while the student types.
+  const lookups = "**/skills/normalize*";
+  const found = await hold(page, lookups);
+  await page.getByRole("button", { name: "I code" }).click();
+  await skillBox(page).pressSequentially("public");
+  found();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator(".confirm-skill").count(), 0);
+  assert(await skillBox(page).evaluate((el) => el === document.activeElement));
+  // A lookup that failed says so, and doesn't claim the skill is unknown.
+  await page.route(lookups, (route) => route.abort());
   await skillBox(page).fill("Writing");
+  await page.getByText("Suggestions aren’t working right now").waitFor();
+  await page.unroute(lookups);
+  await skillBox(page).press("Enter");
   await suggestions(page).first().click();
   await page.locator(".confirm-skill").waitFor();
   assert.equal(await page.locator("[data-skill]").count(), 0);
@@ -173,6 +193,19 @@ run(async (browser) => {
   await skillBox(page).press("Enter");
   await page.locator(".confirm-skill button:focus").press("Enter");
   await page.locator("[data-group=has_skill] [data-skill=Mathematics]").waitFor();
+  // Opening another page while the answers are checked is respected.
+  const checked = await hold(page, "**/profiles/validate");
+  const ranking = page.waitForResponse("**/recommendations/skills");
+  await page.getByRole("button", { name: "See my matches" }).click();
+  await page.getByRole("link", { name: "Careers", exact: true }).click();
+  checked();
+  await ranking;
+  assert(page.url().endsWith("#career"));
+  // The next page of careers starts at its top.
+  await page.getByText("Next", { exact: true }).click();
+  await page.locator("main:focus").waitFor();
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.goto(url("#profile"));
   // Words typed but never added are pointed out once.
   await skillBox(page).fill("Photography");
   await page.getByRole("button", { name: "See my matches" }).click();
@@ -193,6 +226,12 @@ run(async (browser) => {
   await page.unroute("**/recommendations/skills");
   await page.getByRole("button", { name: "Try again" }).click();
   await page.locator(".match-list > li").first().waitFor();
+  // An interest that is one of O*NET's own changes the order, so the old list is hidden.
+  await page.goto(url("#profile"));
+  await openNotes(page, "Interests and goals");
+  await page.locator("[name=interests]").fill("Artistic");
+  await page.getByRole("link", { name: "Matches", exact: true }).click();
+  await page.getByRole("heading", { name: "Your profile has changed" }).waitFor();
   assert.deepEqual(errors, []);
   console.log("confirmation, keyboard, validation and recovery passed");
 });

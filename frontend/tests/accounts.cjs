@@ -1,7 +1,15 @@
-// Run against isolated loopback servers with a disposable PROFILE_DB_PATH. See docs/accounts.md.
+// Run against isolated loopback servers with a disposable PROFILE_DB_PATH, as local.py does.
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
-const { run, url, fits, addSkill, openNotes, findMatches } = require("./helpers.cjs");
+const {
+  run,
+  url,
+  fits,
+  skillBox,
+  addSkill,
+  openNotes,
+  findMatches,
+} = require("./helpers.cjs");
 
 run(async (browser) => {
   const context = await browser.newContext({
@@ -32,16 +40,34 @@ run(async (browser) => {
       .waitFor();
   };
 
-  // Signing in on one tab reaches the other.
+  const plan = async (goal) => {
+    // Any one goal is enough for a plan.
+    await page.locator(".goal-list").first().waitFor();
+    for (const box of await page.locator(".goals input:checked").all())
+      await box.uncheck();
+    await page
+      .locator(".goals label:visible")
+      .filter({ hasText: goal })
+      .first()
+      .getByRole("checkbox")
+      .check();
+    await button("Create my roadmap").click();
+    await save("Save roadmap");
+  };
+
+  // Signing in on one tab reaches the other, and costs it none of its work.
   await go("dashboard");
   const other = await context.newPage();
-  await other.goto(url("#dashboard"));
+  await other.goto(url("#profile"));
+  await addSkill(other, "Writing");
   const signedOut = other.getByRole("button", {
     name: "Create a student account",
   });
-  await signedOut.waitFor();
   await button("Create a student account").click();
   await login("Create account");
+  await other.getByRole("link", { name: /Turn on saving to save my profile/ }).waitFor();
+  assert.equal(await other.locator("[data-skill=Writing]").count(), 1);
+  await other.goto(url("#dashboard"));
   await other.getByRole("heading", { name: username }).waitFor();
 
   // An account alone stores nothing about the student. Saving is a separate choice.
@@ -58,24 +84,28 @@ run(async (browser) => {
   await addSkill(page, "Writing", "Not yet");
   await addSkill(page, "Active Listening");
   await save("Save my profile");
+  // The message is about what was saved, not what has changed since.
+  await page.locator("[name=goals]").fill("run a farm");
+  assert.equal(await page.getByText("Saved to your account.").count(), 0);
+  await save("Save my profile");
   await findMatches(page);
   await save("Save this match");
   await save("Bookmark career");
   await page.getByRole("link", { name: "Plan learning" }).click();
-  // Any one goal is enough for a plan.
-  await page.locator(".goal-list").first().waitFor();
-  for (const box of await page.locator(".goals input:checked").all())
-    await box.uncheck();
-  await page
-    .locator(".goals label:visible")
-    .filter({ hasText: "Writing" })
-    .getByRole("checkbox")
-    .check();
-  await button("Create my roadmap").click();
-  await save("Save roadmap");
+  await plan("Writing");
+  // A plan made only of practice has no steps to count. It is still there after a look elsewhere.
+  await go("learning-plan/27-3043.00");
+  await page.getByText("Skills that matter less here").click();
+  await plan("Repairing");
+  await go("profile");
+  await skillBox(page).waitFor();
+  await go("learning-plan/27-3043.00");
+  await page.locator("#plan-title").waitFor();
   console.log("saved profile, match, bookmark and plan");
 
   await go("dashboard");
+  await wait(/steps? completed/);
+  assert.equal(await page.getByText("0 of 0").count(), 0);
   await page.getByText("What linked you to this career").click();
   await wait(/Catalogue generation/);
   await button("Remove bookmark").waitFor();
@@ -112,6 +142,7 @@ run(async (browser) => {
     .filter({ hasText: "Interests" })
     .getByText("agriculture", { exact: true })
     .waitFor();
+  await page.clock.install();
   await button("Sign out").click();
   await signedOut.waitFor();
   await other.close();
@@ -120,6 +151,60 @@ run(async (browser) => {
   await wait(/1 goal reached/);
   await wait("Your rating of this plan: 4 out of 5");
   console.log("verified progress, profile edit, feedback and responsive layout");
+
+  // A session that ends keeps the student's work and says so.
+  await button("View and edit profile").click();
+  await addSkill(page, "Speaking");
+  await context.clearCookies();
+  await button("Save my profile").click();
+  await wait(/Your answers are still here/);
+  assert.equal(await page.locator("[data-skill=Speaking]").count(), 1);
+  // Half an hour away hides everything from the account until the same student is back.
+  await page.clock.fastForward("31:00");
+  await wait(/We hid your answers/);
+  assert.equal(await page.locator("[data-skill]").count(), 0);
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await login("Sign in");
+  await wait(done);
+  await go("profile");
+  await page.locator("[data-skill=Speaking]").waitFor();
+  // Work goes on for longer than that without an account request.
+  for (let i = 0; i < 4; i++) {
+    await page.clock.fastForward("10:00");
+    await skillBox(page).press("End");
+  }
+  assert.equal(await page.locator("[data-skill=Speaking]").count(), 1);
+  // A full list says so, and the comparison still works.
+  await page.route(
+    "**/account/dashboard",
+    async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      const [skill] = json.profile.skills;
+      json.profile.skills = Array.from({ length: 50 }, (_, i) => ({
+        ...skill,
+        name: "Note " + i,
+        canonical_element_id: null,
+      }));
+      await route.fulfill({ response, json });
+    },
+    { times: 1 },
+  );
+  await go("dashboard");
+  await button("View and edit profile").click();
+  await go("career/27-3043.00/skills");
+  await button("I have this").click();
+  await wait(/Your list is full at 50 skills/);
+  assert.equal(await page.locator(".tally").count(), 1);
+  // No answer about the account isn't the same as being signed out.
+  await page.route("**/account/session", (route) => route.abort());
+  await go("dashboard");
+  await page.reload();
+  await page.getByRole("heading", { name: "We can’t reach your account" }).waitFor();
+  await page.unroute("**/account/session");
+  await button("Try again").click();
+  await page.getByRole("heading", { name: username }).waitFor();
+  console.log("ended session, half an hour away, full list and unreachable account passed");
 
   await page.getByText("Privacy and deletion").click();
   await button("Withdraw and delete feedback").click();

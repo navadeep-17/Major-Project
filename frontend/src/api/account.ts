@@ -11,6 +11,8 @@ export interface Session {
 }
 
 type Trace = {
+  input_field?: string;
+  value?: number | null;
   input_text: string;
   fact_text?: string;
   node_name?: string;
@@ -51,6 +53,7 @@ export type SavedItem = Saved &
           seed?: number;
           source: OccupationSource;
           reasons?: Trace[];
+          basis?: { context: number };
           interest_alignment: Trace[];
           existing_preparation: Trace[];
         };
@@ -76,6 +79,16 @@ export class AccountError extends Error {
     super(message);
   }
 }
+/** What to tell the student when an account request fails. */
+export const accountMessage = (e: unknown) =>
+  e instanceof TypeError
+    ? "We can’t reach your account right now. Try again in a moment."
+    : e instanceof DOMException
+      ? "This is taking too long. Try again in a moment."
+      : e instanceof Error
+        ? e.message
+        : "That didn’t work. Try again.";
+
 export async function account<T = unknown>(
   path: string,
   session: Session | null,

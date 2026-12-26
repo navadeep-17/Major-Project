@@ -1,13 +1,13 @@
-// Run against the local build and disposable backend started by local.sh.
+// Run against the local build and disposable backend started by local.py.
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { join } = require("node:path");
-const { run, url, fits, addSkill, openNotes } = require("./helpers.cjs");
+const { python, run, url, fits, addSkill, openNotes } = require("./helpers.cjs");
 
 const root = join(__dirname, "../..");
 const docs = JSON.parse(
   execFileSync(
-    join(root, ".venv/bin/python"),
+    python,
     [
       "-c",
       `

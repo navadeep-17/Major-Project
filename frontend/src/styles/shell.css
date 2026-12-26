@@ -182,7 +182,7 @@ main {
     font-size: var(--text-sm);
   }
 }
-@media (max-width: 25rem) {
+@media (max-width: 27.5rem) {
   .site-header ul {
     padding-inline: 0.15rem;
   }
@@ -190,4 +190,8 @@ main {
     padding-inline: 0.3rem;
     font-size: clamp(0.75rem, 3.55vw, 0.84rem);
   }
+}
+.session-ended {
+  width: min(100% - 2 * var(--gutter), var(--page));
+  margin: var(--s4) auto 0;
 }

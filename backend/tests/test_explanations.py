@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.core.config import Settings
 from backend.app.main import create_app
-from backend.app.services import gemini, retrieval
+from backend.app.services import explanations, gemini, retrieval
 from backend.app.services.evidence_corpus import ingest, passage_facts
 from backend.tests import test_recommendations
 from backend.tests.test_careers import publish
@@ -213,7 +213,6 @@ def test_sdk_failures(settings, monkeypatch, failure, code):
 
 
 def test_missing_support_never_sent(client, tmp_path, monkeypatch):
-    from backend.app.services import explanations
 
     index(client, tmp_path, monkeypatch)
     monkeypatch.setattr(explanations, "passage_facts", lambda *_: [])
@@ -375,7 +374,7 @@ def task(uid, core, *activities):
     return CareerTask(fact, None, core, frozenset(activities))
 
 
-def test_task_choice_uses_exact_links_then_wording_then_core_order():
+def test_task_choice_uses_exact_links_then_wording_then_core_order(monkeypatch):
     from types import SimpleNamespace
 
     from backend.app.services.explanations import Item, choose_tasks
@@ -392,6 +391,9 @@ def test_task_choice_uses_exact_links_then_wording_then_core_order():
     rows = choose_tasks(tasks, [match], ranking)
     assert [r.fact.element_id for r in rows] == ["3", "2", "1", "4"]
     assert rows[0].link == "Fixture activity" and rows[1].inputs == ("Writing",)
+    # Task 4 is closer to Writing, so the sentence may only compare core tasks.
+    monkeypatch.setattr(explanations, "cite", lambda item, text, section: text)
+    assert "Among this career's core tasks" in explanations.task_claim(rows[1])
     # The unlinked and unmatched task says nothing about the student.
     assert not rows[2].link and not rows[2].inputs
     general = Item(match.fact, None, SimpleNamespace(node_kind="Activity", element_id="4.A.1.b"))

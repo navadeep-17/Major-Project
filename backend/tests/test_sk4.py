@@ -92,3 +92,18 @@ def test_public_decision_and_integrity():
     assert z["full"]["SK3"]["delta"]["interval"][5][0] > 0
     assert z["masked"]["mean"][2] >= -0.03
     assert sum(r["passed"] for r in z["pairs"]) >= 3
+
+
+def test_context_search_needs_a_letter_and_starts_at_a_word(monkeypatch):
+    from backend.app.services import context_rank, embeddings
+
+    def missing():
+        raise embeddings.EmbeddingsUnavailable
+
+    names = {"a": "Fine Arts", "b": "Start vehicles or material-moving equipment."}
+    nodes = {k: {"kind": "DWA", "name": name} for k, name in names.items()}
+    monkeypatch.setattr(context_rank, "graph", lambda: {"nodes": nodes})
+    monkeypatch.setattr(context_rank, "strengths", lambda: nodes)
+    monkeypatch.setattr(embeddings, "local_encoder", missing)
+    assert [r["key"] for r in context_rank.search("art")] == ["a"]
+    assert context_rank.search("-") == context_rank.search(" , ") == []

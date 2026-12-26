@@ -16,6 +16,8 @@ class SkillCandidate(Schema):
     element_id: str
     name: str
     description: str | None
+    # False for a tool that comparisons know but the trained ranker does not.
+    used_in_ranking: bool = True
     match: Literal[
         "exact_name", "reviewed_alias", "completion", "semantic", "token_overlap", "text_similarity"
     ]

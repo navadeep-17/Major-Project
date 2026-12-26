@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Icon } from "./components/Icon";
+import { PageGuard } from "./components/PageGuard";
+import { SessionEnded } from "./components/SessionEnded";
 import { AccountPage } from "./pages/account/AccountPage";
 import { BrowsePage } from "./pages/career/BrowsePage";
 import { CareerPage } from "./pages/career/CareerPage";
@@ -74,7 +76,7 @@ export default function App() {
   const first = useRef(true);
   const section = route.page === "compare" ? "results" : route.page;
   useEffect(() => {
-    const title = titles[route.page] ?? "Page not found";
+    const title = Object.hasOwn(titles, route.page) ? titles[route.page] : "Page not found";
     document.title = route.page === "home" ? title : `${title} | Career Compass`;
     if (first.current) {
       first.current = false;
@@ -85,7 +87,12 @@ export default function App() {
     if (!main.current?.contains(document.activeElement))
       main.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [route.page, route.page === "results" ? "" : route.parts[0]]);
+  }, [
+    route.page,
+    route.page === "results" ? "" : route.parts[0],
+    // The next page of careers starts at its top too.
+    route.page === "career" && !route.parts[0] ? (route.query.get("page") ?? "1") : "",
+  ]);
 
   return (
     <>
@@ -122,7 +129,10 @@ export default function App() {
         </div>
       </header>
       <main id="main-content" ref={main} tabIndex={-1}>
-        <Page route={route} />
+        <SessionEnded />
+        <PageGuard at={route.page + "/" + route.parts.join("/") + "?" + route.query}>
+          <Page route={route} />
+        </PageGuard>
       </main>
       <footer className="site-footer">
         <div>

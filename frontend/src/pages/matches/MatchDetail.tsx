@@ -7,7 +7,7 @@ import { EvidenceSearch } from "../../components/EvidenceSearch";
 import { Explanation } from "../../components/Explanation";
 import { Marker } from "../../components/Marker";
 import { Save } from "../../components/Save";
-import { contextReasons, skillReasons } from "../../lib/connections";
+import { contextReasons, countedReasons, skillReasons } from "../../lib/connections";
 import { count, importanceWord, nameKey, preparationLine, shortName } from "../../lib/text";
 import { careerLink, planLink } from "../../router";
 import { AccountContext } from "../../state/account";
@@ -39,6 +39,7 @@ export function MatchDetail({
   const strength = (r: Reason) =>
     r.value === null ? "Tool used in this work" : `${importanceWord(r.value)} here`;
   const context = contextReasons(match);
+  const records = countedReasons(match.reasons, match.basis.context);
   const request = { profile, generation: data.generation, strategy: data.strategy };
   return (
     <article className="stack" aria-labelledby="match-title">
@@ -142,10 +143,10 @@ export function MatchDetail({
         <Disclosure title="Read why this career came up">
           <Explanation {...request} occupationId={code} />
         </Disclosure>
-        <Disclosure title="Check the source records" note={count(match.reasons.length, "record")}>
-          {match.reasons.length ? (
+        <Disclosure title="Check the source records" note={count(records.length, "record")}>
+          {records.length ? (
             <ul className="records">
-              {match.reasons.map((r) => (
+              {records.map((r) => (
                 <li key={r.node_uid + r.input_field}>
                   <strong>{r.node_name}</strong>
                   <span className="quiet">

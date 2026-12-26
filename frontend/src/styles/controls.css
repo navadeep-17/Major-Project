@@ -14,14 +14,14 @@
   text-align: center;
   text-decoration: none;
 }
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--platform);
 }
 .button.primary {
   background: var(--ink);
   color: var(--paper);
 }
-.button.primary:hover:not(:disabled) {
+.button.primary:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--ink-soft);
 }
 .button.small {
@@ -34,7 +34,7 @@
   border-color: var(--alert);
   color: var(--alert);
 }
-.button:disabled {
+.button:is(:disabled, [aria-disabled="true"]) {
   border-color: var(--rule);
   background: var(--platform);
   color: var(--slate);

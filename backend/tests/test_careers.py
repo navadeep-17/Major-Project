@@ -19,7 +19,9 @@ def digest(value):
 
 @pytest.fixture
 def records():
-    tables = json.loads((Path(__file__).parent / "fixtures/onet31_synthetic.json").read_text())
+    tables = json.loads(
+        (Path(__file__).parent / "fixtures/onet31_synthetic.json").read_text(encoding="utf-8")
+    )
     source = {
         "publisher": "USDOL/ETA",
         "release": "31.0",
@@ -65,7 +67,8 @@ def publish(root, records, change_manifest=None):
                 "generation": generation,
                 "manifest_sha256": generation,
             }
-        )
+        ),
+        encoding="utf-8",
     )
     return folder
 
@@ -173,11 +176,11 @@ def test_corrupt_catalogue_is_a_clear_503(tmp_path, records, damage):
 
     folder = publish(tmp_path, records, change)
     if damage == "pointer":
-        (tmp_path / "CURRENT.json").write_text("[]")
+        (tmp_path / "CURRENT.json").write_text("[]", encoding="utf-8")
     if damage == "traversal":
-        (tmp_path / "CURRENT.json").write_text('{"generation":"../outside"}')
+        (tmp_path / "CURRENT.json").write_text('{"generation":"../outside"}', encoding="utf-8")
     if damage == "manifest":
-        (folder / "manifest.json").write_text("{}")
+        (folder / "manifest.json").write_text("{}", encoding="utf-8")
     if damage == "checksum":
         catalogue = folder / "catalogue.jsonl"
         catalogue.write_bytes(

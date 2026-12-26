@@ -13,6 +13,10 @@ export class ApiError extends Error {
     super(message);
     this.name = "ApiError";
   }
+  /** Only the server's own list of fields means the student has something to change. */
+  get title() {
+    return this.fields.length ? "Your profile needs a small fix" : "We couldn’t check your answers";
+  }
 }
 
 /** The validator writes for developers. The common cases get a student's version. */

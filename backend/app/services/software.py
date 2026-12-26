@@ -38,7 +38,8 @@ def identifier(node):
 def software_match(term, lookup):
     items = lookup.get(key(term))
     if items:
-        match = map_skill(items[0].name, items)
+        # O*NET files some products under two categories. They share a name, so either one will do.
+        match = map_skill(items[0].name, items[:1])
         return match.model_copy(update={"input": term})
     if label_key(term) == "java":
         choices = lookup.get("oracle java", []) + lookup.get("sun microsystems java", [])

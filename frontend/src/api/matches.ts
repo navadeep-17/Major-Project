@@ -47,6 +47,8 @@ export interface Matches {
   method: string;
   generation: string;
   checkpoint: string;
+  /** False when this computer trained its own copy of the published recipe. */
+  published?: boolean;
   candidates: number;
   encoded: string[];
   excluded: string[];

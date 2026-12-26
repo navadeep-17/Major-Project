@@ -103,7 +103,9 @@ def test_only_implemented_routes_registered(client):
 
 
 def test_normalization_and_honest_response(client):
-    payload = json.loads((PROJECT_ROOT / "data/demo/profile.example.json").read_text())
+    payload = json.loads(
+        (PROJECT_ROOT / "data/demo/profile.example.json").read_text(encoding="utf-8")
+    )
     payload["education"]["field_of_study"] = "  Environmental    studies  "
     payload["skills"] *= 2
     response = client.post("/profiles/validate", json=payload)
