@@ -78,6 +78,7 @@ More detail is in [Data and model files](docs/data.md#model).
 | --- | --- |
 | PowerShell will not run `Activate.ps1` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then try again. In Command Prompt, use `.venv\Scripts\activate.bat` |
 | `restore_model` stops and says this processor rounds differently | Add `--local` |
+| `restore_model` was interrupted | Run it again. If it says the downloaded file is damaged, delete that file first |
 | Careers cannot be ranked | The model step has not finished. Run it again |
 | "maths" does not find Mathematics | Run `python -m scripts.fetch_encoder` |
 | A port is already in use | Close the other program using port 5173 or 8000 |
@@ -120,6 +121,7 @@ The test asks how well the ranker finds O\*NET's published related careers for 3
 
 **What this does not show**
 
+- This is not a strict cold-start test. The 322 careers had no training labels, but their O\*NET links were in the graph the model learned from.
 - No student has judged these lists. The score is not a prediction of success, suitability or eligibility.
 - In CC-SK10, the GCN adds nothing measurable beyond GMF.
 - A newer model, CC-SK11, scored higher overall on development careers but failed two rules fixed beforehand, so it was [not adopted](docs/history.md#cc-sk11).

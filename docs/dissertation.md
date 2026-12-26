@@ -4,10 +4,17 @@
 
 Can a jointly trained GCN and GMF ranker over an occupational knowledge graph suggest related careers to a student who has no interaction history, and does each part of the method contribute?
 
+## Objectives
+
+1. Rank careers for a student with no interaction history, from confirmed skills and interests only.
+2. Train a GCN and a GMF together over an O*NET knowledge graph and measure what each adds.
+3. Explain every suggestion with cited source rows, without letting a language model change the ranking.
+4. Show where a student's skills meet a career's, keep "unknown" apart from "missing", and suggest what to learn next.
+
 ## Contribution
 
 1. A student encoder over confirmed skills and context, in place of the user identities in the [base paper](methodology.md#relation-to-the-base-paper).
-2. Occupation factors generated from the graph, so an occupation without a training label can still be ranked.
+2. Occupation factors generated from the graph, so an occupation without a training label can still be ranked. This is not a strict cold start, because its graph links were seen.
 3. Graded training on published occupational relatedness. This replaced a target that overlap counting alone could solve.
 4. Explanations in which every sentence quotes a source row, kept separate from ranking.
 
@@ -28,10 +35,13 @@ Say "retrieval of documented related occupations". Do not say accuracy, suitabil
 
 ## Limits to state
 
+- The base paper is adapted, not reproduced. The paper uses student interactions, which this project does not have.
+- The test is not a strict cold start. The test occupations had no labels in training, but the graph and the score standardisation included them.
 - Labels and inputs come from the same publisher and partly overlap in origin.
 - Earlier, rejected models trained on the final test occupations and shaped the general design.
 - O*NET describes US work. Education and licensing differ in India.
 - Profiles with only one or two general skills give weak lists. [Failure cases](evaluation.md#where-it-still-fails).
+- Text by Gemini is checked word by word against its sources. That cannot prove a sentence is true, and no live answer has been measured.
 - The model does not separate what a student has from what they want. A [study that tried](history.md#cc-sk11) gained overall on development but failed two of its fixed rules, so it was not adopted.
 - The questionnaire (SCIBS) work is separate. Its sealed partition was not opened.
 

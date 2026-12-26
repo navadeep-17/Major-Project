@@ -406,3 +406,33 @@ def test_very_long_list_and_invisible_marks_are_read():
     marked = "Skills\n\u200bSkill 1, Sk\u200bill 2\n\uf095 Skill 3"
     rows = resume_parser.proposals(marked, concepts)["skills"]
     assert [r["mapping"].input for r in rows] == ["Skill 1", "Skill 2", "Skill 3"]
+
+
+def test_unranked_tools_are_marked_like_typed_ones(monkeypatch):
+    """MySQL from a résumé needs the same note as MySQL typed by hand."""
+    from types import SimpleNamespace
+
+    from backend.app.routes.resumes import flag
+    from backend.app.services import concept_review
+    from backend.app.services.ranking import ModelUnavailable
+
+    lookup = {n.lower(): [SkillConcept(n, n, "fixture")] for n in ("MySQL", "Python")}
+    found = resume_parser.proposals("Skills: MySQL, Python", [], lookup)["skills"]
+    mappings = [row["mapping"] for row in found]
+    snapshot = SimpleNamespace(generation="fixture")
+
+    def missing(_):
+        raise ModelUnavailable
+
+    monkeypatch.setattr(concept_review, "bundle", missing)
+    flag(mappings, snapshot)
+    assert all(c.used_in_ranking for m in mappings for c in m.candidates)
+
+    monkeypatch.setattr(concept_review, "identifier", lambda node: node["name"])
+    nodes = {"nodes": [{"kind": "Software", "name": "Python"}]}
+    monkeypatch.setattr(concept_review, "bundle", lambda _: (None, nodes, None))
+    flag(mappings, snapshot)
+    assert {c.name: c.used_in_ranking for m in mappings for c in m.candidates} == {
+        "MySQL": False,
+        "Python": True,
+    }

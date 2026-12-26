@@ -28,7 +28,7 @@ training = ["defusedxml==0.7.1", "safetensors==0.8.0", "torch==2.10.0", "numpy>=
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["backend", "backend.*"]
+include = ["backend", "backend.*", "ml"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

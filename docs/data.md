@@ -39,7 +39,7 @@ For any other local Neo4j, set the `NEO4J_` values in `.env` and run `python -m 
 python -m scripts.restore_model
 ```
 
-This imports the archive, builds the graph, fits the embeddings and the model, and compares every file with the [published digests](../ml/locks/model.json). Any difference stops it and nothing is kept. A file that already matches is left alone. The import reuses the recorded download date, 2026-12-23, because the date is part of the catalogue's identity.
+This imports the archive, builds the graph, fits the embeddings and the model, and compares every file with the [published digests](../ml/locks/model.json). Any difference stops it and nothing is kept. A file that already matches is left alone. If the command is interrupted, run it again. It continues safely, and any folder named `storage/.restore-…` that was left behind can be deleted. The import reuses the recorded download date, 2026-12-23, because the date is part of the catalogue's identity.
 
 ### Windows, Linux and Intel Macs
 

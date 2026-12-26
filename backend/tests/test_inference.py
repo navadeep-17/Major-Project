@@ -52,3 +52,20 @@ def test_integrity_and_missing(tmp_path, monkeypatch):
     p.write_bytes(b"invalid")
     with pytest.raises(inference.ModelUnavailable):
         inference.checked(p, "0" * 64)
+
+
+def test_every_role_of_one_concept_scores_the_same():
+    """The picker's roles only change wording. The model has no input for them."""
+    torch = pytest.importorskip("torch")
+    seen = []
+
+    def model(skills, context, trace):
+        seen.append((skills.tolist(), context.tolist()))
+        return torch.zeros(1, 2)
+
+    for role in ("knowledge", "career", "learning"):
+        inference.score(model, {3: ("skills", "Python")}, {(role, 7): "Biology"})
+    inference.score(
+        model, {3: ("skills", "Python")}, {("knowledge", 7): "Biology", ("learning", 7): "Biology"}
+    )
+    assert seen == [([[3]], [[7]])] * 4

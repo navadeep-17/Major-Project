@@ -23,20 +23,25 @@ python frontend/tests/local.py    # browser suites, on Windows, Linux or a Mac
 
 | Check | Result |
 | --- | --- |
-| Backend tests | 503 passed, here and in a fresh clone |
-| Ruff, TypeScript, production build | Passed |
-| Browser suites | Journeys, explanation, résumés, accounts and skills passed against a fresh server and database, including page widths from 320 to 1280 pixels |
-| GitHub, Windows and Ubuntu | [Passed](https://github.com/Astitva183/Major-Project/actions/runs/51945577688). Each trained its own model with `--local`, built the evidence index, started the application and ran the browser suites, on Windows in Edge as well |
-| Fresh clone | Installed from the README. The graph, concept list and model were rebuilt from public data byte for byte |
-| Model pack | Installed in a second clone, where all 36 frozen rankings matched bit for bit. A newly made pack holds the same files |
-| Served scores | Recomputed in float64 without the model's own code for 21 profiles × 920 careers. Largest difference 1.5 × 10⁻⁶. All 93,805 graph links rebuild the stored neighbourhoods |
+| Backend tests | 507 passed, none skipped |
+| Ruff, TypeScript with unused checks, production build, `pip check` | Passed |
+| Browser suites | Journeys, filters, states, explanation, résumés, accounts and skills passed against fresh servers and databases, with page widths from 320 to 1280 pixels |
+| GitHub, Windows and Ubuntu | Run on every push. [Results](https://github.com/navadeep-17/Major-Project/actions/workflows/checks.yml). Each trains its own model with `--local`, builds the evidence index, starts the application and runs the browser suites, on Windows in Edge as well |
+| Fresh clone | Installed from the README on a Mac. The graph, concept list and model were rebuilt from public data byte for byte. The model pack installed in a second clone, where all 36 frozen rankings matched |
+| Interrupted restore | Killed five times in a row at different points. The next run finished with the published digests |
+| Served scores | Recomputed in float64 without the model's own code for 36 profiles × 920 careers. Every order is the same. Largest difference: 1.5 × 10⁻⁶ in the model, 9.4 × 10⁻⁷ in the ranking answer, 9.8 × 10⁻⁷ in the calculation page's answer. The browser shows the same eight scores as the ranking answer |
+| Links from the source | A separate reader of the O\*NET text files found all 93,805 links with the same strength, all 18,318 related pairs and the same stored neighbourhoods |
+| Gradients | One real training batch reached every trained tensor, in the GCN, the GMF, the relation vectors and the evidence weights. None reached the frozen vectors |
 | Published evaluation | Every figure repeated exactly for the 24 trained models and three methods without training. CC-SK4 is read from the record |
 | Source graph | 10,050 nodes and 251,592 links matched the manifest |
 | Neo4j | Both layers imported into Community 5.26.20 and read back. The second layer adds 20,995 nodes and 102,450 links |
-| Evidence index | 30,782 passages. A separate rebuild gave the same digest |
+| Evidence index | 30,782 passages matched their digest |
 | Offline workflow | Résumé, ranking, explanation, comparison and plan joined. Missing consent, an invented skill and a provider outage were refused and the ranking did not change |
+| PDF, DOCX and typed skills | The same skills gave the same careers and scores all three ways |
 
-Not checked: live Gemini calls, Safari, Firefox, screen readers, and use by students.
+**Allowed differences.** `parity` allows none in the order of all 920 careers, and also counts how many profiles match bit for bit. `trace` fails if a recomputed score differs by more than 10⁻⁴.
+
+**Not checked:** live Gemini calls, Safari, Firefox, screen readers, and use by students.
 
 ## Did the December 2026 cleanup change the model?
 

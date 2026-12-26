@@ -51,6 +51,14 @@ class Review(Schema):
     certifications: list[Entry]
 
 
+def flag(mappings, snapshot):
+    try:
+        from backend.app.services.concept_review import mark_unranked
+    except ImportError:
+        return  # Reading a résumé doesn't need the model's packages.
+    mark_unranked(mappings, snapshot)
+
+
 def review(data, kind, repository):
     from backend.app.services.resume_parser import InvalidDocument, parse, proposals
 
@@ -67,13 +75,14 @@ def review(data, kind, repository):
             )
             raise HTTPException(422, message)
         snapshot = repository.snapshot()
-
+        found = proposals(text, snapshot.skill_concepts, snapshot.software_concepts)
+        flag([row["mapping"] for row in found["skills"]], snapshot)
         return Review(
             generation=snapshot.generation,
             vocabulary=[
                 Concept.model_validate(c, from_attributes=True) for c in snapshot.skill_concepts
             ],
-            **proposals(text, snapshot.skill_concepts, snapshot.software_concepts),
+            **found,
         )
     except CatalogueUnavailable as exc:
         raise unavailable(exc) from exc

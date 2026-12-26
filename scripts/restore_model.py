@@ -51,6 +51,14 @@ def complete(path, digest):
     return path.is_file() and sha(path) == digest
 
 
+def place(target, content):
+    """Write beside the target first, so a stopped run never leaves half a file under its name."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_name(target.name + ".partial")
+    partial.write_bytes(content)
+    os.replace(partial, target)
+
+
 def locked():
     return json.loads(LOCK.read_bytes())
 
@@ -65,10 +73,9 @@ def download():
             data = response.read(64_000_000)
         if sha256(data).hexdigest() != ARCHIVE_SHA256:
             raise SystemExit("Downloaded archive does not match the pinned O*NET 31.0 digest.")
-        ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
-        ARCHIVE.write_bytes(data)
+        place(ARCHIVE, data)
     if sha(ARCHIVE) != ARCHIVE_SHA256:
-        raise SystemExit("The local archive does not match the pinned O*NET 31.0 digest.")
+        raise SystemExit(f"{ARCHIVE} is not the pinned O*NET 31.0 file. Delete it and run again.")
 
 
 def ranker(local=False):
@@ -204,10 +211,7 @@ def unpack(path):
             if target.read_bytes() != content and target.suffix != ".gz" and name in wanted:
                 raise SystemExit(f"{target} holds a different file. Move it aside first.")
             continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        partial = target.with_name(target.name + ".partial")
-        partial.write_bytes(content)
-        os.replace(partial, target)
+        place(target, content)
 
 
 def verify():

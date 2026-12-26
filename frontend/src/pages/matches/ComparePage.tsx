@@ -127,7 +127,7 @@ export function ComparePage({ codes: requested }: { codes: string[] }) {
       },
     },
     {
-      title: "Important skills you haven’t told us about",
+      title: "Important skills not answered or not sure",
       cell: ({ career, gaps }) => {
         const { ask } = standing(gaps);
         return ask.length ? (

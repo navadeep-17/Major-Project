@@ -90,6 +90,8 @@ export default function App() {
   }, [
     route.page,
     route.page === "results" ? "" : route.parts[0],
+    // Skills and the learning plan are separate views of one career.
+    route.page === "career" ? route.parts[1] : "",
     // The next page of careers starts at its top too.
     route.page === "career" && !route.parts[0] ? (route.query.get("page") ?? "1") : "",
   ]);

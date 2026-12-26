@@ -156,3 +156,25 @@ def test_launcher_refuses_a_port_in_use():
         busy.listen()
         with pytest.raises(SystemExit, match="Stop the existing listener"):
             start.check_ports([busy.getsockname()[1]])
+
+
+def test_a_stopped_write_never_leaves_half_a_file(tmp_path, monkeypatch):
+    target = tmp_path / "raw/archive.zip"
+
+    def stopped(*_):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(restore_model.os, "replace", stopped)
+        with pytest.raises(KeyboardInterrupt):
+            restore_model.place(target, b"content")
+    assert not target.exists()
+    restore_model.place(target, b"content")
+    assert target.read_bytes() == b"content" and len(list(target.parent.iterdir())) == 1
+
+
+def test_a_damaged_download_says_how_to_recover(tmp_path, monkeypatch):
+    monkeypatch.setattr(restore_model, "ARCHIVE", tmp_path / "archive.zip")
+    restore_model.ARCHIVE.write_bytes(b"half")
+    with pytest.raises(SystemExit, match="Delete it and run again"):
+        restore_model.download()

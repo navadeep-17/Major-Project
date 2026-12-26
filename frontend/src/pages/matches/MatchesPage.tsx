@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
 import type { Match, Matches } from "../../api/matches";
 import type { StudentProfile } from "../../api/types";
@@ -6,6 +6,7 @@ import { Icon } from "../../components/Icon";
 import { Loading, Problem } from "../../components/Notice";
 import { SourceNote } from "../../components/SourceNote";
 import { linesFor } from "../../lib/connections";
+import { focusNext } from "../../lib/focus";
 import { count, sentence } from "../../lib/text";
 import { careerLink } from "../../router";
 import { forRanking } from "../../state/draft";
@@ -127,14 +128,13 @@ function Results({
   data: Matches;
   ranked: StudentProfile;
 }) {
-  const { draft, profile: answers, picked, togglePick } = useStore();
+  const { draft, profile: answers, picked, togglePick, filters, setFilters } = useStore();
+  const { family, zone } = filters;
   // Same order either way, but the newest answers make for a truer explanation.
   const profile = useMemo(() => forRanking(answers), [answers]);
   const selected = data.suggestions.find((m) => m.occupation.occupation_id === requested)
     ?.occupation.occupation_id;
   const { skills } = draft;
-  const [family, setFamily] = useState("");
-  const [zone, setZone] = useState("");
   const { lines, hidden } = useMemo(() => linesFor(data, skills), [data, skills]);
   const heading = useRef<HTMLHeadingElement>(null);
   const pane = useRef<HTMLDivElement>(null);
@@ -146,7 +146,6 @@ function Results({
     if (before.current === selected) return;
     const previous = before.current;
     before.current = selected;
-    pane.current?.scrollTo(0, 0);
     if (!window.matchMedia("(max-width: 60rem)").matches) return;
     if (selected) {
       window.scrollTo(0, 0);
@@ -164,13 +163,29 @@ function Results({
     (m) =>
       m.preparation && [m.preparation.zone, sentence(m.preparation.label.replace(/ needed$/i, ""))],
   ).sort();
-  const visible = data.suggestions.filter(
-    (m) => (!family || m.family.code === family) && (!zone || m.preparation?.zone === zone),
-  );
-  const current =
-    data.suggestions.find((m) => m.occupation.occupation_id === selected) ??
-    visible[0] ??
-    data.suggestions[0];
+  const matching = (inFamily: string, inZone: string) =>
+    data.suggestions.filter(
+      (m) =>
+        (!inFamily || m.family.code === inFamily) && (!inZone || m.preparation?.zone === inZone),
+    );
+  const visible = matching(family, zone);
+  const holds = (list: Match[]) => list.some((m) => m.occupation.occupation_id === selected);
+  // The open career always comes from the filtered list. An empty list opens none.
+  const current = visible.find((m) => m.occupation.occupation_id === selected) ?? visible[0];
+  const open = current?.occupation.occupation_id;
+
+  const filter = (inFamily: string, inZone: string) => {
+    setFilters({ family: inFamily, zone: inZone });
+    // The address must not keep naming a career the student has just filtered out.
+    if (selected && !holds(matching(inFamily, inZone))) window.location.replace("#results");
+  };
+  // Going to a match by link or by Back outranks a filter that hides it.
+  useLayoutEffect(() => {
+    if (selected && !holds(visible)) filter("", "");
+  }, [selected]);
+  useEffect(() => {
+    pane.current?.scrollTo(0, 0);
+  }, [open]);
 
   if (!data.suggestions.length)
     return (
@@ -197,7 +212,7 @@ function Results({
               {families.length > 1 && (
                 <label className="field">
                   Career family
-                  <select value={family} onChange={(e) => setFamily(e.target.value)}>
+                  <select value={family} onChange={(e) => filter(e.target.value, zone)}>
                     <option value="">All families</option>
                     {families.map(([id, title]) => (
                       <option key={id} value={id}>
@@ -210,7 +225,7 @@ function Results({
               {zones.length > 1 && (
                 <label className="field">
                   Preparation
-                  <select value={zone} onChange={(e) => setZone(e.target.value)}>
+                  <select value={zone} onChange={(e) => filter(family, e.target.value)}>
                     <option value="">Any amount</option>
                     {zones.map(([id, label]) => (
                       <option key={id} value={id}>
@@ -230,7 +245,7 @@ function Results({
               matches={visible}
               lines={lines}
               hidden={hidden}
-              selected={selected ?? current.occupation.occupation_id}
+              selected={open}
             />
           ) : (
             <div className="notice">
@@ -240,8 +255,8 @@ function Results({
                   type="button"
                   className="button small"
                   onClick={() => {
-                    setFamily("");
-                    setZone("");
+                    filter("", "");
+                    focusNext(() => document.querySelector<HTMLElement>(".filters select"));
                   }}
                 >
                   Clear filters
@@ -255,18 +270,20 @@ function Results({
           </p>
           <SourceNote source={data.source} />
         </div>
-        <div className="match-detail" ref={pane}>
-          <a className="back" href="#results">
-            <Icon name="back" size={18} /> All matches
-          </a>
-          <MatchDetail
-            key={current.occupation.occupation_id}
-            match={current}
-            data={data}
-            profile={profile}
-            heading={heading}
-          />
-        </div>
+        {current && (
+          <div className="match-detail" ref={pane}>
+            <a className="back" href="#results">
+              <Icon name="back" size={18} /> All matches
+            </a>
+            <MatchDetail
+              key={open}
+              match={current}
+              data={data}
+              profile={profile}
+              heading={heading}
+            />
+          </div>
+        )}
         {picked.length > 0 && (
           <div className="compare-bar" role="region" aria-label="Careers to compare">
             <p>
@@ -283,7 +300,13 @@ function Results({
               <button
                 type="button"
                 className="link-button"
-                onClick={() => picked.forEach(togglePick)}
+                onClick={() => {
+                  picked.forEach(togglePick);
+                  focusNext(() => {
+                    const box = document.querySelector<HTMLElement>(".compare-check input");
+                    return box?.offsetParent ? box : heading.current;
+                  });
+                }}
               >
                 Clear
               </button>

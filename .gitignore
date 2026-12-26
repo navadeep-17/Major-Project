@@ -66,3 +66,6 @@ chroma/
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+
+# A model pack copied here for restore_model --pack
+*.zip

@@ -187,6 +187,7 @@ function Editor({
               </label>
             ))}
           </div>
+          <p className="fine">Kept with your profile. It doesn’t change your matches.</p>
         </fieldset>
       )}
       <p className="fine">

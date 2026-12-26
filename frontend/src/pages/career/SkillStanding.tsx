@@ -4,7 +4,7 @@ import { compareSkills, type Analysis, type Comparison, type Technical } from ".
 import { findSkills, isExact, type Concept } from "../../api/concepts";
 import type { SkillPossession } from "../../api/types";
 import { Disclosure } from "../../components/Disclosure";
-import { Marker, statusWords } from "../../components/Marker";
+import { answerWords, Marker, statusWords } from "../../components/Marker";
 import { Loading, Problem } from "../../components/Notice";
 import { useRemote } from "../../lib/remote";
 import { demandNote, orderTools, standing } from "../../lib/standing";
@@ -91,7 +91,7 @@ function Summary({ data }: { data: Analysis }) {
     <section className="stack" aria-labelledby="standing-title">
       <h2 id="standing-title" tabIndex={-1}>
         {important.length
-          ? `${count(important.length, "skill")} matter most in this work`
+          ? `${count(important.length, "skill matters", "skills matter")} most in this work`
           : "No skill is rated important for this work"}
       </h2>
       <ol className="stops" aria-label="Important skills, most important first">
@@ -104,7 +104,7 @@ function Summary({ data }: { data: Analysis }) {
             <li key={row.element_id} data-status={row.status} title={row.name}>
               <Marker status={row.status} colour={lineColour(skill)} />
               <span className="sr-only">
-                {row.name}: {statusWords[row.status]}
+                {row.name}: {answerWords(row)}
               </span>
             </li>
           );
@@ -152,7 +152,7 @@ function Groups({ data, career }: { data: Analysis; career: CareerDetail }) {
       {ask.length > 0 && (
         <Group
           title="Tell us about these"
-          note="They’re important here and you haven’t mentioned them. Answer the ones you know."
+          note="They’re important here, and you haven’t answered or weren’t sure. Answer the ones you know."
           action={
             ask.length > FIRST && (
               <Disclosure title={`Show ${count(ask.length - FIRST, "more important skill")}`} className="more">
@@ -180,7 +180,7 @@ function Groups({ data, career }: { data: Analysis; career: CareerDetail }) {
           ))}
         </Group>
       )}
-      {!next.length && !have.length && (
+      {data.status !== "insufficient_evidence" && !next.length && !have.length && (
         <p>
           None of your answers match a rated skill for this career yet. Answer a few above, or{" "}
           <a href="#profile">add skills to your profile</a>.
@@ -372,6 +372,9 @@ function Row({
           {"description" in row && row.description}
           {!rated && "category" in row.evidence && row.evidence.category}
         </p>
+        {row.status === "unknown" && row.basis === "self_reported" && (
+          <p className="fine">You said you’re not sure.</p>
+        )}
         {row.basis === "conflicting_reports" && (
           <p className="conflict">
             Your profile has two different answers for this. Choose the right one.

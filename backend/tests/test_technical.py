@@ -174,7 +174,7 @@ def test_withheld_education_is_never_called_the_most_common():
 
 
 def twice(name="Microsoft Outlook"):
-    """One product under two categories, as O*NET files 151 of them."""
+    """One product under two categories, as O*NET files most tools the ranker lacks."""
     return [SkillConcept(f"sw:{c}:x", name, c) for c in ("mail", "calendar")]
 
 
