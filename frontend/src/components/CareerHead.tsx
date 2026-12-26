@@ -9,7 +9,7 @@ const views = [
   ["plan", "Learning plan"],
   ["sources", "Source records"],
 ] as const;
-export type View = (typeof views)[number][0];
+type View = (typeof views)[number][0];
 
 /** One career, four stops. The same head sits on every view so a student never loses their place. */
 export function CareerHead({ code, title, view }: { code: string; title?: string; view: View }) {

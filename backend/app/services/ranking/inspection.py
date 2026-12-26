@@ -1,4 +1,4 @@
-"""Split one CC-SK10 score into its additive parts. Request-local and never persisted."""
+"""Split one score into its additive parts. Request-local and never persisted."""
 
 import math
 
@@ -25,7 +25,7 @@ def relation_of(node):
 
 def neighbours(model, trace, nodes, j):
     """The links behind one career's graph score. Refused unless they rebuild what was scored."""
-    from ml.sk10.data import RELATIONS
+    from ml.data import RELATIONS
 
     concept = model.entity[model.jobs :]
     groups = [[] for _ in RELATIONS]
@@ -56,8 +56,8 @@ def neighbours(model, trace, nodes, j):
 
 
 def decompose(model, trace, nodes, found, choices, code, j, score):
-    from ml.sk10.data import RELATIONS
-    from ml.sk10.model import FEATURES
+    from ml.data import RELATIONS
+    from ml.model import FEATURES
 
     scale, std = trace["scale"].item(), trace["std"][0].item()
     branches = {}

@@ -10,7 +10,7 @@ from backend.app.schemas.explanations import (
     ExplanationRequest,
     LocalExplanationRequest,
 )
-from backend.app.schemas.guidance import ScoreTrace, SkillPreview
+from backend.app.schemas.guidance import Recommendations, ScoreTrace
 from backend.app.schemas.profiles import StudentProfile
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
@@ -23,7 +23,7 @@ class ContextSearch(Schema):
 @router.post("/context")
 def context_search(payload: ContextSearch, request: Request):
     from backend.app.services.context_graph import GEN
-    from backend.app.services.context_rank import search
+    from backend.app.services.context_search import search
     from backend.app.services.resume_parser import NEGATION
 
     origin = request.headers.get("origin")
@@ -37,7 +37,7 @@ def context_search(payload: ContextSearch, request: Request):
         raise HTTPException(503, "Verified context graph unavailable.") from None
 
 
-@router.post("/skills", response_model=SkillPreview)
+@router.post("/skills", response_model=Recommendations)
 def skills(profile: StudentProfile, request: Request):
     return _skills(profile, request)
 
@@ -50,15 +50,15 @@ def inspect_scores(profile: StudentProfile, request: Request):
 
 
 def _skills(profile, request, traces=None):
-    from backend.app.services.ranking.skills import ModelUnavailable, skills_preview
+    from backend.app.services.ranking.inference import ModelUnavailable, recommend
 
     origin = request.headers.get("origin")
     if origin is not None and origin not in request.app.state.settings.allowed_origins:
         raise HTTPException(403, "Untrusted origin.")
     try:
         if traces is None:
-            return skills_preview(profile, request.app.state)
-        return skills_preview(profile, request.app.state, diagnostics=traces)
+            return recommend(profile, request.app.state)
+        return recommend(profile, request.app.state, diagnostics=traces)
     except CatalogueUnavailable as exc:
         raise unavailable(exc) from exc
     except ModelUnavailable:

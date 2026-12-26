@@ -65,11 +65,11 @@ Trained weights are not stored in Git, so each computer gets them once.
 | `restore_model --local` | You have any other computer | A near-identical model trained there in a few minutes. The order can differ slightly, and the app says so |
 | `restore_model --pack <zip>` | Someone gave you the model zip | The exact published model, without training |
 
-More detail is in [Restoring the model](docs/skill_model/restore.md).
+More detail is in [Data and model files](docs/data.md#model).
 
 ### Optional features
 
-- **Search inside career evidence:** run `python -m scripts.ingest_evidence`, then `python -m scripts.build_evidence_index`. The two can take about 10 minutes.
+- **Search inside career evidence:** run `python -m scripts.build_evidence`. It can take up to 10 minutes.
 - **Gemini summary:** copy `.env.example` to `.env`, fill in `LLM_MODEL` and `LLM_API_KEY`, and start with `python -m scripts.start --gemini`. Google may charge for its use.
 
 ### If something goes wrong
@@ -104,7 +104,7 @@ flowchart LR
   C --> L[Learning plan]
 ```
 
-One model, CC-SK10, does all of the ranking. Explanations are written afterwards from cited source rows. Gemini is optional, never sees the scores and cannot change the order. The [methodology](docs/primary_methodology.md) has the equations, a worked example and a comparison with the base paper.
+One model, CC-SK10, does all of the ranking. Explanations are written afterwards from cited source rows. Gemini is optional, never sees the scores and cannot change the order. The [methodology](docs/methodology.md) has the equations, a worked example and a comparison with the base paper.
 
 ## Results
 
@@ -122,10 +122,10 @@ The test asks how well the ranker finds O\*NET's published related careers for 3
 
 - No student has judged these lists. The score is not a prediction of success, suitability or eligibility.
 - In CC-SK10, the GCN adds nothing measurable beyond GMF.
-- A newer model, CC-SK11, scored higher overall on development careers but failed two rules fixed beforehand, so it was [not adopted](docs/skill_model/sk11/README.md).
+- A newer model, CC-SK11, scored higher overall on development careers but failed two rules fixed beforehand, so it was [not adopted](docs/history.md#cc-sk11).
 - O\*NET describes work in the United States. Indian qualifications, licences and job-market data are not included.
 
-All rounds, including the failed ones, are in the [CC-SK10 results](docs/skill_model/sk10/README.md).
+All rounds, including the failed ones, are in the [evaluation](docs/evaluation.md).
 
 ## Privacy
 
@@ -139,11 +139,11 @@ All rounds, including the failed ones, are in the [CC-SK10 results](docs/skill_m
 | --- | --- |
 | `backend/` | FastAPI server: ranking, explanations, comparison, plans, accounts |
 | `frontend/` | React and TypeScript interface, with browser tests |
-| `ml/` | Graph embeddings, training and evaluation of the models ([code map](ml/README.md)) |
+| `ml/` | The model: graph, embeddings, GCN and GMF, training |
 | `scripts/` | Setup, data import and start commands |
-| `evaluation/` | Checks that repeat published scores and results |
-| `data/` | Data policy and reviewed learning resources. Large files stay out of Git |
-| `docs/` | Methodology, results, verification and viva guide |
+| `evaluation/` | Commands that repeat published results, and the records they are compared with |
+| `data/` | Reviewed learning resources. Large files stay out of Git |
+| `docs/` | The documents listed below |
 
 ## Tests
 
@@ -160,12 +160,15 @@ The last command runs the browser tests and needs Chrome or Edge and the evidenc
 
 | Question | Read |
 | --- | --- |
-| How is a score produced? | [Methodology](docs/primary_methodology.md) |
-| What was measured, and what failed? | [CC-SK10](docs/skill_model/sk10/README.md) and [CC-SK11](docs/skill_model/sk11/README.md) |
+| How does the whole system fit together, and which file does what? | [Architecture](docs/architecture.md) |
+| How is a score calculated? | [Methodology](docs/methodology.md) |
+| Where do the data, graph and model come from? | [Data and model files](docs/data.md) |
+| What was measured, and what failed? | [Evaluation](docs/evaluation.md) |
+| What was checked? | [Verification](docs/verification.md) |
 | What can the dissertation claim? | [Dissertation guide](docs/dissertation.md) |
 | How do I demonstrate and defend it? | [Demo and viva](docs/viva.md) |
-| What is finished, and what is not? | [Status](docs/implementation_status.md) and [review findings](docs/improvements.md) |
-| What data may I reuse? | [Data policy](data/README.md) and [attribution](docs/reuse.md) |
+| What is finished, and what is not? | [Status](docs/implementation_status.md) |
+| What was tried before? | [Research history](docs/history.md) |
 
 ## Data and attribution
 

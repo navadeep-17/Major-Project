@@ -69,7 +69,7 @@ class ProfileStrength(Schema):
     questions: list[Question] = Field(default_factory=list)
 
 
-class SkillRow(Schema):
+class Recommendation(Schema):
     basis: Basis
     family: Family
     preparation: Preparation | None = None
@@ -80,7 +80,7 @@ class SkillRow(Schema):
     reasons: list[GraphReason]
 
 
-class SkillPreview(Schema):
+class Recommendations(Schema):
     strategy: Literal["skills_joint"] = "skills_joint"
     method: Literal["cc-sk10-joint"] = "cc-sk10-joint"
     context_used: list[str] = Field(default_factory=list)
@@ -92,7 +92,7 @@ class SkillPreview(Schema):
     encoded: list[str]
     excluded: list[str]
     profile_strength: ProfileStrength
-    suggestions: list[SkillRow]
+    suggestions: list[Recommendation]
     source: OccupationSource
     attribution: str
     persisted: Literal[False] = False

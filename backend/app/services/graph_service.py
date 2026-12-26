@@ -3,11 +3,15 @@
 Only validated catalogue facts enter the graph. No student nodes or interactions.
 """
 
+from collections import defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
 
-from backend.app.repositories.catalogue import CatalogueRepository, Snapshot
-from backend.app.services.context_graph import TYPES
+from backend.app.repositories.catalogue import CatalogueRepository, CatalogueUnavailable, Snapshot
+from backend.app.repositories.occupation_facts import label_key
+from backend.app.services.context_graph import TYPES, VERSION
+from backend.app.services.context_graph import graph as context_graph
 
 GRAPH_SCHEMA = "onet-graph-v1"
 ENTITY_KINDS = {
@@ -126,6 +130,82 @@ def graph_from_snapshot(snapshot: Snapshot) -> OccupationalGraph:
         nodes=tuple(nodes[key] for key in sorted(nodes)),
         relationships=tuple(edges[key] for key in sorted(edges)),
     )
+
+
+def context_layer(base):
+    """Knowledge areas, tasks and activities as graph rows that point into the base layer."""
+    data = context_graph()
+    generation = base.metadata["graph_generation"]
+
+    def uid(key):
+        kind, name = key.split(":", 1)
+        return f"{generation}:occupation:{name}" if kind == "Occupation" else f"{VERSION}:{key}"
+
+    nodes = tuple(
+        dict(uid=uid(key), generation=VERSION, **node)
+        for key, node in data["nodes"].items()
+        if node["kind"] != "Occupation"
+    )
+    edges = tuple(
+        dict(
+            uid=sha256(f"{VERSION}:{r['source_file']}:{r['source_row']}".encode()).hexdigest(),
+            generation=VERSION,
+            source_uid=uid("Task:" + r["task_id"] if "task_id" in r else "Occupation:" + code),
+            target_uid=uid(r["key"]),
+            type=TYPES[data["nodes"][r["key"]]["kind"]],
+            properties=dict(**r, release="31.0", occupation_id=code),
+        )
+        for code, rows in data["rows"].items()
+        for r in rows
+    )
+    if len({e["uid"] for e in edges}) != len(edges):
+        raise ValueError("Duplicate graph observation")
+    source = base.metadata["source"]
+    catalogue = base.metadata["catalogue_generation"]
+    return OccupationalGraph(
+        dict(graph_generation=VERSION, catalogue_generation=catalogue, source=source), nodes, edges
+    )
+
+
+@dataclass(frozen=True)
+class GraphIndex:
+    graph: object
+    nodes: dict
+    incoming: dict
+    label_keys: dict
+
+    @classmethod
+    def build(cls, graph):
+        incoming = defaultdict(list)
+        nodes = {node["uid"]: node for node in graph.nodes}
+        for edge in graph.relationships:
+            props = edge["properties"]
+            if props.get("recommend_suppress") is True or props.get("not_relevant") is True:
+                continue
+            # Rating values gate observations; incompatible scales are never added together.
+            if edge["type"] != "USES_SOFTWARE":
+                scale, minimum = ("OI", 4) if "INTEREST" in edge["type"] else ("IM", 3)
+                if props.get("scale_id") != scale or props.get("value", 0) < minimum:
+                    continue
+            incoming[edge["target_uid"]].append(edge)
+        labels = {uid: node["name"] for uid, node in nodes.items() if "name" in node}
+        return cls(
+            graph,
+            nodes,
+            dict(incoming),
+            {uid: label_key(name) for uid, name in labels.items()},
+        )
+
+
+@lru_cache(maxsize=1)
+def graph_index(repository, generation):
+    snapshot = repository.snapshot()
+    if snapshot.generation != generation:
+        raise CatalogueUnavailable("catalogue_corrupt")
+    try:
+        return GraphIndex.build(graph_from_snapshot(snapshot))
+    except (OSError, ValueError, KeyError) as exc:
+        raise CatalogueUnavailable("catalogue_corrupt") from exc
 
 
 def build_graph(catalogue_path):

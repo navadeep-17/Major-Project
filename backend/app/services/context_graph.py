@@ -10,13 +10,11 @@ from io import BytesIO
 from backend.app.core.config import PROJECT_ROOT
 from backend.app.repositories.occupation_facts import OccupationFact
 
-DOC = PROJECT_ROOT / "docs/skill_model/sk4"
-WORK = PROJECT_ROOT / "private/cc-sk4"
-FILE = WORK / "context.json.gz"
+FILE = PROJECT_ROOT / "data/processed/context.json.gz"
 GEN = "9cbedaf6d58a7e1df82a9f61e0416ccbfb9197aaf99f3dbad4695c2ac515b5bd"
 VERSION = "onet-context-v1:" + GEN
 # Of the unpacked JSON. A gzip header names the operating system that wrote it, so the packed
-# digest in graph.json only repeats on macOS.
+# digest in ml/locks/graph.json only repeats on macOS.
 CONTENT = "fb8641839c8ff4d7e9c53c59143e44941eada3a030b530f2cc0bc5749827a0ef"
 LIMIT = 32_000_000
 TYPES = {
@@ -103,7 +101,7 @@ def facts(snapshot, code):
 
 
 def zone_reference(row, node):
-    """O*NET 31.0 Job Zone Reference, USDOL/ETA CC BY 4.0. See docs/reuse.md."""
+    """O*NET 31.0 Job Zone Reference, USDOL/ETA CC BY 4.0. See docs/data.md#attribution."""
     from pathlib import Path
 
     raw = Path(__file__).with_name("job_zones.json").read_bytes()

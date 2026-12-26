@@ -55,7 +55,7 @@ def main():
     if not npm or not node or not VITE.is_file():
         raise SystemExit("Install Node and run npm --prefix frontend ci first.")
     if not (ROOT / "storage/chroma").is_dir():
-        raise SystemExit("Build evidence search first. See docs/skill_model/restore.md.")
+        raise SystemExit("Run python -m scripts.build_evidence first.")
     api_port = int(os.environ.get("TEST_API_PORT", 8000))
     web_port = int(os.environ.get("TEST_WEB_PORT", 5173))
     for port in (api_port, web_port):

@@ -36,7 +36,7 @@ def pack(tmp_path, monkeypatch):
     root.mkdir()
     monkeypatch.setattr(restore_model, "ROOT", root)
     monkeypatch.setattr(
-        restore_model, "read", lambda _: {"checkpoint": sha(model), "mapping": sha(mapping)}
+        restore_model, "locked", lambda: {"checkpoint": sha(model), "mapping": sha(mapping)}
     )
     monkeypatch.setattr(context_graph, "GEN", generation)
     monkeypatch.setattr(context_graph, "CONTENT", sha(content))
@@ -76,7 +76,7 @@ def test_pack_is_placed_and_can_be_repeated(pack):
     for _ in range(2):
         restore_model.unpack(path)
         for name, data in pack.files.items():
-            assert (pack.root / name).read_bytes() == data
+            assert (pack.root / restore_model.PLACES.get(name, name)).read_bytes() == data
     pointer = json.loads((pack.root / "data/processed/onet-31.0/CURRENT.json").read_bytes())
     assert pointer["generation"] == context_graph.GEN
     assert not list(pack.root.rglob("*.partial"))
@@ -98,7 +98,7 @@ def test_pack_never_writes_unknown_or_escaping_paths(pack):
 
 
 def test_pack_never_replaces_a_different_model(pack):
-    model = pack.root / "private/cc-sk10/model.safetensors"
+    model = pack.root / "storage/model/model.safetensors"
     model.parent.mkdir(parents=True)
     model.write_bytes(b"mine")
     with pytest.raises(SystemExit, match="Move it aside"):
@@ -107,24 +107,22 @@ def test_pack_never_replaces_a_different_model(pack):
 
 
 def test_a_model_trained_here_is_served_and_labelled(tmp_path, monkeypatch):
-    from backend.app.services.ranking import skills
+    from backend.app.services.ranking import inference
 
     lock = tmp_path / "lock.json"
     lock.write_text(json.dumps({"checkpoint": "theirs", "mapping": "m"}), encoding="utf-8")
-    monkeypatch.setattr(skills, "LOCK", lock)
-    monkeypatch.setattr(skills, "ROOT", tmp_path)
-    assert skills.expected()["checkpoint"] == "theirs"
-    assert skills.published("theirs")
+    monkeypatch.setattr(inference, "LOCK", lock)
+    monkeypatch.setattr(inference, "ROOT", tmp_path)
+    assert inference.expected()["checkpoint"] == "theirs"
+    assert inference.published("theirs")
     (tmp_path / "local.json").write_text('{"checkpoint": "ours"}', encoding="utf-8")
-    assert skills.expected() == {"checkpoint": "ours", "mapping": "m"}
-    assert not skills.published("ours")
+    assert inference.expected() == {"checkpoint": "ours", "mapping": "m"}
+    assert not inference.published("ours")
 
 
 def test_a_local_model_is_never_mistaken_for_the_published_one(tmp_path, monkeypatch):
-    folder = tmp_path / "cc-sk10"
-    folder.mkdir()
-    (folder / "local.json").write_text('{"checkpoint": "ours"}', encoding="utf-8")
-    monkeypatch.setattr(restore_model, "PRIVATE", tmp_path)
+    (tmp_path / "local.json").write_text('{"checkpoint": "ours"}', encoding="utf-8")
+    monkeypatch.setattr(restore_model, "MODEL", tmp_path)
     assert restore_model.expected_model() == "ours"
     with pytest.raises(SystemExit, match="trained here"):
         restore_model.current()

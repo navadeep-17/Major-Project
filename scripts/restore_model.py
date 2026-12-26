@@ -2,7 +2,7 @@
 
 By default it is refitted from the public O*NET archive. Training is seeded and single
 threaded, but processors round differently, so only some computers repeat the published
-weights exactly. The others use --pack with the file written by scripts/model_assets.py, or
+weights exactly. The others use --pack with the file written by scripts/pack_model.py, or
 --local to keep their own fit of the same recipe, which the application then labels as local.
 Committed locks are read, compared and never written.
 """
@@ -15,25 +15,30 @@ import subprocess
 import sys
 import time
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC = ROOT / "docs/skill_model"
-PRIVATE = ROOT / "private"
+LOCK = ROOT / "ml/locks/model.json"
+MODEL = ROOT / "storage/model"
 ARCHIVE = ROOT / "data/raw/db_31_0_text.zip"
 CATALOGUE = ROOT / "data/processed/onet-31.0"
 # The generation identity covers the original acquisition date, so the replay must reuse it.
 RETRIEVED = "2026-12-23"
 PREFIX = "Career-Compass/"
+# Names inside a pack never change, so every pack made for CC-SK10 still works.
+PLACES = {
+    "private/cc-sk10/model.safetensors": "storage/model/model.safetensors",
+    "private/cc-sk10/mapping.json": "storage/model/mapping.json",
+    "private/cc-sk4/context.json.gz": "data/processed/context.json.gz",
+}
 DIFFERENT = """This computer rounds some sums differently, so it cannot repeat the published model.
 Nothing was kept. Use the prepared pack instead:
   python -m scripts.restore_model --pack Career-Compass-CC-SK10-offline-assets.zip
 Without a pack, train the same recipe here. Rankings can then differ slightly:
   python -m scripts.restore_model --local
-See docs/skill_model/restore.md."""
+See docs/data.md."""
 # Largest accepted gap to the published development score. The three seeds differ by .003.
 CLOSE = 0.005
 
@@ -46,20 +51,8 @@ def complete(path, digest):
     return path.is_file() and sha(path) == digest
 
 
-def read(name):
-    return json.loads((DOC / name).read_bytes())
-
-
-def untimed(value):
-    """Wall-clock seconds are the only recorded field expected to change."""
-    if isinstance(value, dict):
-        return {k: untimed(v) for k, v in value.items() if k != "seconds"}
-    return [untimed(v) for v in value] if isinstance(value, list) else value
-
-
-def compare(name, record):
-    if untimed(json.loads(json.dumps(record))) != untimed(read(f"sk3/{name}")):
-        raise SystemExit(f"Replayed {name} differs from the committed lock. Do not serve it.")
+def locked():
+    return json.loads(LOCK.read_bytes())
 
 
 def download():
@@ -86,20 +79,20 @@ def ranker(local=False):
     import torch
     from safetensors.torch import save
 
-    from ml.representations import private_write
-    from ml.sk10 import train
-    from ml.sk10.data import WORK, load
+    from ml import train
+    from ml.data import load, private_write
+    from ml.embeddings import embed
 
     torch.set_num_threads(1)
-    lock = read("sk10/lock.json")
-    PRIVATE.mkdir(mode=0o700, exist_ok=True)
+    lock = locked()
+    MODEL.parent.mkdir(exist_ok=True)
     # Work beside the final folder, so a computer that cannot repeat the fit leaves nothing.
-    with TemporaryDirectory(prefix=".restore-", dir=PRIVATE) as folder:
+    with TemporaryDirectory(prefix=".restore-", dir=MODEL.parent) as folder:
         staged = Path(folder) / "model"
         staged.mkdir()
-        train.WORK = staged
+        train.MODEL = staged
         panel = load()
-        state, stats = train.embed(panel)
+        state, stats = embed(panel)
         private_write(staged / "graph.safetensors", save(state))
         same = sha(staged / "graph.safetensors") == lock["graph"] and stats == lock["embedding"]
         if not (same or local):
@@ -117,23 +110,7 @@ def ranker(local=False):
         if record["sha256"] != lock["checkpoint"]:
             own = dict(checkpoint=record["sha256"], development=record["mean"])
             private_write(staged / "local.json", json.dumps(own).encode())
-        os.replace(staged, WORK)
-
-
-def stage(name):
-    """Run one training stage in a fresh interpreter so global seeds stay isolated."""
-    if name in ("sk10", "sk10.local"):
-        ranker(local=name == "sk10.local")
-    elif name == "sk3.data":
-        from ml.sk3 import data
-
-        data.write = compare
-        data.main()
-    elif name == "sk3.fit":
-        from ml.sk3 import fit
-
-        fit.write = compare
-        fit.main()
+        os.replace(staged, MODEL)
 
 
 def child(label, *args):
@@ -153,49 +130,26 @@ def child(label, *args):
     print(f"{label:<34}{time.perf_counter() - start:7.1f} s", flush=True)
 
 
-def absent(folder):
-    if folder.exists():
-        raise SystemExit(f"{folder} holds different or partial files. Move it aside first.")
-
-
 def expected_model():
     """The published checkpoint, or the one this computer trained and recorded."""
-    own = PRIVATE / "cc-sk10/local.json"
-    return json.loads((own if own.exists() else DOC / "sk10/lock.json").read_bytes())["checkpoint"]
+    own = MODEL / "local.json"
+    return json.loads((own if own.exists() else LOCK).read_bytes())["checkpoint"]
 
 
 def current(local=False):
-    lock = read("sk10/lock.json")
-    folder = PRIVATE / "cc-sk10"
+    lock = locked()
+    folder = MODEL
     if (folder / "local.json").exists() and not local:
         raise SystemExit(f"{folder} holds a model trained here. Use --local, or move it aside.")
     if complete(folder / "model.safetensors", expected_model()) and complete(
         folder / "mapping.json", lock["mapping"]
     ):
         return
-    absent(folder)
-    name = "sk10.local" if local else "sk10"
-    child("Graph embeddings and ranker", "scripts.restore_model", "--stage", name)
-
-
-def baseline():
-    """CC-SK4, needed only to repeat the comparison study."""
-    lock = read("lock.json")
-    masked = PRIVATE / "cc-sk1/masked"
-    done = all(complete(masked / r["file"], r["sha256"]) for r in lock["runs"])
-    if not (done and complete(masked / "mapping.json", lock["mapping"])):
-        absent(masked)
-        child("CC-SK1 split", "ml.skills.data")
-        child("CC-SK1 embeddings and rankers", "ml.skills.study")
-    child("CC-SK2 development partition", "ml.sk2.split")
-    head = read("sk3/lock.json")
-    folder = PRIVATE / "cc-sk3"
-    if not complete(folder / "joint.safetensors", head["checkpoint"]):
-        absent(folder)
-        child("CC-SK3 probes and controls", "scripts.restore_model", "--stage", "sk3.data")
-        child("CC-SK3 evidence head", "scripts.restore_model", "--stage", "sk3.fit")
-    if not (folder / "mapping.json").exists():
-        shutil.copyfile(masked / "mapping.json", folder / "mapping.json")
+    if folder.exists():
+        raise SystemExit(f"{folder} holds different or partial files. Move it aside first.")
+    # A fresh interpreter, so nothing else touches the random seeds.
+    name = "local" if local else "published"
+    child("Graph embeddings and ranker", "scripts.restore_model", "--fit", name)
 
 
 def packed(archive, name, limit=256_000_000):
@@ -212,7 +166,7 @@ def unpack(path):
     """Place a prepared pack. Each file is checked against this repository before it is written."""
     from backend.app.services import context_graph
 
-    lock = read("sk10/lock.json")
+    lock = locked()
     folder = f"data/processed/onet-31.0/{context_graph.GEN}"
     try:
         archive = zipfile.ZipFile(path)
@@ -243,7 +197,7 @@ def unpack(path):
     # Last, so a stopped copy is never treated as a finished catalogue.
     files["data/processed/onet-31.0/CURRENT.json"] = json.dumps(pointer).encode()
     for name, content in files.items():
-        target = ROOT / name
+        target = ROOT / PLACES.get(name, name)
         if target.exists():
             # The packed graph and the pointer may be written differently, so verify() checks
             # their content instead.
@@ -256,27 +210,19 @@ def unpack(path):
         os.replace(partial, target)
 
 
-def verify(with_baseline):
+def verify():
     from backend.app.repositories.catalogue import CatalogueRepository
     from backend.app.services import context_graph
 
-    lock = read("sk10/lock.json")
-    expected = [
-        (PRIVATE / "cc-sk10/model.safetensors", expected_model()),
-        (PRIVATE / "cc-sk10/mapping.json", lock["mapping"]),
-    ]
-    known = []
-    if with_baseline:
-        head = read("sk3/lock.json")
-        known = [head["checkpoint"], head["mapping"]]
-        expected += [
-            (PRIVATE / "cc-sk3/joint.safetensors", head["checkpoint"]),
-            (PRIVATE / "cc-sk3/mapping.json", head["mapping"]),
-        ]
-    for path, digest in expected:
+    lock = locked()
+    for name, digest in (
+        ("model.safetensors", expected_model()),
+        ("mapping.json", lock["mapping"]),
+    ):
+        path = MODEL / name
         if not complete(path, digest):
             raise SystemExit(f"{path} does not match its lock.")
-        own = " (trained on this computer)" if digest not in (*lock.values(), *known) else ""
+        own = "" if digest in lock.values() else " (trained on this computer)"
         print(f"verified {digest[:16]}  {path.relative_to(ROOT).as_posix()}{own}")
     try:
         context_graph.unpack(context_graph.FILE.read_bytes())
@@ -284,39 +230,32 @@ def verify(with_baseline):
             raise ValueError
     except Exception as exc:
         raise SystemExit("The catalogue or context graph does not match its record.") from exc
-    print(f"verified {context_graph.CONTENT[:16]}  private/cc-sk4/context.json.gz")
+    graph = context_graph.FILE.relative_to(ROOT).as_posix()
+    print(f"verified {context_graph.CONTENT[:16]}  {graph}")
     print(f"verified {context_graph.GEN[:16]}  data/processed/onet-31.0")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--stage", choices=["sk10", "sk10.local", "sk3.data", "sk3.fit"], help=argparse.SUPPRESS
-    )
-    parser.add_argument("--baseline", action="store_true", help="Also rebuild CC-SK4")
+    parser.add_argument("--fit", choices=["published", "local"], help=argparse.SUPPRESS)
     parser.add_argument("--pack", type=Path, metavar="ZIP", help="Use a prepared pack, offline")
     parser.add_argument(
         "--local", action="store_true", help="Keep this computer's own fit if it cannot repeat ours"
     )
     args = parser.parse_args()
-    if args.stage:
-        return stage(args.stage)
+    if args.fit:
+        return ranker(local=args.fit == "local")
     if args.pack:
-        if args.baseline or args.local:
+        if args.local:
             parser.error("--pack places a finished model, so nothing is trained")
         unpack(args.pack)
-        return verify(False)
+        return verify()
     download()
     if not (CATALOGUE / "CURRENT.json").exists():
         child("Occupation catalogue", "scripts.import_onet", "--retrieved-at", RETRIEVED)
-    child("Occupational context graph", "ml.sk4.build")
-    with ThreadPoolExecutor(2) as pool:
-        jobs = [pool.submit(current, args.local)] + (
-            [pool.submit(baseline)] if args.baseline else []
-        )
-        for job in jobs:
-            job.result()
-    verify(args.baseline)
+    child("Occupational context graph", "ml.graph")
+    current(args.local)
+    verify()
 
 
 if __name__ == "__main__":

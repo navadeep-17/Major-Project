@@ -1,1 +1,1 @@
-"""Offline O*NET import/validation command and documentation-only future ingestion jobs."""
+"""Setup and start commands. Run each as python -m scripts.<name>."""

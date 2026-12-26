@@ -18,7 +18,7 @@ const IDLE = 30 * 60 * 1000;
 const CONTACT = 5 * 60 * 1000;
 
 /** How a session ended without a sign-out: while the student was working, or after they left. */
-export type Ended = "active" | "idle" | null;
+type Ended = "active" | "idle" | null;
 
 export const AccountContext = createContext<{
   session: Session | null;

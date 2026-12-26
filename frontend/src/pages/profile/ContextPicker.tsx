@@ -8,7 +8,7 @@ import { MAX_CONTEXTS, type Details } from "../../state/draft";
 import { useStore } from "../../state/store";
 
 /** Each role is sent as its id. `from` names the note a student may already have filled in. */
-export const roles: { id: string; label: string; from?: keyof Details }[] = [
+const roles: { id: string; label: string; from?: keyof Details }[] = [
   { id: "field", label: "My field of study is", from: "field_of_study" },
   { id: "subject", label: "I’ve taken a class in", from: "subjects" },
   { id: "knowledge", label: "I already know about" },

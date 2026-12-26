@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from backend.app.repositories.catalogue import CatalogueUnavailable
+from backend.app.services import graph_service
 from backend.app.services.graph_service import (
     RELATIONSHIPS,
     build_graph,
@@ -106,3 +107,35 @@ def test_dry_run_never_connects(tmp_path, records, monkeypatch, capsys):
         assert report["relationships"] == 6
     finally:
         cli.get_settings.cache_clear()
+
+
+def test_context_layer_points_into_the_catalogue_layer(tmp_path, records, monkeypatch):
+    publish(tmp_path, records[:2])
+    base = build_graph(tmp_path)
+    row = dict(source_file="f.txt", date=None)
+    data = dict(
+        nodes={
+            "Knowledge:k": dict(kind="Knowledge", name="Law"),
+            "Task:1": dict(kind="Task", name="Draft a will."),
+            "DWA:d": dict(kind="DWA", name="Draft documents."),
+            "Occupation:29-0000.00": dict(kind="Occupation", name="Related"),
+        },
+        rows={
+            "11-0000.00": [
+                dict(row, key="Knowledge:k", source_row=2),
+                dict(row, key="Task:1", source_row=3),
+                dict(row, key="DWA:d", source_row=4, task_id="1"),
+                dict(row, key="Occupation:29-0000.00", source_row=5),
+            ]
+        },
+    )
+    monkeypatch.setattr(graph_service, "context_graph", lambda: data)
+    layer = graph_service.context_layer(base)
+    known = {n["uid"] for n in (*base.nodes, *layer.nodes)}
+    assert len(layer.nodes) == 3 and len(layer.relationships) == 4
+    assert all(e["source_uid"] in known and e["target_uid"] in known for e in layer.relationships)
+    activity = next(e for e in layer.relationships if e["type"] == "MAPS_TO_DWA")
+    assert activity["source_uid"].endswith(":Task:1")
+    data["rows"]["11-0000.00"].append(dict(row, key="Knowledge:k", source_row=2))
+    with pytest.raises(ValueError, match="Duplicate"):
+        graph_service.context_layer(base)

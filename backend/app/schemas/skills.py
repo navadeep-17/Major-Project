@@ -31,7 +31,9 @@ class SkillMapping(Schema):
 
 
 class SkillNormalizationResponse(Schema):
-    method: Literal["canonical-skill-lexical-v1", "cc-sk1-review-v1"] = "canonical-skill-lexical-v1"
+    method: Literal["canonical-skill-lexical-v1", "confirmed-concept-review-v1"] = (
+        "canonical-skill-lexical-v1"
+    )
     generation: str
     source: OccupationSource
     attribution: str

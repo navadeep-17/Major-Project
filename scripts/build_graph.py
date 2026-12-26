@@ -1,4 +1,7 @@
-"""Build a versioned occupational graph; opt in explicitly to Neo4j writes."""
+"""Report the occupational graph, or copy both of its layers into Neo4j to browse them.
+
+Ranking never reads Neo4j. The database is a view of the same facts.
+"""
 
 import argparse
 import json
@@ -6,7 +9,7 @@ import sys
 
 from backend.app.core.config import get_settings
 from backend.app.repositories.catalogue import CatalogueUnavailable
-from backend.app.services.graph_service import build_graph, import_graph
+from backend.app.services.graph_service import build_graph, context_layer, import_graph
 
 
 def main(argv=None):
@@ -45,7 +48,9 @@ def main(argv=None):
             auth=(settings.neo4j_username, settings.neo4j_password.get_secret_value()),
         ) as driver:
             driver.verify_connectivity()
-            import_graph(driver, graph, database=args.database)
+            for layer in (graph, context_layer(graph)):
+                import_graph(driver, layer, database=args.database)
+                print(len(layer.nodes), "nodes", len(layer.relationships), "links")
     except (DriverError, Neo4jError, ValueError):
         # Do not echo URLs, credentials or server diagnostics.
         print("Neo4j import failed. Check local configuration and permissions.", file=sys.stderr)

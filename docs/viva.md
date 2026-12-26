@@ -7,10 +7,22 @@ Start with `python -m scripts.start`. Use a fictional student.
 1. **Profile.** Add Programming, Python and SQL by typing, or upload a fictional résumé. Point out that the résumé only proposes and the student confirms.
 2. **Direction.** Add "Design software applications." and show the matches.
 3. **Why this career.** Open the first match. Each sentence quotes an O*NET row. This runs on the laptop.
-4. **How the score is made.** Open the score breakdown and read out GCN, GMF and direct evidence. They add up to the score. The [worked example](primary_methodology.md#worked-example) has the same numbers.
+4. **How the score is made.** Open the score breakdown and read out GCN, GMF and direct evidence. They add up to the score. The [worked example](methodology.md#worked-example) has the same numbers.
 5. **Next steps.** Compare two careers, show that an unmentioned skill is "unknown", and build a plan.
 
-`python -m evaluation.primary_workflow` runs the same path without a browser. It also shows an invented skill and a provider outage being refused while the ranking stays the same.
+`python -m evaluation.workflow` runs the same path without a browser. It also shows an invented skill and a provider outage being refused while the ranking stays the same.
+
+## Show the code
+
+| Asked about | Open |
+|---|---|
+| GCN, GMF and the joint score | `ml/model.py`, `Ranker.forward` |
+| Word2Vec and TransE | `ml/embeddings.py` |
+| Joint training | `ml/train.py`, `fit` |
+| A real request | `backend/app/services/ranking/inference.py`, `recommend` |
+| Everything else | [Where is each step?](architecture.md#where-is-each-step) |
+
+`python -m evaluation.trace` recomputes the scores without the model's own code, in a few seconds.
 
 ## Questions to expect
 

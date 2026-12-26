@@ -78,11 +78,11 @@ class Evidence:
 
 
 def ranked_reasons(payload, state, snapshot):
-    from backend.app.services.ranking.skills import skills_preview
+    from backend.app.services.ranking.inference import recommend
 
     if payload.generation != snapshot.generation:
         raise gemini.GenerationError("stale")
-    result = skills_preview(payload.profile, state)
+    result = recommend(payload.profile, state)
     for item in result.suggestions:
         if (
             result.generation == payload.generation

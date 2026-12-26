@@ -11,11 +11,10 @@ import torch
 from safetensors.torch import load_file
 
 from backend.app.services.ranking.questions import askable, informative
-from ml.representations import digest
-from ml.sk10.data import CONTEXT, DOC, LENGTH, WORK, load, pad, partition, probes
-from ml.sk10.model import restore
-from ml.sk10.train import ndcg, predict, without
-from ml.sk11.report import by_origin, interval
+from evaluation.ranking import CLOSE, by_origin, gap, interval
+from ml.data import CONTEXT, LENGTH, LOCK, MODEL, RECORDS, digest, load, pad, partition, probes
+from ml.model import restore
+from ml.train import ndcg, predict, without
 
 ASKED = 3
 
@@ -23,9 +22,10 @@ ASKED = 3
 @torch.no_grad()
 def main():
     torch.set_num_threads(4)
-    blob = (WORK / "model.safetensors").read_bytes()
-    assert digest(blob) == json.loads((DOC / "lock.json").read_bytes())["checkpoint"]
-    model = restore(load_file(WORK / "model.safetensors"))
+    blob = (MODEL / "model.safetensors").read_bytes()
+    if digest(blob) != json.loads(LOCK.read_bytes())["checkpoint"]:
+        raise SystemExit("These figures describe the published model only.")
+    model = restore(load_file(MODEL / "model.safetensors"))
     panel = load()
     origins = sorted(partition(len(panel.codes))["development"])
     skills, context, y = probes(panel, origins, 777)["two"]
@@ -40,7 +40,7 @@ def main():
         "random": lambda s, free: rng.sample(free.nonzero().flatten().tolist(), ASKED),
     }
     base = ndcg(without(before, y), grades)
-    result = dict(checkpoint=digest(blob), queries=len(y), before=base.mean().item())
+    result = dict(queries=len(y), before=base.mean().item())
     gain = {"nothing": 0 * base}
     for name, choose in methods.items():
         held, wanted, yes = [], [], 0
@@ -57,10 +57,12 @@ def main():
         result[name] = dict(ndcg=after.mean().item(), yes_per_student=yes / len(y))
     for other in ("nothing", "popular", "random"):
         delta = (gain["informative"] - gain[other]).double().numpy()
-        result[f"informative minus {other}"] = interval(by_origin(delta, y, origins))
-    path = DOC / "questions.json"
-    path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
+        result[f"informative minus {other}"] = interval(
+            by_origin(delta, y), tail=1.25 / 2, seed=1111
+        )
     print(json.dumps(result, indent=1))
+    if gap(result, json.loads((RECORDS / "questions.json").read_bytes())) > CLOSE:
+        raise SystemExit("These figures differ from the published record.")
 
 
 if __name__ == "__main__":

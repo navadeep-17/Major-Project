@@ -6,12 +6,15 @@ Run on 26 December 2026 on Apple Silicon, macOS, Python 3.12.16.
 export HF_HUB_OFFLINE=1
 python -m pytest
 ruff check .
-python -m scripts.restore_model --baseline
-python -m evaluation.primary_trace
+python -m scripts.restore_model
+python -m evaluation.trace
 python -m evaluation.parity
-python -m evaluation.verify
-python -m evaluation.primary_index
-python -m evaluation.primary_workflow
+python -m evaluation.ranking
+python -m evaluation.disciplines
+python -m evaluation.questions
+python -m evaluation.graph
+python -m evaluation.evidence_index
+python -m evaluation.workflow
 python frontend/tests/launch.py   # start the application, rank once, stop it
 python frontend/tests/local.py    # browser suites, on Windows, Linux or a Mac
 ```
@@ -20,21 +23,34 @@ python frontend/tests/local.py    # browser suites, on Windows, Linux or a Mac
 
 | Check | Result |
 | --- | --- |
-| Backend tests | 510 passed on this Mac |
-| Backend tests on GitHub | [Passed on Windows and Ubuntu](https://github.com/Astitva183/Major-Project/actions/runs/51828554744), with Ruff, the production build and `evaluation.verify` |
-| Application on GitHub | [Passed on Windows and Ubuntu](https://github.com/Astitva183/Major-Project/actions/runs/51828554744): the model trained there with `--local`, the application started and ranked, and the browser suites passed in Chrome and, on Windows, Edge |
+| Backend tests | 503 passed, here and in a fresh clone |
 | Ruff, TypeScript, production build | Passed |
-| Browser suites | Journeys, explanation, résumés, accounts and skills passed against a fresh server and database |
+| Browser suites | Journeys, explanation, résumés, accounts and skills passed against a fresh server and database, including page widths from 320 to 1280 pixels |
+| GitHub, Windows and Ubuntu | [Passed](https://github.com/Astitva183/Major-Project/actions/runs/51945577688). Each trained its own model with `--local`, built the evidence index, started the application and ran the browser suites, on Windows in Edge as well |
+| Fresh clone | Installed from the README. The graph, concept list and model were rebuilt from public data byte for byte |
+| Model pack | Installed in a second clone, where all 36 frozen rankings matched bit for bit. A newly made pack holds the same files |
 | Served scores | Recomputed in float64 without the model's own code for 21 profiles × 920 careers. Largest difference 1.5 × 10⁻⁶. All 93,805 graph links rebuild the stored neighbourhoods |
-| Rebuild from public data | Graph, mapping and model byte-identical |
-| CC-SK4 baseline | 36 published score vectors matched exactly |
-| Source catalogue and graph | 10,050 nodes and 251,592 relationships matched the manifest |
-| Evidence index | 30,782 passages. A separate rebuild gave the same corpus digest |
+| Published evaluation | Every figure repeated exactly for the 24 trained models and three methods without training. CC-SK4 is read from the record |
+| Source graph | 10,050 nodes and 251,592 links matched the manifest |
+| Neo4j | Both layers imported into Community 5.26.20 and read back. The second layer adds 20,995 nodes and 102,450 links |
+| Evidence index | 30,782 passages. A separate rebuild gave the same digest |
 | Offline workflow | Résumé, ranking, explanation, comparison and plan joined. Missing consent, an invented skill and a provider outage were refused and the ranking did not change |
 
-The two GitHub links are for the Windows and Linux fixes alone. Runs on later code are listed under [Checks](https://github.com/Astitva183/Major-Project/actions).
-
 Not checked: live Gemini calls, Safari, Firefox, screen readers, and use by students.
+
+## Did the December 2026 cleanup change the model?
+
+No. The code before the cleanup and the code after it were run on the same inputs.
+
+| Compared | Result |
+| --- | --- |
+| Model file and every stored tensor | Identical |
+| 36 fictional students × 920 careers: scores, order, student vector, GCN and GMF values | Identical, bit for bit |
+| Answers from ranking, inspection, explanation, comparison, plan, context and evidence endpoints | Identical, except one version label on skill search |
+
+`python -m evaluation.parity` repeats the first two against digests taken from the old code.
+
+Ten tests were removed because the code they tested was removed: CC-SK1 to SK3 networks and data checks, and the CC-SK4 adjustment and its decision record. Three were added for the graph's second layer, false examples in TransE, and preparation levels.
 
 ## Check on text written by Gemini
 
@@ -54,11 +70,3 @@ Not checked: live Gemini calls, Safari, Firefox, screen readers, and use by stud
 - The check changed after that, so the second column is no longer an untouched test. Two faults in comparing word forms were corrected, the order rule was simplified, "all", "every" and "get" left the list of ordinary words, and phrases about starting a career were refused.
 - Allowing one word from outside the sources would have shown 25 of the 102 false sentences instead of 1, and nine more of the honest ones.
 - These examples are few and written for this purpose. They do not predict how often a real Gemini answer passes.
-
-## Earlier records
-
-The recorded results of scripts retired with CC-SK4 remain in `docs/skill_model`. The scripts are at commit `51e7d87`. The [earlier consolidation record](https://github.com/navadeep-17/Major-Project/blob/07152780e841032726a7634de2ef6de03bc5a07e/docs/verification.md) describes the previous cleanup.
-
-## Recovery
-
-The original workstation keeps a private sibling directory named `Career-Compass-Archive-8514cfe`. Its history.bundle contains the archival and academic tags. Verify the bundle with `git bundle verify` inside a repository. For historical work, create a separate checkout with `git worktree add --detach ../Career-Compass-history archive/pre-consolidation-8514cfe`. Check each external .sha256 manifest from the backup root. Copy only authorized paths listed in the corresponding .paths file into that separate checkout at the same relative paths. Never merge historical index generations into the active project. The private review inventory records individual changes, local trees and test counts.

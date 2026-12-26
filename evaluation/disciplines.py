@@ -6,13 +6,11 @@ judgement, not labels, and they never reach a model. This is a sanity check on b
 
 import json
 
-import torch
-
-from backend.app.services.ranking.skills import features
+from backend.app.core.config import get_settings
+from backend.app.repositories.catalogue import CatalogueRepository
+from backend.app.services.ranking.inference import bundle, features, published, reviewed, score
 from evaluation.cases import CASES, EXTRA, profile
-from ml.sk4.context import adjustment, coefficient
-from ml.sk10.data import CONTEXT, DOC, LENGTH, WORK, load, pad
-from ml.sk10.report import deployed
+from ml.data import RECORDS
 
 # 2018 SOC major groups. Cases without a clear discipline are printed but never counted.
 EXPECTED = {
@@ -37,57 +35,28 @@ EXPECTED = {
 }
 
 
-@torch.no_grad()
 def main():
-    from safetensors.torch import load_file
-
-    from ml.sk10.model import restore
-
-    torch.set_num_threads(1)
-    panel = load()
-    lookup = {n["uid"]: i for i, n in enumerate(panel.nodes)}
-    base = panel.nodes[:8724]
-    old = deployed()
-    new = restore(load_file(WORK / "model.safetensors"))
-    from backend.app.core.config import get_settings
-    from backend.app.repositories.catalogue import CatalogueRepository
-
     snapshot = CatalogueRepository(get_settings().catalogue_path).snapshot()
+    model, data, checkpoint = bundle(snapshot.generation)
     titles = {s.occupation_id: s.title for s in snapshot.summaries}
+    record = json.loads((RECORDS / "disciplines.json").read_bytes())
+    past = [row["CC-SK10"] for row in record["cases"]]
     rows = []
     for name, terms, label in CASES + EXTRA:
         student = profile(terms, label)
-        found, _ = features(student, base)
-        if not found:
-            continue
-        ids = list(found)
-        keys = [(c.role, c.key) for c in student.contexts]
-        context = [lookup[k] for _, k in keys if k in lookup]
-        scores = {
-            "CC-SK4": old(torch.tensor([ids]))[0] + coefficient() * adjustment(keys, panel.codes),
-            "CC-SK10": new(pad([ids], LENGTH), pad([context], CONTEXT))[0],
-        }
-        row = dict(case=name, skills=[panel.nodes[i]["name"] for i in ids], context=label)
+        found, _ = features(student, data["nodes"])
+        choices, _ = reviewed(student, data["nodes"])
+        scores, _ = score(model, found, choices)
+        top = [data["codes"][j] for j in scores.argsort(descending=True, stable=True)[:8]]
         wanted = EXPECTED.get(name, "").split()
-        for method, s in scores.items():
-            top = [panel.codes[j] for j in s.argsort(descending=True, stable=True)[:8]]
-            row[method] = dict(
-                titles=[titles[c] for c in top],
-                fit=sum(c[:2] in wanted for c in top) / 8 if wanted else None,
-            )
-        rows.append(row)
-    for row in rows:
-        print(f"\n{row['case']} · {', '.join(row['skills'])} · {row['context'] or 'no context'}")
-        for method in ("CC-SK4", "CC-SK10"):
-            print(f"  {method:<8}{row[method]['fit']}  {' | '.join(row[method]['titles'])}")
-    counted = [r for r in rows if r["CC-SK4"]["fit"] is not None]
-    summary = {m: sum(r[m]["fit"] for r in counted) / len(counted) for m in ("CC-SK4", "CC-SK10")}
-    print("\n", len(counted), summary)
-    (DOC / "disciplines.json").write_text(
-        json.dumps(dict(expected=EXPECTED, mean=summary, cases=rows), indent=1) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+        fit = sum(c[:2] in wanted for c in top) / 8 if wanted else None
+        rows.append(dict(titles=[titles[c] for c in top], fit=fit))
+        print(f"\n{name} · {terms.replace('|', ', ')} · {label or 'no context'}")
+        print(f"  {fit}  {' | '.join(rows[-1]['titles'])}")
+    counted = [r["fit"] for r in rows if r["fit"] is not None]
+    print(f"\n{len(counted)} students counted, mean {sum(counted) / len(counted):.3f}")
+    if published(checkpoint) and rows != past:
+        raise SystemExit("These lists differ from the published record.")
 
 
 if __name__ == "__main__":

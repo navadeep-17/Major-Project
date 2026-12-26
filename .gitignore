@@ -35,14 +35,10 @@ data/resources/*
 !data/resources/reviewed.json
 data/demo/*
 !data/**/README.md
-!data/**/.gitkeep
 !data/demo/profile.example.json
 storage/*
 artifacts/*
-evaluation/splits/*
 evaluation/results/*
-!**/README.md
-!**/.gitkeep
 *.db
 *.db-*
 *.sqlite

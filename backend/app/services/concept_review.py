@@ -7,7 +7,7 @@ from backend.app.repositories.occupation_facts import label_key
 from backend.app.schemas.skills import SkillCandidate, SkillMapping, SkillNormalizationResponse
 from backend.app.services.career_counts import career_counts
 from backend.app.services.embeddings import EmbeddingsUnavailable, encode, local_encoder
-from backend.app.services.ranking.skills import bundle
+from backend.app.services.ranking.inference import bundle
 from backend.app.services.resume_parser import NEGATION
 from backend.app.services.software import identifier, key, software_match
 
@@ -149,7 +149,7 @@ def respond(text, choices, snapshot):
         candidates=choices,
     )
     return SkillNormalizationResponse(
-        method="cc-sk1-review-v1",
+        method="confirmed-concept-review-v1",
         generation=snapshot.generation,
         source=snapshot.source,
         attribution=snapshot.attribution,

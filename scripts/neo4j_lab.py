@@ -163,7 +163,7 @@ def main():
             command = (
                 ["scripts.build_graph", "--import-neo4j"]
                 if action == "import"
-                else ["evaluation.verify", "--neo4j"]
+                else ["evaluation.graph", "--neo4j"]
             )
             subprocess.run(
                 [sys.executable, "-m", *command],

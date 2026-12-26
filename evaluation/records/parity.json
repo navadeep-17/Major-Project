@@ -1,0 +1,942 @@
+{
+ "checkpoint": "1f412e05db18817a195a02f92fa729ac0909372c7774f025134e793db4b5e8de",
+ "candidates": 920,
+ "profiles": [
+  {
+   "case": "Computer Science",
+   "scores": "c22d6d9ce9b448048cad965d500ed8dddfad3ebbf96dcf9d5ca7bc252fa28bb9",
+   "order": "be12ff118fa02bf8f95af01a64f5d22fd2974ef54bcb4adc138ca51aa0894254",
+   "top": [
+    "15-1299.07",
+    "15-1255.01",
+    "15-2041.01",
+    "15-2051.00",
+    "15-2099.01",
+    "15-1221.00",
+    "15-1299.05",
+    "15-1251.00"
+   ],
+   "parts": {
+    "student": "2e6c5448c36f3bba4879132e3254d454dd756d71c8149d9e5015cefbf5a8f074",
+    "attention": "1eec4deee095638c1a9cc7417c694b3981023b04bcf05f335e6cfb2b12ddce02",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "2ccbcd854ae62e3e89327dccc88f019bdf715679331cf5a966e03ed99bbdd5aa",
+    "gmf": "27f573297868ad30f4cfebdbc149dfde4621a643944b54c3a024dd91ea600803",
+    "raw": "7a315cc2e31111ef479fd776bd6a7d2554b5759174234d6c62dcdab13f4491f5",
+    "neural": "b83792bfcc7c30dd5c01991622c4c5b721ec251b0f633456dee1c5ed26e6094f"
+   }
+  },
+  {
+   "case": "Software Engineering",
+   "scores": "c5589c986521506ebd64bb5dfcd9535dceec61831ccaa4475fae98937939fd44",
+   "order": "14d48544e0f66770502743eb967b87b5dc8bfe62ffb0447410dec59e89ff325e",
+   "top": [
+    "15-1299.07",
+    "15-1299.08",
+    "15-1252.00",
+    "15-1243.01",
+    "15-1299.02",
+    "15-2051.00",
+    "15-1254.00",
+    "15-1244.00"
+   ],
+   "parts": {
+    "student": "d6457345b38d1de2d10649dc716690b0359b9d3020ec04a05f34d2a20a53ebf4",
+    "attention": "8006801d1518d551063782fc00f8609dbe4251fe3af103ad9fa362f162bfe227",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "a2585da7a3dde9e308d062050120289f83adda4261a50dfa94d2c29cc313b698",
+    "gmf": "601c9fd4157eb834fc4bb598be05e3fadab7e3d0512a77778f7506df231d00ae",
+    "raw": "a6af3b07948212e2b7470d3e04ce6656e19b53d03591d3826ffa522a84f4d80b",
+    "neural": "4c7dc1e60b7cc95cd98da3ee2a38f40240d4d63f6e2d1349cfa25fd9f60dc274"
+   }
+  },
+  {
+   "case": "Artificial Intelligence",
+   "scores": "b3e1160a4b2b18a4b8cdd8a37e6269f4547811c19b3855f926d8cad8a3976d42",
+   "order": "034182f5646208daeec94212367d06ed2cad0d87922893433383f70f1b2fd8d5",
+   "top": [
+    "15-2051.00",
+    "15-1221.00",
+    "15-2099.01",
+    "15-2041.00",
+    "15-1299.07",
+    "15-1252.00",
+    "15-1243.01",
+    "43-9111.00"
+   ],
+   "parts": {
+    "student": "dd32bc438695215869ca1025a028b2aa210bad7cac91610397217bef3464e9e2",
+    "attention": "d043ce6da1db1cd2db2203a7c280e8641ba811329ae89f729078da324a75ae7f",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "7f8150391f32c0894a2e46401b76a4f17748a11717aea2fbc3c4c2cdd2f76ac0",
+    "gmf": "d89c8c4f317ea7d888b2fb9108c5161102d0d7fbe4a1c9e3f4b7195e276983b3",
+    "raw": "130706340d3c38297b41ec6d14f59632b25c0833c7187d8aa38d4e4962886876",
+    "neural": "442f6f7c374fac399cd41468402b13b4f72bb7db7092d36f90ca785f02e088c5"
+   }
+  },
+  {
+   "case": "Data Science",
+   "scores": "332c487872eeb33975ff19f010bde33c662d2cafc2240654688f1ba0b57b3ffb",
+   "order": "d8b97f3ccbc9223d0b3ef9932016d574a46e1fbe3b30f87720825592b1f68775",
+   "top": [
+    "15-2051.00",
+    "15-2041.00",
+    "15-2011.00",
+    "15-1221.00",
+    "15-2021.00",
+    "15-2041.01",
+    "15-1243.01",
+    "15-2031.00"
+   ],
+   "parts": {
+    "student": "fc57db0026d6f1ed09a38d56590954a35df9cd9436dbde2c60930dd65d350936",
+    "attention": "2226d9f618ce33f9e8c84dda60c277a5902d25924fc0dbe02ad2d27a27fb947b",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "0cc89a08d3013f02278930f2b800b30a114c3bc2377ba45c6ceb921d7fa68394",
+    "gmf": "7c18b1a74c6348134d5f598b98fdda8386529d12ed33c598d193aca44a264683",
+    "raw": "b8108341dfaf3dca6ca10f4548eaf63b2e7f4b51ab9e761a06554394f50e5900",
+    "neural": "499934edd7af7d19faa4d070d742435e8bfb79482fbea30854fdbda22a867905"
+   }
+  },
+  {
+   "case": "Cybersecurity",
+   "scores": "ebaae5d58256112048ede4cc8126528a247ce2668b40c4c3475bfad9daf8ad6e",
+   "order": "983ca4cace498798175b26032bacbe5472412b81c057b6483d715b100fabe6cd",
+   "top": [
+    "15-1231.00",
+    "15-1244.00",
+    "15-1299.05",
+    "15-1212.00",
+    "15-1241.01",
+    "15-1242.00",
+    "15-1299.07",
+    "15-1254.00"
+   ],
+   "parts": {
+    "student": "0c4b7af61acb0822dd893c30960135d9ece96bb333ab03ad8bd59d134fdbc9b0",
+    "attention": "a899180a68a8acf5612736ac07f60a3445baced92eeb380d78c8f00946aeea42",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "4bb2ccb5dd13682d703e30bb5848a4f933a4cc22992c2dfa8b480a94e0f68e6a",
+    "gmf": "290acbca8647575958dcc4bbecb59c45f4f3f87a088b605abd6f6f9a5ec5f04e",
+    "raw": "b665e8a9273f8ae01d817aae20f9fe83cc47401e5b401b0b491e5c6eef2c0d59",
+    "neural": "3c2785a9c72922427ae36d2a4875f0e42378ce59223fca7159c6fc29ac566aff"
+   }
+  },
+  {
+   "case": "Electronics and Communication",
+   "scores": "0346f062feb88d442b52b9856caecf3db1d7227417f2900b47dfc6752c422a0a",
+   "order": "f6b962492417bb81329662f60480b139c18321b749ab53692566b622a36e61de",
+   "top": [
+    "17-3023.00",
+    "17-3024.00",
+    "15-1212.00",
+    "15-1231.00",
+    "15-1244.00",
+    "15-1232.00",
+    "15-1299.08",
+    "17-2072.00"
+   ],
+   "parts": {
+    "student": "101f79a6760054ac5597f7285964d685cac6b15a98ba3c19274e0c23f80b6f8a",
+    "attention": "8fa79c8c761f1d951a2021de25a535ed5aa1c71a884d265b88fb88e01608279e",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "5f5a5b1d9fce295c7a0cd3cd44178efbca22e9b13d6750d0f1934fc47540b171",
+    "gmf": "d0230d0253e1f15b66501dfdc538b8f9f95d47b436d12ed0e8d0b5b4a85389fe",
+    "raw": "93c808b592388093803c3dcf1e995343ce1e79a9890e5f6b0d0b41c2233c100d",
+    "neural": "d33654a3c872a56ce96966d9398b2c0d246d1b396d60b224f7735c2201a266f2"
+   }
+  },
+  {
+   "case": "Electrical Engineering",
+   "scores": "88c0e6b47d9def5c809c77eb22cc137923dd27695743f2d816786d9a5ccef597",
+   "order": "abd5d4c242f39a9cd887fc9db0da2459b613dbad8d2c7983ebb1b23f378310de",
+   "top": [
+    "17-3021.00",
+    "17-3023.00",
+    "17-2141.01",
+    "17-2071.00",
+    "17-2072.00",
+    "17-2112.03",
+    "17-2161.00",
+    "17-2199.08"
+   ],
+   "parts": {
+    "student": "7ea10c56073159fcbbfb8f9e9dbde6f1f6532e257cc607dce0c2ca74c2b821ae",
+    "attention": "a784c26775ad50c3bef27850dcd35d2346af62568cd40d1376b735830d2ac5fd",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "5493d89f9fd6f9beebc4e3edcbc20a59ffb7ad6b0b71367c64c00fb383703df4",
+    "gmf": "4e8fe2a745efbe96e7220da5b886c79c9f41a92ac53de2f51e8d10cb28cd91a9",
+    "raw": "92a628812d02b53190cc9714e646214c81521e5e2e7fa28f09592470e979effb",
+    "neural": "020256bcc7992af33b7b43740bb3ddf3dcd7a986f1580a900d5b269861199ba3"
+   }
+  },
+  {
+   "case": "Mechanical Engineering",
+   "scores": "7598dda120fb4f28a437f8a090d70d7dcd8e610cf8f1c845eeafed4c78e44d25",
+   "order": "15e3c44a3291a9b5c90fde1f19e493300c9506b0bd6f645ef349b39e777107ed",
+   "top": [
+    "17-2199.05",
+    "17-2112.03",
+    "17-2141.01",
+    "17-2072.00",
+    "17-2041.00",
+    "17-2141.00",
+    "17-2121.00",
+    "17-2199.03"
+   ],
+   "parts": {
+    "student": "f2bc08353f001a74438e84b01281b619add4f4949990974f0ff1879dd58706ec",
+    "attention": "e6667eea4c837f17e28684d249d3bada6c9098a0f74c72e8540b2441f1f43881",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "50cf93d4217122d68d3d8b23c318ae3230dc6b487bf4a1995bb939a587719598",
+    "gmf": "4dff4db0741e3c0bd6705419b11c3d6191e5713b932c423a504d0ed35b2220a2",
+    "raw": "90482c278b8f3571566c538ebcfd390a4ec4a90c2307f6fbdc96f4c54ad2c714",
+    "neural": "5bf3cc12675ac484b350765c27126bcbbefd7216f5695f2ca4d4ee7f03e3e7f8"
+   }
+  },
+  {
+   "case": "Civil Engineering",
+   "scores": "df369019aa174eedc7e1d4b452fc1fa8048eb439e7cba1beec11d0553e3ff90e",
+   "order": "40935cf9ac25a027601aa72083731747cf13d1c6b17a168d0fbf7d129e54ce9b",
+   "top": [
+    "17-2141.00",
+    "17-2051.02",
+    "17-2071.00",
+    "17-2121.00",
+    "17-3026.00",
+    "17-2021.00",
+    "17-2151.00",
+    "17-1011.00"
+   ],
+   "parts": {
+    "student": "717eb804333be3c08adf58b68d9652754c32f3e979054a580b2df784a3171cde",
+    "attention": "777907f2a38f8c3854543b00c62c5bc99495d96d9ac0183f39cb6602cfefd2f4",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "9080b587a17cb1c82a6ae9190b27a139794f376919712610a384c639ddb23556",
+    "gmf": "8ae44f83b7c4cf0f776b55d4100e713baf21c44c9e2ef7ebab30e5560e4c228c",
+    "raw": "9106939669172d16bf2d09cb944970a3ef5dbf4797270fa133b5975a7dd38255",
+    "neural": "f0611a5e46887c7836226467dc7f7fa543fa6fe6ba210045be4f9ffaacdfd49a"
+   }
+  },
+  {
+   "case": "Commerce and Finance",
+   "scores": "4667d5f6ac51103cdfa862353a53a578d1e18234ec2dd32041cfd4a7367474c7",
+   "order": "5b4772c153657b99d2db626025c8614eccfd90b18147a36e74a3f3ecc14c64c8",
+   "top": [
+    "13-1023.00",
+    "13-1051.00",
+    "13-2031.00",
+    "41-3031.00",
+    "13-2051.00",
+    "13-2054.00",
+    "13-1081.00",
+    "13-2041.00"
+   ],
+   "parts": {
+    "student": "5c91bbb5af3c97485bbd14869aa292553832e49d681273f822158134d9000cae",
+    "attention": "178ed89766c35d4930b5588ae6ae18c11c650afe1262d35613bf9e2ca4f6a2a3",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "a86e99a37a16db45f531b117acbfb1172c637e414c42d1fd376bdb51aeec244a",
+    "gmf": "d3512234e5976043195a3485cd00a883bf747a7bcbd7b29937d64e0992095cf2",
+    "raw": "2c3e5bd806362570137ca769dfc5f6af6f50c90be65a3b34f68e3995a66891c4",
+    "neural": "94ebba02947ecd6b1c9fe70f96ce815f38a101216b20613ee22cec9cb703daed"
+   }
+  },
+  {
+   "case": "Healthcare and Life Sciences",
+   "scores": "d6cce6591510f333c8fc0847df228e5fb71799efdcc6127d3c5831af239e77ed",
+   "order": "131f1a911136bbf02fce4d453c60b3b23c60abfd0874f187a16d8c00a7ea7c1d",
+   "top": [
+    "19-1042.00",
+    "19-1013.00",
+    "19-4021.00",
+    "19-1029.04",
+    "19-1021.00",
+    "19-1022.00",
+    "25-1042.00",
+    "19-2041.00"
+   ],
+   "parts": {
+    "student": "c561274665b891a94912de5592a43f02f21a28950f97fa07b190295ce68a3098",
+    "attention": "51d6d6bf2402de030c42eca50d3fbce21dd031e2f1c45ead18945e4b1ed029c5",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "c1231fd84901e572a5e2336199f8736dbed13905f5ff6c70c5268a200110cd7d",
+    "gmf": "6087cc855fda5ab303cc78ac8c0b938638ca5e4088c9c2d88ec040cdfe8326c0",
+    "raw": "e1c4abfa303b67c3131eea225eb8b4ac1efde4edeaa5158f793e77f5c4b965bd",
+    "neural": "93588395a8a36ec5c581710acbdf495852cba131d8d510b86ce8f5120eaab76d"
+   }
+  },
+  {
+   "case": "Agriculture",
+   "scores": "0f4b51f536956f7a3d7a40a693a16403809fa6f05b53b2802d0f70977e64bb0b",
+   "order": "657c6a0f844c48799db831cda0db2064d95f5e6275c0d9500bf2ddae252ef87c",
+   "top": [
+    "45-4021.00",
+    "45-2092.00",
+    "45-4011.00",
+    "45-1011.00",
+    "11-9013.00",
+    "47-1011.03",
+    "17-3025.00",
+    "19-1032.00"
+   ],
+   "parts": {
+    "student": "003eb7f91686846b4be18b0a35c466a179a1eb0a444f2cc9bcb829c7b87d652e",
+    "attention": "548b4403b2156665185e1b5b3e2449bfb78d80fb96a86b818d1207985cd62414",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "eb4b8becd41c09c60003fee64da19de9a1f4298d592fd381ef2957ef1505aa66",
+    "gmf": "9992d491718def134ec9b08adfd47138f7de4ae9a05348cad4489a20212bca1a",
+    "raw": "e46801d359fec6bae14593cb7ff44944b4445597ab15ff2be84b777a02172484",
+    "neural": "426d8d13eb268020c22efe546647a838e6ff6d4ec05a16c6310674f67380f730"
+   }
+  },
+  {
+   "case": "Arts and Design",
+   "scores": "ec5b7d291d7cbd342128011a6e7318a3757df8c9e56839597eb480a98f8887d0",
+   "order": "3aac5f9920255967d8952a1154a06df19b8245aecb098ddaefa100cbcb8be47e",
+   "top": [
+    "19-2041.02",
+    "15-1255.00",
+    "43-9081.00",
+    "51-6092.00",
+    "27-1013.00",
+    "27-4032.00",
+    "17-1021.00",
+    "51-7042.00"
+   ],
+   "parts": {
+    "student": "3732975b13a6f68f1b6d27ac7f86bac0ca076c9512003e8f5d788d932291ca45",
+    "attention": "dd20d4a601cc1f8b7de6d6c6e3899123b2be09acf7c335d8f8cf0fb7e0a51675",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "68e4a9c6563e9c55b4c12dec14fc5012e9a03a2774b4aa0079838abe33bceecd",
+    "gmf": "6a79c45edbff307bb89ca7a7b55f1b65fafe375dd5b1b76ba314f6d0c6889e77",
+    "raw": "889c7b25534c7b636dc2c86fd3ba79f7e0d46ad491dbf0a97581c1a397ac819b",
+    "neural": "ae5d8ccc13be05bfaa071f9abe6f1e5e8b78fead4f69d532c8a97db4ac39f629"
+   }
+  },
+  {
+   "case": "Humanities",
+   "scores": "be87ceef93d2c78417989532c4502490b751c0a7e2a50e2ffaf30c7ea99740e5",
+   "order": "984732cec44089baf9069756ee24f2a66de93ad59793741404925bd9784b9f72",
+   "top": [
+    "19-3093.00",
+    "19-3091.00",
+    "19-1031.03",
+    "19-4061.00",
+    "19-3094.00",
+    "25-4011.00",
+    "27-3092.00",
+    "19-3092.00"
+   ],
+   "parts": {
+    "student": "54c8439ba0414636acbce107dfaa391e6618ce1baf239cffc6faf18c6c59ce4c",
+    "attention": "04f9d549a55ebd595e385a98171ec1bc738850d82966d83b82f210bfb19e35f0",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "82ff20b33194cbbb55fb62f76486b64c365f8f0f8433f7fe43ce349aca694e85",
+    "gmf": "d8917d37b5684082e64d561fd237516e6616426178dd6871eff0c0c14879ba25",
+    "raw": "f98a8ff472c799c13a8225c6f6cc1139921135706154e3a4a75838d06d6c6e55",
+    "neural": "ba96ddff251b6ca7825e71edfde2796f904733d05bf56715f8730b7e28086d0f"
+   }
+  },
+  {
+   "case": "Sparse",
+   "scores": "e5cc326991944a5dc42ad03edffd45acb6492aec20421a54285f932bf3b3300f",
+   "order": "390871fdfc53cd6817dc8cb1731da8959bc1c744a2e032aba99fcbb481d7b743",
+   "top": [
+    "19-4061.00",
+    "15-2051.02",
+    "15-2011.00",
+    "43-4161.00",
+    "13-1161.00",
+    "23-2011.00",
+    "11-9121.01",
+    "13-2054.00"
+   ],
+   "parts": {
+    "student": "0c3155600b5154439fa9ed8e86a58dbb2f9157168dc7173244597e54fe2eb2bb",
+    "attention": "2f64a6dbd989ceac796bcc03ba2b163d859a6aa873504541ba6e5b5a676b358c",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "cd922c3d58d18556842635da9100c9f2cf7a198cca77f677334d611fd88c4b4a",
+    "gmf": "880d20db0c09b56f38d92efaf4b9d0df98e1d71340ef9c52d508670f9c7d5457",
+    "raw": "75df67f1aa781acf2f2711f30e75629e69a7ca7d1fb612dd09585f3a1d779d6f",
+    "neural": "fc15eadc189ec763bb1807fd52cd8b8e401773de8fb48b21f4544903157ca240"
+   }
+  },
+  {
+   "case": "Interdisciplinary",
+   "scores": "1bdf80da9ed6de3ffa1861744bbdcd09dae4780b8ea974ecf659569cc7e4a50c",
+   "order": "7d6479b009ba8390692c23f01cc12b07c93221371eeb84736366cf5a2e6c9814",
+   "top": [
+    "19-1041.00",
+    "29-1171.00",
+    "29-1241.00",
+    "29-1071.00",
+    "15-2041.01",
+    "29-1229.02",
+    "29-1222.00",
+    "29-1051.00"
+   ],
+   "parts": {
+    "student": "69ba0b2b8c0b7350bfea84342df69899b64d068ecf5f513ff528d034b88600db",
+    "attention": "2d40e097862e55f97b2001de116e5fdded545f84828a561ac1b26ae831abe88d",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "d7b43d8c6e762a84789fb6dd4e0eab2bafd3b7683258e1bcbfe2d86dacfb5d17",
+    "gmf": "219fda60057264a0c9d4031c1ba8bb6fa217917e9a798af7ba4f2f78fbfade19",
+    "raw": "1ecfba2150937f917e1748a916b45b2e12c5a344e1825d31796b91cd66bb0cb6",
+    "neural": "8b452ea140d7c543f2e14df689b952531852d2769ce2ac01c8be083ee3cce494"
+   }
+  },
+  {
+   "case": "Conflicting",
+   "scores": "c2933cb858297c68743868d9241a2461cc4da5bb84fa71b0cffddad9cc1198a6",
+   "order": "d35c58bf87d4748f0ca7c8d835919b7d3af59240f9852c9c5ae5580a171400c3",
+   "top": [
+    "17-3021.00",
+    "17-2199.07",
+    "15-2021.00",
+    "19-2032.00",
+    "15-2051.00",
+    "19-1029.01",
+    "19-4099.03",
+    "17-2141.01"
+   ],
+   "parts": {
+    "student": "b80b8fa8ce12b84dba3e86e13547f9cba97786c221077ad9274db4d079b61bb3",
+    "attention": "0e9517b7abc849f720a56582cb0785f3436e34adf4a7b3f8d17bb1bbf72c6d0b",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "bd403b154d487fb516a9e351b8f09ec8ce1106310a471425199a42d91366fe94",
+    "gmf": "918f1f79a1252212e4e7b01cf0f1eafbdf82e864c48d63e08afc7a3f84835b61",
+    "raw": "2033804dedd68488ca2a96a0ead175e69e1b1a6e8a95c9a153f97aece9adca0b",
+    "neural": "1aaee21dedc1920b3690fc6a8a2d6656bb7d2b1a0df8bddc672e1b308b36cfee"
+   }
+  },
+  {
+   "case": "Tool alone",
+   "scores": "ccb71960470758810e3c8e0530bb3a9b169abd86770fa2faaa36f33f08c47ab8",
+   "order": "d57af4240f8c3c77d296081e1c0eb5b7094e0c585a7d05822c4ca417afbdff3f",
+   "top": [
+    "15-1212.00",
+    "15-1244.00",
+    "15-1231.00",
+    "15-1242.00",
+    "15-1211.00",
+    "15-1299.08",
+    "15-1241.00",
+    "15-1254.00"
+   ],
+   "parts": {
+    "student": "40ec39b1faa176bddcff0d8c7d82ada316a8e73c478829a01a96ba467dd7f2b9",
+    "attention": "a359bce5d4327ec11cbdd2e387e3157b8c70cf8a1d8c539b950cc50c492c64e1",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "f781268c24c1d9787c4ea78141ea04fa28cd8daf31c530990b9b6477fea00fa5",
+    "gmf": "98a6dd51104c4ca71aecb117b2d2f79795aafd3dc8bfc0a40546ee257762f3cc",
+    "raw": "72eae9b0760e9974a9e6563da841ba0222416933898a5d83d8aca18670c33576",
+    "neural": "0fa6a78a429a9f9387ef4326ad7b89be9ac31dff11a92e09a8a2c036a6a10a1a"
+   }
+  },
+  {
+   "case": "Tool with general skills",
+   "scores": "4312c3bc092dcb1676cc20b1d6453f409c72f8b593c90efa0e6c1bb27c155669",
+   "order": "def71ef649ddc087a8ac788f0da9e993a4e23ef62653619ff4a9c005304af075",
+   "top": [
+    "15-1254.00",
+    "15-1255.00",
+    "13-2054.00",
+    "15-1231.00",
+    "15-1212.00",
+    "15-1299.05",
+    "15-1299.04",
+    "15-1242.00"
+   ],
+   "parts": {
+    "student": "39206f285ccc0d9aa5d65c019f0ac01b3f2bf87b89848e47cdf8bc8423d98680",
+    "attention": "e5c1e89de4e4e5344cfa0854206814bb8d1fe4777639198f5abe7c8ef2c2e23c",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "eab91f926f2c9e4242dcc69ecafc390fb4cc57ecde1871e60f14d26e7a1ecaba",
+    "gmf": "181a0c0776d3cb7af7c57db0d9cd603d8cae411930469f4204148ccd3b263702",
+    "raw": "a041f0921ed7bbcaeabe53f622898515121ac623df783330c8c50d0bedc8d5e6",
+    "neural": "2413244d0ed37aa0f5cbc6237d08486a962e1725bb27c0e9aab574530d968a0c"
+   }
+  },
+  {
+   "case": "General skills",
+   "scores": "f9b6797c4b3a735f74ddf9330e3c72b8eabe65de5896babe6f24fcd330a07a2b",
+   "order": "4b4800bc4ae4b09ed647a7576c6f2b1a979b7ad14237dc228839609ef779ff02",
+   "top": [
+    "43-9081.00",
+    "43-4121.00",
+    "27-3043.05",
+    "27-3043.00",
+    "13-1032.00",
+    "43-4171.00",
+    "43-4071.00",
+    "25-4011.00"
+   ],
+   "parts": {
+    "student": "473327c9c00a8078346b09edfb2efbf45fd31013d94a81551e06e82e7b0353cc",
+    "attention": "3d762744cbf58b469c82122ffede7a1199d8da85ee568728b02dcc84b6293e74",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "bd72d869c33e0013f00673cff4e8b33d4cbf4ce6a0ffd5c29f75728b8e8f64fa",
+    "gmf": "3f3f94276f2e5878a865579a4d5b65aafbd5346e1b64af9ba1f504a41f256d48",
+    "raw": "00338d356b005ecbe64056e4ba3d1521f96323efd9898c9ac03dfe0a815106a6",
+    "neural": "0269a2a0dc0c237861442f9ae8bc9a6b125ab2161bcc5b2126706e796bd9ff86"
+   }
+  },
+  {
+   "case": "Computer Science",
+   "scores": "d9544fc9887e0699d2dc421b3228d00bd26897b7faba4351656ae59f197eb65b",
+   "order": "6329f944562f187a29e03de942ac65cb991c1f9aed2145adedb8ecb8e215c869",
+   "top": [
+    "15-1299.07",
+    "15-1255.01",
+    "15-1299.04",
+    "15-1243.01",
+    "15-1299.01",
+    "15-2041.01",
+    "15-1299.05",
+    "15-1251.00"
+   ],
+   "parts": {
+    "student": "83ce8109ac308c8c53905faa5c882ef289421e9fcb276c022a7a269d88c728a0",
+    "attention": "4964fd11b6ee1dd39bf72bc68d50b48d7f67511cdfaa17a0e9984d91476fdd85",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "d4794c1555adf87a15e9ae911b28a5327a3eabda9bd360c3d06ebc3c481c6690",
+    "gmf": "d9e6c7061129a6dc21abc43f70c8f8f4b922ee8a71697c08b7f802153f26c454",
+    "raw": "ba822c84e2f24113339c034e3cfefd2e3a487259da770cdc7337feacefbcbb88",
+    "neural": "32a6e3ffe4847aaf96b42427a05309d55c84d546bc18f7477d09f1644ea1a206"
+   }
+  },
+  {
+   "case": "Software Engineering",
+   "scores": "ca51895c6a5cfefe003912712156edf76d140595cc5cf05aa68e9379d8923fa2",
+   "order": "5d1c3fb66f31c7b9b73e7e8b2a31e02c1704523e5785567ebb4909b8179c988d",
+   "top": [
+    "15-1299.05",
+    "17-2199.08",
+    "15-1299.07",
+    "15-1212.00",
+    "15-1244.00",
+    "15-1253.00",
+    "15-1299.02",
+    "17-2199.05"
+   ],
+   "parts": {
+    "student": "eb2044cd91839f00861d26f098b7ebfe311a9739da2640513db2cf567c2905fb",
+    "attention": "5f884795141e61f7988174fc0f572b21e98f4658286ebc019583edfb203586e9",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "045b9ceaa65c80cf4ab2f65b4da7cb1e39c254043a35d41af1586bbf9586913f",
+    "gmf": "e7ddb7b020c1ad4e09a704bc54dcbf502ff3c53474a0f2617c588c15117bdd1f",
+    "raw": "cc13f3b579bfd75deda3686bd69e171765374fb472d5053f1ec853eecc53ca29",
+    "neural": "d24655af2e0ed17db12b9745402bb72706ce1217995d82a96fe3f282ba39f342"
+   }
+  },
+  {
+   "case": "AI and Data Science",
+   "scores": "3916228e6d2924dbf8cc6474db49b40c738606ee2381850beaf9b96c2e37936e",
+   "order": "ae62ec7a9f7cbe2df95cb96fa864888619af57d61f6f9172944d4944f051ab41",
+   "top": [
+    "15-2051.00",
+    "15-2041.01",
+    "15-2041.00",
+    "15-2011.00",
+    "15-2021.00",
+    "15-2031.00",
+    "15-1243.01",
+    "19-3099.01"
+   ],
+   "parts": {
+    "student": "ab96a709070d56b08c4bd6089bc0343d517975c5db0baf013a322aea26f1769a",
+    "attention": "fa08637a719460500314f43148a02ed47b16e9d39e40325eae1c1eaaea4b770d",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "31152ba30f7a1c8a6161247efd0f7af55c44764b33301c50a0a1b2cf6ea3990b",
+    "gmf": "ac67eee25e96de19f548fb535e786ad2cbc808fa8bbb2b17faa98a652d8b7503",
+    "raw": "ac99b40ad10d9b0a0d13031a56285387332d38045b269de7db5a372799e3d4ac",
+    "neural": "d4fdfb42c0baf67ef86a5a8dde5f865b29a7007f80e49aa0ab579db9c470156d"
+   }
+  },
+  {
+   "case": "Cybersecurity",
+   "scores": "eb31f2f81fa603a45a3b811aad6021cd0404e2e9ec0dc91ed7fb3caf9bf8bae2",
+   "order": "445606f2e13a321252c9119143952859f7d934624f62f568805e720ca25e2378",
+   "top": [
+    "15-1231.00",
+    "15-1244.00",
+    "15-1212.00",
+    "15-1299.05",
+    "15-1241.01",
+    "15-1254.00",
+    "15-1242.00",
+    "15-1299.07"
+   ],
+   "parts": {
+    "student": "d966ebacf4e1bed1fbf477fd677ea59795a7f72eecb597f866329c0ba8c85d22",
+    "attention": "c588e7a6bd07ccfde3484cbc2f53c0c5c42da17c86a4bd47eaf825cfac83bb5a",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "51618cb78947b1f1672f08f3a250ae570d5685773c2712e2771d9a5734f9caf3",
+    "gmf": "a77d94d598c8971326e3ea55646336b4e2fb01fbfbbb7770391586556d79b650",
+    "raw": "cd9b5842ee8d87018f5559c0a03e6374196cddb6459305c3883d0c65418a29cd",
+    "neural": "e49d1da6370b1bd2517f0d758e3b387a8f3164972a7653d733dbf60c567eb721"
+   }
+  },
+  {
+   "case": "Electronics",
+   "scores": "3e962162555b0f6ef50707b51a9c7aa5d0431d44f422a062f9dd3c305ecc777a",
+   "order": "0c397b7e1a79a4b3f4c42ef0e18845a28143f1cc7a144b8f1e1f9eb250dea9ac",
+   "top": [
+    "49-9091.00",
+    "49-2094.00",
+    "49-9062.00",
+    "49-3041.00",
+    "17-3027.01",
+    "49-2091.00",
+    "17-3024.00",
+    "49-2095.00"
+   ],
+   "parts": {
+    "student": "17332814895a9c31451607a6f5e759b2443f9e4731786aea451c7d538afaae66",
+    "attention": "964ec2c641dd106ad8b6e82b811bf236129a1d81e9098a46bcb644cb442b653d",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "c9dcde8eb998814cf93a9d454e703ee3c462e49f278f31a400fc22717c79de7e",
+    "gmf": "e33a450a2823cbb38319afc0b48f690137a4347666d01de8d27e59f2b6c4da00",
+    "raw": "609a23fd4a8c502c7871f969ecd6d0b0ebc214fcfb3c5b1303b615a978bf57f5",
+    "neural": "2d7774a31e6643b3f48e2b5e107c5b41f7ca6da5c7c6b3a2f5f6893183489b93"
+   }
+  },
+  {
+   "case": "Electrical Engineering",
+   "scores": "6bcb11a3f96696ecdb4e06ec0b7f1e78283130205ae1f3f7125a8b8e87606ce2",
+   "order": "2d66ab27d3d28fac2e91eb76ce368b71e62fc778ddf55669ac168069144e9407",
+   "top": [
+    "17-3021.00",
+    "17-3023.00",
+    "17-2072.00",
+    "17-2112.03",
+    "17-2199.08",
+    "17-2199.05",
+    "51-2023.00",
+    "17-3026.00"
+   ],
+   "parts": {
+    "student": "b0a31d1d9fd8db9ecb40b581f567fa9edb302f225b17111e4666d610d5bb70f5",
+    "attention": "c520d0a234d5c542801c8d19eca6649011a9b50230070938d798141e97c79f65",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "56f50372b750262b2ad3af0c2aba13530d180c4d7dbd3ca86253a7d8242dcda0",
+    "gmf": "93a1281f2e19d2ea56db9150443c995fe5f2dc178cf51da4d1dcca375d0aa50c",
+    "raw": "9953e12f87a03bd8abdcff9482076ef0892ee5ae009b85200ccb01967ab07451",
+    "neural": "43a1d4abd3810c11bc994cf1abbb09d263b8331b29cfe49fc785fd9615dde24b"
+   }
+  },
+  {
+   "case": "Mechanical Engineering",
+   "scores": "5eb38b1d84008171683c25d4cd304c02bf2300ebe1a6d67343f4e613086b8dc9",
+   "order": "a6a9b7495c6440b11a5f2fa9b21748caaa712bdff7c9f28b4e346df66097b221",
+   "top": [
+    "17-3013.00",
+    "17-2199.05",
+    "17-3024.00",
+    "17-2141.00",
+    "17-3024.01",
+    "49-2094.00",
+    "51-4111.00",
+    "47-2011.00"
+   ],
+   "parts": {
+    "student": "cfba0873bc8e739aedfad0233dab3919c7108677355723cef5ad1177d37df54c",
+    "attention": "94b7a905ee59ee6bdc2323d30de5ebaa11f20281d9658b1030fdbed7b4b278b4",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "ea617a441ab734a5bfe4697a433adf608612c97fe95696536cd984c52f41ee0f",
+    "gmf": "2fe9049a043b84a00a0d7d1d3b61eddd46166ec751e5f06f10584eef8bca1bf7",
+    "raw": "b76c1861e68120d84adb6166940b8344a9f31715f624dec7129dbdce3ce5903d",
+    "neural": "b92b70cb509d24d080c65fa41fad618ff1cce9f8ab708fc07ec362366facf0d6"
+   }
+  },
+  {
+   "case": "Civil Engineering",
+   "scores": "c6efbf3db6cb0b11271b5e595cc1d9440e19de77a58a0527db53fbda4dad01e6",
+   "order": "cb60b5f8b728bb8341c1c98e50acfe430801d9deae4dbaaf752dcbca63fad838",
+   "top": [
+    "17-2121.00",
+    "17-2141.00",
+    "17-3026.00",
+    "17-2021.00",
+    "17-2051.02",
+    "17-2151.00",
+    "17-2071.00",
+    "17-1011.00"
+   ],
+   "parts": {
+    "student": "92da3eae1b0babf33793ea44da50478eba152f985ac296677b31b8db31813b44",
+    "attention": "36f1bde00a4b11558183d681f4191e58b5faa2b54c335be5e45f81112ff2d545",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "0f2e6cabb1632b9883dbcc48eafa8738689d91ab4916b9928fac594c08e9fbaa",
+    "gmf": "c80d01b9d0bdaaf921c4ad0ed2030139a39d5e7182bf493162f7d7a1dbf953ff",
+    "raw": "ec06fa7f14d61e66f4e5f934e46efc9088e4d0fcd7e07a9983fcfd012a32f0f9",
+    "neural": "462ab9c4d1b5fa991d0d9339797678b45e66c307bb7a4d4cbaf2e73b1d425b63"
+   }
+  },
+  {
+   "case": "Commerce and Finance",
+   "scores": "f99ff31e55ac01dd269ff7f32f7001aa2df95ecbc337626838eb23f9e671aa25",
+   "order": "584d109635d696a0e64825d835cba758ade705de2087129cf7355dac9e0ac2e7",
+   "top": [
+    "13-2041.00",
+    "13-2031.00",
+    "41-3031.00",
+    "13-2099.01",
+    "13-1023.00",
+    "13-2099.04",
+    "13-1081.00",
+    "13-1199.06"
+   ],
+   "parts": {
+    "student": "a37860a7e0f6614f29628b3c1a621d074216a60db712aad41db1a88069572146",
+    "attention": "657d50f8fb84c337b0d101f55d4d39bb50a5bb8e1adadcc9ae0bd0fa28131e99",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "647f59a07a586c5207a7f7a83061c5721e16c1f3061ffe993286b85a07a7a76c",
+    "gmf": "ea195a380c308780ccac364dd8af9d1018a38bf74431de02558a39c2d713bd16",
+    "raw": "ea19f624da03f91191e6d6d8983aecf6fedb259966380fa02c87b244f4ddf25d",
+    "neural": "360f33967afdc74a41e5170758ba443b2042ec78735112e7e434226786f2db4a"
+   }
+  },
+  {
+   "case": "Healthcare",
+   "scores": "388ca2f0b286928578e94c3f593f797914e5a667f3880adce1d6a210721a624f",
+   "order": "3498abf738286a6475851a2811954ac03757ddc70f85f6583444ed1d8de6ea27",
+   "top": [
+    "29-1214.00",
+    "29-2043.00",
+    "29-1071.00",
+    "29-1213.00",
+    "29-1215.00",
+    "29-1161.00",
+    "29-1221.00",
+    "29-1223.00"
+   ],
+   "parts": {
+    "student": "51bd260256c308a156619c18f0f67e9beafa42053bbac7c706665c434257c2ba",
+    "attention": "5b35bdf3d3d620e455a491784340aaf8dcda02c47d83ecab69f0ce9046fff4b6",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "c54eb16706c239fe244af7b78465226fdc433fb09c9c0cdb15356ced3d089b1f",
+    "gmf": "e3e5c4b5e605490b4e2b12ced8e35665e8b022506f671ddd71292729968259f1",
+    "raw": "a8997f0187b5093f350435cfb1b3876cd90fcd00c096c5ea7380d9939192057e",
+    "neural": "a7b3eb31f6e486acee252fb3a08cd57b7efca815a3eb5c5a260f2551c4cac896"
+   }
+  },
+  {
+   "case": "Agriculture",
+   "scores": "3d21f55fb8417bac025352ec8aa5e4bb50013bc607105a493d30efdbe91ce4f2",
+   "order": "bfa98030507dd2086e2b08d8f82270815bd8fe27a8face75cf733edfc11b1fb6",
+   "top": [
+    "45-4021.00",
+    "45-1011.00",
+    "51-9022.00",
+    "45-2092.00",
+    "51-9124.00",
+    "51-9041.00",
+    "51-4051.00",
+    "51-4033.00"
+   ],
+   "parts": {
+    "student": "ef38abd3a98109f0f559736ea0af8d2d3c3e829fac4234202985f8f020d1b3d8",
+    "attention": "93199123fafaa7287e1133a9dde5490f96fd9d20ca180d8158cf13f576b8a230",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "b16d8ea546572c9eb10c8e23391dae934902ae2e0b80b68ef9cd98fab85e477b",
+    "gmf": "8596f5674a2b6e24c681612b627b489d23ee8fa40ab971dc4055df0de5d1eadf",
+    "raw": "afff413de6f467fd90284307b0df54220fa0312f24e45d37e058200c26ee786f",
+    "neural": "53fc408a5700fe98cfa27c5999f95d37b10bb322bf5c1a38dcb69527436edb63"
+   }
+  },
+  {
+   "case": "Arts and Design",
+   "scores": "387b6fce497322c3fe7846861830ae104be7b47554e9a6d8a284574dd56b38d5",
+   "order": "1296056c522fefc7b5678025b6509c9eecf86d0a8eb9b870315296a831d28b24",
+   "top": [
+    "19-4099.03",
+    "41-9021.00",
+    "19-2021.00",
+    "19-2041.02",
+    "17-3013.00",
+    "15-1255.00",
+    "43-9081.00",
+    "17-1021.00"
+   ],
+   "parts": {
+    "student": "a2ec90b8b1c1bffd37ea238e1095a5765ebe3e23103f1c77957c1516c3d0481e",
+    "attention": "c02d4e2dc42565a555d4c2d0eba1eefb7bad2ffd3b46d118d31b1eb5976fa8e7",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "81c21246d494e15abd3802ca3e87b76a19712d438a167f76fe4dc9e3204c7ab3",
+    "gmf": "8843fef9200aebcb7ab12711c53391c325d756db8f417e1b554cdf7324691470",
+    "raw": "1628a17982a9ca7ddffd4fb088a76b9ae6bcc24bad05f3d629f104b3858b010b",
+    "neural": "97d2104fceba0ca579a538c4c0ec43898828f334df7d42421098065993736e7c"
+   }
+  },
+  {
+   "case": "Humanities",
+   "scores": "833573f3cff2a8233d05c4333375fda1197c944e648232ec8ac27d3a18a4ba96",
+   "order": "72ea32c87fab479e07aea136aaa0a38d830d7287a03f18aaab573b5a8a6fe517",
+   "top": [
+    "19-3093.00",
+    "19-3091.00",
+    "19-1031.03",
+    "25-4011.00",
+    "19-3094.00",
+    "19-3092.00",
+    "19-4061.00",
+    "19-4043.00"
+   ],
+   "parts": {
+    "student": "aaae030628de29a5358b5a5ee0efb3a52fcffc9884dfea39445120e3a03ece21",
+    "attention": "6fb2afa65de07b3db405a251bba4628465de79eefa5e5a00a3f0b8be6eb35768",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "919de849735da1fa721ee8df7fb1c52c97c1f2b3355f61568f81f48a1ca58f20",
+    "gmf": "9d71b37662b91ac0e219b0df765742dbba5a2188ca2ee71ec8c092181ed6e1f9",
+    "raw": "5e8e282cd19808e6909e3c30615404967a8b66e66d269953f1fe04bfc5cdc1ac",
+    "neural": "d9090c3015e8cd167b1c16b5a2d56efd92077defc109c85763fd4cbf7ddd2748"
+   }
+  },
+  {
+   "case": "Competing directions",
+   "scores": "2332349a6beb968d735a2d502790febdd8ccb1f82f70fd1db3bb7568dcb8312a",
+   "order": "9d8de9c899d8010b312253b91523067512c2f0345f050398d3d309fc1b0af6d6",
+   "top": [
+    "13-2054.00",
+    "13-2051.00",
+    "15-1299.07",
+    "15-1243.01",
+    "13-1023.00",
+    "15-1299.08",
+    "15-2041.00",
+    "11-3031.00"
+   ],
+   "parts": {
+    "student": "06b8d7d1afa13a6745f3f05718b6337884166da3fdd7e97679aeb5f3443319fb",
+    "attention": "2fd6ea40a263744af5a86953b46486229b3138455cb29a93c047ae3a61111390",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "d8ae8b0673d8f7f4d79f17526d3395da308dd38edb69c2daf665d2290b6d641c",
+    "gmf": "bd7d04e4f9e3c8e54c9ac1c246002a5f947b074d97d1a3c3e668ddaafe1f2f81",
+    "raw": "ba837f8dded9813ae5938b4ff90388f62177594aec7bffc81f296bbe7408a7f9",
+    "neural": "45e96d78c327e353ac15eaf73e0c7abfd47406baebe338863fca0b39ce41921e"
+   }
+  },
+  {
+   "case": "Alias conflict",
+   "scores": "02807634d30bd66f456fc781d40f952b11fa56d6eab380e464a76080f10884b8",
+   "order": "7a19ff9b19bf97659d4d70875fa74ad26e02923645534315003a95ac6a8b2538",
+   "top": [
+    "17-2141.00",
+    "17-3026.00",
+    "17-2071.00",
+    "17-2051.02",
+    "17-2151.00",
+    "17-2121.00",
+    "17-1011.00",
+    "17-2021.00"
+   ],
+   "parts": {
+    "student": "077bcc0f619c55ef49b0afd319e69abc1787212d9df30fa040676cc6b820a7f0",
+    "attention": "ea38d0346ada784ac93472d2d2857b0de2f15935ed920c642d3b2e370b64de66",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "460cf12ca6523c650f5426892af0413c0f186531170ec5abeff83f52c2354061",
+    "gmf": "a9fcfcc9bcca98a8838bbbaa774a85e5fe37bbd5b6c18e79014192d3dcc7386b",
+    "raw": "a8f7cccbef062508235611ec4be255955f69a0e3d20f4e408451c43b6007dbf2",
+    "neural": "eba8612551b774af4b5574e59371aee32067dfe18a336bbb41a7cb7680aa50d6"
+   }
+  },
+  {
+   "case": "Project tool and academic subject",
+   "scores": "06a2d0734620a17ccde383287237954a103a5dfba4165c3fb88449eca5bc5c29",
+   "order": "af734fc2322f7b5bf688d121ca9f226befa6bb84e767988f1309fc1ca343e2cf",
+   "top": [
+    "19-1029.04",
+    "19-1029.03",
+    "19-1029.01",
+    "19-1041.00",
+    "15-2099.01",
+    "19-1042.00",
+    "19-1029.02",
+    "19-1021.00"
+   ],
+   "parts": {
+    "student": "5bf52c79fd2b08d05959947fc01bc47dca54d7dfdaea92b58787a3a3900d17ba",
+    "attention": "ddb8997b0c1ae5d320981feb66236a9a791a0ef67ee915232f0e6c39bd0479d4",
+    "root": "34e5fb05872d0a0d9354e930dbfe8333db7e0bd065a5e2be530b822e6d3e1f23",
+    "message": "5b473fb16ae6f1514cf3ba50b90a8ced5ebc1be8c838528c30187e36323b6ecf",
+    "factor": "7d7922207ee395efccb787ac98de320a256e50a8f07354dff7ad56bace34201c",
+    "gcn": "46c911a77e376be25fdd548bdb0cbb1e8d8d552941cd270a008aeeba7ef29fde",
+    "gmf": "b78df54698677e3ba12f174ab015024898c98fe287b2c1dd66b0dbf78a6b5c37",
+    "raw": "ec88ae9f5044d43423744639170d90ace717eb514ce71f1cffe4fa3442de3b06",
+    "neural": "f106887b79df40e2af583c04be0634834bf36dfb73af8f9756f54ce5ae93de18"
+   }
+  }
+ ]
+}

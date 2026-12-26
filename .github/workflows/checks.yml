@@ -59,12 +59,12 @@ jobs:
             echo "This system repeats the published weights."
           else
             grep -q "Use the prepared pack instead" restore.log
-            test ! -e private/cc-sk10
-            test -z "$(find private -name '.restore-*')"
-            test -f private/cc-sk4/context.json.gz
+            test ! -e storage/model
+            test -z "$(find storage -name '.restore-*')"
+            test -f data/processed/context.json.gz
           fi
           rm restore.log
-      - run: python -m evaluation.verify
+      - run: python -m evaluation.graph
       - name: Tracked files are unchanged
         run: git diff --exit-code && test -z "$(git status --porcelain)"
 
@@ -101,13 +101,16 @@ jobs:
           key: minilm-c9745ed-${{ runner.os }}
       - run: python -m scripts.fetch_encoder
       - name: Check served scores with independent arithmetic
-        run: python -m evaluation.primary_trace
+        run: |
+          python -m evaluation.trace
+          python -m evaluation.parity
+          python -m evaluation.disciplines
+          python -m evaluation.ranking
       - name: Build and check evidence search
         run: |
-          python -m scripts.ingest_evidence
-          python -m scripts.build_evidence_index
-          python -m evaluation.primary_index
-          python -m evaluation.primary_workflow
+          python -m scripts.build_evidence
+          python -m evaluation.evidence_index
+          python -m evaluation.workflow
       - name: Start, rank and stop as a student would
         run: python frontend/tests/launch.py
       - name: Browser suites in Chrome

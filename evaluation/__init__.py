@@ -1,1 +1,1 @@
-"""Future independent evaluations; see protocol.md before implementing metrics."""
+"""Checks that repeat published results. None of them trains, tunes or writes a record."""

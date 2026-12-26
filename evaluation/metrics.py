@@ -1,4 +1,4 @@
-"""Paired evaluation on a fixed judged pool per independent unit."""
+"""Intervals, provenance and private report files for the résumé extraction study."""
 
 import hashlib
 import json
@@ -94,6 +94,7 @@ def write_report(output, report, table):
     if target.parent != PROJECT_ROOT / "evaluation/results" or target.exists():
         raise ValueError("Choose a new directory under evaluation/results")
     payload = json.dumps({**provenance(), **report}, indent=2, allow_nan=False)
+    target.parent.mkdir(exist_ok=True)
     target.mkdir(mode=0o700)
     (target / "report.json").write_text(payload + "\n", encoding="utf-8", newline="\n")
     (target / "report.md").write_text(

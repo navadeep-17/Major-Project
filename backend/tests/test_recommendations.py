@@ -9,10 +9,10 @@ from backend.app.schemas.guidance import (
     Family,
     GraphReason,
     ProfileStrength,
-    SkillPreview,
-    SkillRow,
+    Recommendation,
+    Recommendations,
 )
-from backend.app.services.ranking import skills
+from backend.app.services.ranking import inference
 from backend.tests import test_careers as catalogue_fixtures
 
 records = catalogue_fixtures.records
@@ -64,7 +64,7 @@ def ranked_catalogue(monkeypatch):
             observation_weight=1,
             contribution=0,
         )
-        row = SkillRow(
+        row = Recommendation(
             rank=1,
             occupation=job,
             score=0,
@@ -72,7 +72,7 @@ def ranked_catalogue(monkeypatch):
             basis=Basis(skills=0, context=0, learned=0),
             family=Family(code="19", title="fixture"),
         )
-        return SkillPreview(
+        return Recommendations(
             generation=snap.generation,
             checkpoint="fixture",
             candidates=1,
@@ -86,4 +86,4 @@ def ranked_catalogue(monkeypatch):
             attribution="fixture",
         )
 
-    monkeypatch.setattr(skills, "skills_preview", predict)
+    monkeypatch.setattr(inference, "recommend", predict)

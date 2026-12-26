@@ -34,7 +34,7 @@ import {
 } from "./draft";
 
 /** What the last ranking was asked, and what came back. */
-export interface Exploration {
+interface Exploration {
   key: string;
   profile: StudentProfile;
   data?: Matches;
@@ -42,7 +42,7 @@ export interface Exploration {
 }
 
 /** The last learning plan and the choices behind it, kept while the student visits other pages. */
-export interface KeptPlan {
+interface KeptPlan {
   code: string;
   title: string;
   generation: string;
