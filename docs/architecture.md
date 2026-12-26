@@ -9,8 +9,10 @@ flowchart TD
     B --> C[Occupational graph<br/>920 occupations, 10,842 concepts, 93,805 links]
     C --> D[Word2Vec]
     D --> E[TransE]
-    E --> F[Frozen occupation, concept<br/>and relation vectors]
-    F --> G[Joint training<br/>GCN + GMF + evidence weights]
+    E --> F[Frozen occupation and concept vectors,<br/>starting relation vectors]
+    F --> Q[Neighbourhood averages]
+    Q --> G[Joint training<br/>GCN + GMF + evidence weights]
+    P[Profiles drawn from<br/>training occupations] --> G
     R[O*NET Related Occupations<br/>graded labels] --> G
     G --> H[(Model file)]
     B --> I[(Search index<br/>30,782 cited passages)]
@@ -26,6 +28,8 @@ flowchart TD
     X --> Z
     Y --> Z
     Z --> K[Eight careers]
+    Z -- thin profile --> F2[Follow-up questions]
+    F2 -- student ticks some --> T
     K --> L[Cited explanation<br/>Gemini optional]
     K --> M[Skill comparison]
     M --> N[Learning plan]
@@ -52,29 +56,46 @@ The GCN and GMF run side by side. Both read the same student vector and the same
 
 ## Offline stages
 
-| Stage | Input | Output | Code |
-|---|---|---|---|
-| Import | O\*NET 31.0 ZIP | `data/processed/onet-31.0` | [`scripts/import_onet.py`](../scripts/import_onet.py) |
-| Context graph | Catalogue and the same ZIP | `data/processed/context.json.gz` | [`ml/graph.py`](../ml/graph.py) |
-| Graph for training | Both files above | Links in memory | [`ml/data.py`](../ml/data.py) |
-| Embeddings | Links and concept names | Frozen vectors | [`ml/embeddings.py`](../ml/embeddings.py) |
-| Joint training | Vectors and graded labels | `storage/model` | [`ml/train.py`](../ml/train.py) |
-| Search index | Catalogue and context graph | `data/evidence`, `storage/chroma` | [`scripts/build_evidence.py`](../scripts/build_evidence.py) |
+Each row feeds the next. B is the number of students in a batch.
+
+| Stage | Code | Input | Output | What it does |
+|---|---|---|---|---|
+| Import | [`import_onet.py`](../scripts/import_onet.py) | O\*NET 31.0 ZIP | `data/processed/onet-31.0` | Checks the digest and every table, keeps source rows |
+| Context graph | [`ml/graph.py`](../ml/graph.py) `build` | The same ZIP | `data/processed/context.json.gz` | Adds knowledge, tasks and detailed activities |
+| Training graph | [`ml/data.py`](../ml/data.py) `load` | Both files | 93,805 links, labels 920 × 920 | Drops weak and suppressed ratings |
+| Word2Vec | [`ml/embeddings.py`](../ml/embeddings.py) `word2vec` | Concept names | 11,762 × 32 | Skip-gram, then the mean of each name's words |
+| TransE | [`ml/embeddings.py`](../ml/embeddings.py) `embed` | Word2Vec vectors, links | Entities 11,762 × 32, relations 8 × 32 | Moves occupation + relation close to concept |
+| Neighbourhoods | [`ml/model.py`](../ml/model.py) `means` | Entities, links | 920 × 8 × 64 | Averages concepts and their other occupations |
+| Student profiles | [`ml/data.py`](../ml/data.py) `Sampler.training` | Links | Up to 16 skills and 4 context items | Draws partial profiles. No real student |
+| Joint training | [`ml/train.py`](../ml/train.py) `fit` | All of the above | `storage/model`, 21,925 trained numbers | Listwise loss, AdamW, best development epoch |
+| Search index | [`build_evidence.py`](../scripts/build_evidence.py) | Catalogue, context graph | `data/evidence`, `storage/chroma` | Embeds 30,782 passages with MiniLM. Separate from the model |
 
 [`scripts/restore_model.py`](../scripts/restore_model.py) runs every stage except the last and compares each file with [`ml/locks`](../ml/locks). See [Data](data.md).
 
 ## Online stages
 
-| Stage | Endpoint | Code |
+| Stage | Endpoint | Code | Output |
+|---|---|---|---|
+| Read a résumé | `POST /resumes/review` | [`resume_parser.py`](../backend/app/services/resume_parser.py) | Suggestions the student must confirm |
+| Match words to concepts | `POST /skills/normalize?supported=true` | [`concept_review.py`](../backend/app/services/concept_review.py) `review` | O\*NET names to choose from |
+| Find study areas and activities | `POST /recommendations/context` | [`context_search.py`](../backend/app/services/context_search.py) | Items for the picker |
+| Rank | `POST /recommendations/skills` | [`inference.py`](../backend/app/services/ranking/inference.py) `recommend` | Eight careers, and questions if the profile is thin |
+| Show the calculation | `POST /recommendations/skills/inspect` | [`inspection.py`](../backend/app/services/ranking/inspection.py) `decompose` | Every part of the score |
+| Explain | `POST /recommendations/explain/local`, or `/explain` for Gemini | [`explanations.py`](../backend/app/services/explanations.py) | Sentences with source rows |
+| Compare skills | `POST /careers/{id}/skill-gaps` | [`gap_service.py`](../backend/app/services/gap_service.py) | Has, not yet, unknown |
+| Plan learning | `POST /careers/{id}/roadmap` | [`learning_plan.py`](../backend/app/services/learning_plan.py) | Steps from reviewed resources |
+
+Inside the rank step:
+
+| Step | Code | Shape |
 |---|---|---|
-| Read a résumé | `POST /resumes/review` | [`resume_parser.py`](../backend/app/services/resume_parser.py) |
-| Match words to concepts | `POST /skills/normalize` | [`skill_normalizer.py`](../backend/app/services/skill_normalizer.py), [`concept_review.py`](../backend/app/services/concept_review.py) |
-| Find study areas and activities | `POST /recommendations/context` | [`context_search.py`](../backend/app/services/context_search.py) |
-| Rank | `POST /recommendations/skills` | [`ranking/inference.py`](../backend/app/services/ranking/inference.py) |
-| Break a score into parts | `POST /recommendations/skills/inspect` | [`ranking/inspection.py`](../backend/app/services/ranking/inspection.py) |
-| Explain | `POST /recommendations/explain/local`, or `/explain` for Gemini | [`explanations.py`](../backend/app/services/explanations.py) |
-| Compare skills | `POST /careers/{id}/skill-gaps` | [`gap_service.py`](../backend/app/services/gap_service.py) |
-| Plan learning | `POST /careers/{id}/roadmap` | [`learning_plan.py`](../backend/app/services/learning_plan.py), [`resource_matcher.py`](../backend/app/services/resource_matcher.py) |
+| Confirmed answers to concept numbers | `inference.py`, `features` and `reviewed` | Lists of numbers |
+| Student vector p | `Ranker.student` | B × 32 |
+| Occupation roots, messages and GMF factors | `Ranker.occupations` | 920 × 32, 920 × 8 × 32, 920 × 32 |
+| Attention over the 8 relations | `Ranker.forward` | B × 920 × 8 |
+| GCN and GMF scores | `Ranker.forward` | B × 920 each |
+| Direct evidence | `Ranker.features` | B × 920 × 4 |
+| Final score and order | `Ranker.forward`, then `recommend` | B × 920, then the first eight |
 
 Ranking finishes before any explanation is written. No later stage can change the order.
 
@@ -82,7 +103,7 @@ Ranking finishes before any explanation is written. No later stage can change th
 
 - **Gemini** receives numbered evidence for one career and never sees a score or a rank.
 - **ChromaDB** finds passages for explanations and free-text search.
-- **Neo4j** is an optional viewer of the same graph. The model's inputs come from the catalogue, and `python -m evaluation.trace` rebuilds them from all 93,805 links.
+- **Neo4j** is an optional viewer of the same graph. The GCN needs the averages of all neighbours for all 920 occupations at once, and these never change after training. They are therefore computed once and stored with the model, so a request needs no database. `python -m evaluation.trace` rebuilds them from all 93,805 links to show that nothing differs.
 - **Résumé files, names and notes** are never read by the model. It receives only confirmed concepts.
 
 ## Folders

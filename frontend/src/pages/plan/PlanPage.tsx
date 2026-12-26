@@ -13,9 +13,11 @@ import { GoalPicker } from "./GoalPicker";
 import { PlanRoute } from "./PlanRoute";
 
 export function PlanIndex() {
-  const { exploration, stale, plan } = useStore();
+  const { exploration, stale, plan, profile } = useStore();
   const matches = stale ? undefined : exploration?.data?.suggestions;
-  const kept = plan.current?.result && plan.current;
+  // A change of skills undoes the route, so there is nothing to go back to.
+  const last = plan.current;
+  const kept = last?.result && last.skills === JSON.stringify(profile.skills) ? last : null;
   return (
     <div className="page">
       <header className="page-head">
@@ -214,13 +216,14 @@ function Planner({ data, skills }: { data: Analysis; skills: StudentSkill[] }) {
               <input type="number" name="budget" defaultValue={before("budget")} min="0" max="10000000" inputMode="numeric" placeholder="0 for free only" />
             </label>
             <label className="field">
-              Kind of material
+              Preferred kind of material
               <select name="format" defaultValue={before("format")}>
                 <option value="">Anything</option>
                 <option value="course">Courses</option>
                 <option value="guide">Guides</option>
                 <option value="documentation">Documentation</option>
               </select>
+              <small>Used when a skill has more than one checked resource.</small>
             </label>
           </div>
         </fieldset>

@@ -7,6 +7,7 @@ from backend.app.repositories.occupation_facts import label_key
 from backend.app.schemas.skills import SkillCandidate, SkillMapping, SkillNormalizationResponse
 from backend.app.services.career_counts import career_counts
 from backend.app.services.embeddings import EmbeddingsUnavailable, encode, local_encoder
+from backend.app.services.ranking import ModelUnavailable
 from backend.app.services.ranking.inference import bundle
 from backend.app.services.resume_parser import NEGATION
 from backend.app.services.software import identifier, key, software_match
@@ -138,6 +139,18 @@ def review(text, snapshot):
                     for n in similar(text, nodes, snapshot.generation, checkpoint, choices):
                         add(describe(n), "semantic")
     return respond(text, choices, snapshot)
+
+
+def mark_unranked(mappings, snapshot):
+    """Say which suggested tools only comparisons know. Nothing changes without the model."""
+    try:
+        _, data, _ = bundle(snapshot.generation)
+    except ModelUnavailable:
+        return
+    ranked = {identifier(n) for n in data["nodes"] if n["kind"] in FLOOR}
+    for mapping in mappings:
+        for c in mapping.candidates:
+            c.used_in_ranking = c.element_id in ranked
 
 
 def respond(text, choices, snapshot):

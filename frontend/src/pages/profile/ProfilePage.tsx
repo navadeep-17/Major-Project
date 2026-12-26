@@ -19,7 +19,7 @@ const ways = [
 type Way = (typeof ways)[number][0];
 
 export function ProfilePage({ start }: { start?: string }) {
-  const { draft, clear, explore } = useStore();
+  const { draft, empty, clear, explore } = useStore();
   const [way, setWay] = useState<Way>(start === "resume" ? "resume" : "type");
   const [pasted, setPasted] = useState("");
   const [notice, setNotice] = useState("");
@@ -74,7 +74,6 @@ export function ProfilePage({ start }: { start?: string }) {
     setPasted("");
     setWay("type");
   };
-  const empty = !draft.skills.length && !draft.contexts.length;
 
   return (
     <div className="page profile">

@@ -88,6 +88,12 @@ run(async (browser) => {
   await page.locator("[name=goals]").fill("run a farm");
   assert.equal(await page.getByText("Saved to your account.").count(), 0);
   await save("Save my profile");
+  // The account holds one version. Undoing a saved change is itself something to save.
+  await page.locator("[name=goals]").fill("run a large farm");
+  await save("Save my profile");
+  await page.locator("[name=goals]").fill("run a farm");
+  assert.equal(await page.getByText("Saved to your account.").count(), 0);
+  await save("Save my profile");
   await findMatches(page);
   await save("Save this match");
   await save("Bookmark career");

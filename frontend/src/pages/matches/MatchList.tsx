@@ -1,6 +1,6 @@
 import type { Match } from "../../api/matches";
 import { Marker } from "../../components/Marker";
-import { reasonFor, type Line } from "../../lib/connections";
+import { reasonFor, skillReasons, type Line } from "../../lib/connections";
 import { count, preparationLine, shortName } from "../../lib/text";
 import { lineColour, MAX_COMPARE, useStore } from "../../state/store";
 
@@ -48,7 +48,8 @@ export function MatchList({
       <ol className="match-list">
         {matches.map((match) => {
           const code = match.occupation.occupation_id;
-          const used = lines.filter((l) => reasonFor(match, l.skill));
+          // Every skill, not only the ones there was room to draw.
+          const used = [...new Set(skillReasons(match).map((r) => r.input_text))];
           const chosen = picked.includes(code);
           return (
             <li key={code} data-code={code} data-score={match.score} data-current={selected === code || undefined}>
@@ -75,7 +76,7 @@ export function MatchList({
                 <p className="quiet">{preparationLine(match.preparation)}</p>
                 <p className="sr-only">
                   {used.length
-                    ? `Uses ${count(used.length, "of your skills", "of your skills")}: ${used.map((l) => l.skill.name).join(", ")}`
+                    ? `Uses ${count(used.length, "of your skills", "of your skills")}: ${used.join(", ")}`
                     : "No direct link to your listed skills"}
                 </p>
               </div>

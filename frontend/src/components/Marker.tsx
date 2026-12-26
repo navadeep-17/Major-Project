@@ -26,5 +26,15 @@ export function Marker({
 export const statusWords: Record<SkillPossession, string> = {
   has_skill: "You have it",
   does_not_have_skill: "You said not yet",
-  unknown: "You haven’t told us",
+  unknown: "Not answered or not sure",
 };
+
+/** "Not sure" is an answer too, so it never reads as if the student had said nothing. */
+export const answerWords = (row: { status: SkillPossession; basis: string }) =>
+  row.status !== "unknown"
+    ? statusWords[row.status]
+    : row.basis === "self_reported"
+      ? "You said you’re not sure"
+      : row.basis === "conflicting_reports"
+        ? "You gave two different answers"
+        : "You haven’t told us";

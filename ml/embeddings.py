@@ -1,4 +1,4 @@
-"""Word2Vec, then TransE. Turns the occupational graph into frozen vectors."""
+"""Word2Vec, then TransE. Gives the ranker its occupation, concept and relation vectors."""
 
 import re
 

@@ -19,7 +19,7 @@ const notes: Record<string, string> = {
 const evidenceNotes: Record<string, string> = {
   skills: "Share of your skills this career lists. Rarer skills count more",
   importance: "How important O*NET rates those skills",
-  knowledge: "Your field of study",
+  knowledge: "Study areas you know or want to explore",
   direction: "Your interests, activities and goals",
 };
 

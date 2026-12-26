@@ -1,6 +1,7 @@
 """Run the browser suites against a fresh database and a production build, on any system.
 
 python frontend/tests/local.py            # installed Google Chrome
+python frontend/tests/local.py filters    # only the suites named
 BROWSER_CHANNEL=msedge python frontend/tests/local.py
 CHROME_PATH=/path/to/chrome python frontend/tests/local.py
 """
@@ -21,7 +22,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[2]
 FRONTEND = ROOT / "frontend"
 VITE = FRONTEND / "node_modules/vite/bin/vite.js"
-SUITES = ("journeys", "explanation", "resumes", "accounts", "skills")
+SUITES = ("journeys", "filters", "states", "explanation", "resumes", "accounts", "skills")
 WINDOWS = os.name == "nt"
 
 
@@ -99,7 +100,7 @@ def main():
                 if time.monotonic() > deadline or any(s.poll() is not None for s in servers):
                     raise SystemExit("The test servers did not start.")
                 time.sleep(0.25)
-            for suite in SUITES:
+            for suite in sys.argv[1:] or SUITES:
                 print(f"--- {suite}", flush=True)
                 subprocess.run([node, f"frontend/tests/{suite}.cjs"], cwd=ROOT, env=env, check=True)
                 if any(s.poll() is not None for s in servers):

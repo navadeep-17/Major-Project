@@ -18,8 +18,12 @@ Related Occupations is used only as a training label. It is never a graph link, 
 | Transferable skill | 6,974 | Importance ≥ 3 of 5 |
 | Work activity | 22,564 | Importance ≥ 3 of 5 |
 | Software | 28,788 | Listed |
-| Knowledge area | 6,966 | Importance ≥ 3 of 5, strength (IM − 1)/4 |
+| Knowledge area | 6,966 | Importance ≥ 3 of 5 |
 | Detailed activity, through tasks | 18,531 | Linked |
+
+The concepts are 8,601 tools, 2,085 detailed activities, 47 interests, 41 work activities, 35 skills and 33 knowledge areas.
+
+Each link also has a strength. It is IM/5 for skills and work activities, (IM − 1)/4 for knowledge areas and 1 where O*NET gives no importance. The two importance formulas differ. They were fixed before training, so they stay as they are. Strength is used only by the direct evidence in section 5, never by the graph averages.
 
 "Mathematics" is both a skill and a knowledge area. They are separate concepts, and a knowledge area can only be reached by its confirmed identifier.
 
@@ -31,20 +35,40 @@ TransE then learns that *occupation + relation ≈ concept*. For each true link 
 
 max(0, 1 + ‖eⱼ + r − eᵢ‖₁ − ‖eⱼ′ + r − eᵢ‖₁)
 
-for 12 epochs. A concept linked to every occupation has no false example, so it is skipped. Loss fell from .422 to .091. These vectors are then frozen.
+for 12 epochs. A concept linked to every occupation has no false example, so it is skipped. Loss fell from .422 to .091. TransE also learns one 32-number vector for each of the 8 relations.
+
+**What happens to these vectors next.** The occupation and concept vectors are frozen and never change again. The averages of section 4 are computed from them once and are frozen too. The 8 relation vectors are only a starting point: joint training keeps changing them.
 
 ## 3. Student encoder
 
 [Code](../ml/model.py), `Ranker.student`. A student is a set of confirmed concepts. No identity is learned, so a new student needs no history.
 
 - Attention over skills and tools: aᵢ = softmax(a·eᵢ + ln idfᵢ). Rare concepts start with more weight and training can change that.
-- p = tanh(Wₛ Σ aᵢeᵢ + W꜀ c̄ + b), where c̄ is the mean vector of confirmed study areas, activities and interests. Width 32.
+- p = tanh(Wₛ Σ aᵢeᵢ + W꜀ c̄ + b), where c̄ is the mean vector of confirmed study areas, activities and interests. Width 32. If nothing was confirmed, c̄ is zero.
 
 idfᵢ = 1 + ln(921 / (occupations with i + 1)).
 
+### Which answers change the ranking
+
+| Answer | Ranking | Used elsewhere |
+|---|---|---|
+| Skill or tool marked "I have this" and matched to an O*NET name | Yes | Explanation, comparison, plan |
+| Item added under "Study, interests and goals" | Yes | Explanation, in the student's own role |
+| Typed interest or activity that is exactly an O*NET name | Yes | Explanation |
+| Any other typed interest or activity | No, and the page says so | Saved profile |
+| "Not yet" or "Not sure" | No. It also blocks the same skill if it was listed twice | Comparison, plan |
+| Suggestion from a résumé | Only after the student confirms it | |
+| Skill level | No | Saved profile |
+| Education, subjects, goals, qualifications, projects, certificates, places | No | Saved profile |
+| One of 152 tools the model lacks | No, and the page says so | Comparison, plan |
+
+**Having and wanting count the same.** The picker offers eight roles, from "I already know about" to "I want to learn". All eight give identical scores for the same item. The role changes only the wording of explanations. A wanted study area is never listed as a skill the student has.
+
+**The 152 tools.** O*NET files 151 of them, such as MySQL and Microsoft Outlook, under more than one category, and training kept only names with one meaning. The last is listed only for an occupation outside the 920. They are matched by exact name and never replaced by a similar tool.
+
 ## 4. Two branches that share the student vector
 
-[Code](../ml/model.py), `Ranker.occupations` and `Ranker.forward`. For occupation j and relation r, tⱼᵣ holds two means side by side: its concepts of that relation, and the occupations that share those concepts. That is a two-hop neighbourhood.
+[Code](../ml/model.py), `Ranker.occupations` and `Ranker.forward`. For occupation j and relation r, tⱼᵣ holds two means side by side: its concepts of that relation, and the occupations that share those concepts. That is a two-hop neighbourhood of 2 × 32 = 64 numbers, so the whole table is 920 × 8 × 64.
 
 **GCN branch.** Messages mⱼᵣ = tanh(Wₘtⱼᵣ + bₘ). The student decides which relations matter: αⱼᵣ = softmax over present relations of p·r. The occupation becomes oⱼ = Wᵣeⱼ + Σᵣ αⱼᵣ mⱼᵣ, and gⱼ = (p ⊙ oⱼ)·h_G.
 
@@ -61,17 +85,40 @@ No weight belongs to one occupation. This is why an occupation without a trainin
 | Evidence xⱼₖ | Meaning | Learned weight |
 |---|---|---|
 | Skills | idf-weighted share of the student's skills found, times n/(n + 2) | 4.86 |
-| Importance | Rated importance of matched general skills | 1.59 |
-| Knowledge | Strength of matched study areas | 1.77 |
-| Direction | Share of chosen activities the occupation performs | 2.54 |
+| Importance | idf-weighted importance of matched general skills | 1.59 |
+| Knowledge | idf-weighted strength of matched study areas | 1.77 |
+| Direction | idf-weighted share of chosen activities and interests the occupation has | 2.54 |
 
 n/(n + 2) stops one lucky match on a short profile from dominating. dⱼ = min(1, √(median links / links of j)) stops occupations with long lists from winning by chance. Ties resolve by occupation code.
+
+Because μ and σ come from all 920 occupations, a score depends on the whole candidate set. Scores from different profiles cannot be compared.
 
 ## 6. Training
 
 [Code](../ml/train.py). For a synthetic profile drawn from occupation y, the target puts mass on y (12) and its related occupations (3, 2 or 1 by published tier). The loss is −Σⱼ target̂ⱼ · log softmax(S)ⱼ over the 460 training occupations. The 138 development and 322 test occupations have no column in this loss, positive or negative.
 
-Profiles have 1 to 15 terms, up to two study areas and two activities, and an unrelated common skill in 30% of cases. AdamW .003, weight decay .001, dropout .2, 40 epochs. All network and evidence weights learn together. Seed 44, epoch 34 had the best development score.
+Profiles have 1 to 15 terms, up to two study areas and two activities, sometimes one interest or work activity, and an unrelated common skill in 30% of cases. Each epoch draws three profiles per training occupation, in batches of 64. AdamW .003, weight decay .001, dropout .2 on the student vector and on the averages that make GMF factors, 40 epochs. Seed 44, epoch 34 had the best development score.
+
+**Backpropagation.** One backward pass sends the error from the loss to the score, then to both branches, their shared student encoder and the evidence weights. It stops at the frozen vectors.
+
+| Part | Shape | Numbers | Learns? |
+|---|---|---|---|
+| Word2Vec start | 11,762 × 32 | | Only in step 2 |
+| Occupation and concept vectors | 11,762 × 32 | | Frozen after TransE |
+| Neighbourhood averages | 920 × 8 × 64 | | Frozen |
+| Relation vectors | 8 × 32 | 256 | Yes, starting from TransE |
+| Student attention a | 32 | 32 | Yes |
+| Student skills Wₛ and b | 32 × 32, 32 | 1,056 | Yes |
+| Student context W꜀ | 32 × 32 | 1,024 | Yes |
+| GCN root Wᵣ | 32 × 32 | 1,024 | Yes |
+| GCN message Wₘ and bₘ | 32 × 64, 32 | 2,080 | Yes |
+| GMF factors W_q | 32 × 512 | 16,384 | Yes |
+| Readouts h_G and h_F | 32 each | 64 | Yes |
+| Network scale s | 1 | 1 | Yes |
+| Evidence weights w | 4 | 4 | Yes |
+| **Total trained** | | **21,925** | |
+
+s and w are stored as raw numbers and pass through softplus, which keeps them positive. During use everything is frozen.
 
 ## Worked example
 
@@ -84,7 +131,7 @@ Fictional student: Programming, SQL, Python and "Design software applications." 
 5. Size correction .938. All three skills match: 3/(3 + 2) × .938 = .563, times 4.859 gives **2.736**. Importance .274 × 1.592 gives **.436**. The chosen activity .938 × 2.540 gives **2.383**. No study area was given.
 6. 3.391 + 2.736 + .436 + 2.383 = **8.946**.
 
-`python -m evaluation.trace` repeats this from stored weights without calling the model, for 21 profiles and all 920 occupations. The largest difference was 1.5 × 10⁻⁶. The same command rebuilds every stored neighbourhood from its 93,805 graph links. The application shows this breakdown under each career, with the links the GCN averaged and the attention each kind received.
+`python -m evaluation.trace` repeats this from stored weights without calling the model, for 21 profiles and all 920 occupations. The largest difference was 1.5 × 10⁻⁶ and the check fails above 10⁻⁴. The same command rebuilds every stored neighbourhood from its 93,805 graph links. The application shows this breakdown under each career, with the links the GCN averaged and the attention each kind received.
 
 ## After ranking
 

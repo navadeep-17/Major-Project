@@ -6,6 +6,7 @@ remaining public O*NET tables, keeps the source row of every fact and checks the
 
 import gzip
 import json
+import os
 from collections import Counter, defaultdict
 from hashlib import sha256
 from zipfile import ZipFile
@@ -187,7 +188,10 @@ def build(snapshot):
     if FILE.exists():
         unpack(FILE.read_bytes())
     else:
-        FILE.write_bytes(raw)
+        # A stopped run must not leave half a file under the final name.
+        partial = FILE.with_name(FILE.name + ".partial")
+        partial.write_bytes(raw)
+        os.replace(partial, FILE)
     print(report["after"])
 
 

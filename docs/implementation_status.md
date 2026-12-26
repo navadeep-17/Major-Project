@@ -25,7 +25,7 @@ A session ends after 30 minutes without typing or pointer use. Answers that came
 
 - The ranker reads "I know this" and "I want this" alike. [CC-SK11](history.md#cc-sk11) tried to separate them and was not adopted.
 - No student study. Rankings are evaluated on occupational data only.
-- 151 tools filed twice by O*NET, such as MySQL and SolidWorks, count in comparisons but not in ranking.
+- 152 tools, such as MySQL and Microsoft Outlook, count in comparisons but [not in ranking](methodology.md#which-answers-change-the-ranking).
 - No Indian qualification, licensing or labour-market data.
 - No résumé reading from scanned images.
 - No deployment. The application runs on one computer.

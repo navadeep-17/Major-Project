@@ -52,6 +52,12 @@ interface KeptPlan {
   result: Roadmap | null;
 }
 
+interface Filters {
+  family: string;
+  zone: string;
+}
+const noFilters: Filters = { family: "", zone: "" };
+
 interface Store {
   draft: Draft;
   /** The current answers in the shape the server accepts. */
@@ -79,6 +85,9 @@ interface Store {
   retry: () => void;
   picked: string[];
   togglePick: (code: string) => void;
+  /** Filters on the list of matches. They last until the next ranking. */
+  filters: Filters;
+  setFilters: (next: Filters) => void;
   plan: React.RefObject<KeptPlan | null>;
   /** What has been saved to the account since it was last changed there. */
   saved: ReadonlySet<string>;
@@ -102,6 +111,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [staged, stage] = useState<Concept | null>(null);
   const [exploration, setExploration] = useState<Exploration | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
+  const [filters, setFilters] = useState(noFilters);
   const active = useRef<AbortController | null>(null);
   const plan = useRef<KeptPlan | null>(null);
   const [saved, setSaved] = useState<ReadonlySet<string>>(new Set());
@@ -122,6 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     commit(emptyDraft);
     setExploration(null);
     setPicked([]);
+    setFilters(noFilters);
     setSaved(new Set());
     setOwner(null);
     stage(null);
@@ -157,6 +168,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     active.current = controller;
     setExploration({ key, profile });
     setPicked([]);
+    setFilters(noFilters);
     try {
       const data = await rankCareers(profile, controller.signal);
       if (!controller.signal.aborted) setExploration({ key, profile, data });
@@ -246,10 +258,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ? codes.filter((c) => c !== code)
           : [...codes, code].slice(0, MAX_COMPARE),
       ),
+    filters,
+    setFilters,
     plan,
     saved,
     markSaved: (request) => {
-      setSaved((all) => new Set(all).add(request));
+      // The account holds one profile, so an earlier version is no longer the saved one.
+      const replaced = (old: string) => request.startsWith("profile{") && old.startsWith("profile{");
+      setSaved((all) => new Set([...all].filter((old) => !replaced(old))).add(request));
       setOwner(user);
     },
     forgetSaved: () => setSaved(new Set()),

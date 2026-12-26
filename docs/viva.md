@@ -14,15 +14,27 @@ Start with `python -m scripts.start`. Use a fictional student.
 
 ## Show the code
 
-| Asked about | Open |
-|---|---|
-| GCN, GMF and the joint score | `ml/model.py`, `Ranker.forward` |
-| Word2Vec and TransE | `ml/embeddings.py` |
-| Joint training | `ml/train.py`, `fit` |
-| A real request | `backend/app/services/ranking/inference.py`, `recommend` |
-| Everything else | [Where is each step?](architecture.md#where-is-each-step) |
+One fictional student (Programming, Python, SQL and "Design software applications."), followed through the model. The career is Blockchain Engineers.
 
-`python -m evaluation.trace` recomputes the scores without the model's own code, in a few seconds.
+| Step | Open | Number to show |
+|---|---|---|
+| Word2Vec, then TransE | `ml/embeddings.py`, `word2vec` and `embed` | 11,762 vectors of 32 numbers. TransE loss .422 to .091 |
+| Student vector | `ml/model.py`, `Ranker.student` | Attention: Programming .406, Python .324, SQL .270 |
+| GCN | `ml/model.py`, `Ranker.forward` | Attention on software links .738. Adds 1.723 |
+| GMF | `ml/model.py`, `Ranker.occupations` and `forward` | Adds 1.668 |
+| Direct evidence | `ml/model.py`, `Ranker.features` | Adds 2.736 + .436 + 2.383 |
+| Final score | `ml/model.py`, `Ranker.forward` | 8.946 |
+| Joint training | `ml/train.py`, `fit` | One loss, 21,925 trained numbers |
+| A real request | `backend/app/services/ranking/inference.py`, `recommend` | The same score on the page |
+| Anything else | [Where is each step?](architecture.md#where-is-each-step) | |
+
+| Command | Shows | Time |
+|---|---|---|
+| `python -m evaluation.trace` | These numbers, recomputed without the model's own code | Seconds |
+| `python -m evaluation.parity` | The model still gives its published rankings | Seconds |
+| `python -m evaluation.ranking` | The results table | Under a minute |
+
+The last two compare with published figures only when the published model is installed. A model trained with `--local` gives slightly different numbers.
 
 ## Questions to expect
 
@@ -33,6 +45,12 @@ Start with `python -m scripts.start`. Use a fictional student.
 **You evaluated three times. Is that fair?** The first two rounds failed rules we had fixed, so we kept the old model. The third used 322 occupations that had never been scored, one stated change and wider intervals. All three rounds are published.
 
 **Does the GCN help?** The graph does: removing or scrambling it lowers the result. The separate GCN branch adds nothing measurable over GMF, because our GMF factors are generated from the same graph.
+
+**What is frozen and what learns?** Occupation and concept vectors are fixed after TransE. The eight relation vectors start from TransE and keep learning. So do the student encoder, both branches and the evidence weights, all from one loss. [Table](methodology.md#6-training).
+
+**Is this a cold-start test?** Not strictly. The test careers had no labels in training, but their graph links were known.
+
+**Does "I want to learn this" count like "I know this"?** In the ranking, yes. It is a known limit, and the page says so. Explanations, comparisons and plans keep them apart.
 
 **Why is GMF not the paper's GMF?** The paper learns a vector per user and per item. We have no users to learn from, so the student vector comes from skills and the occupation vector from the graph.
 

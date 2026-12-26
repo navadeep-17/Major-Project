@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Analysis, Comparison, Technical } from "../../api/skillGaps";
-import { Marker } from "../../components/Marker";
+import { answerWords, Marker } from "../../components/Marker";
 import { demandNote, orderTools, standing } from "../../lib/standing";
 import { count, importanceWord, shortName } from "../../lib/text";
 import { findSkill } from "../../state/draft";
@@ -54,7 +54,7 @@ export function GoalPicker({
       )}
       {lead.length > 0 && (
         <div className="goal-group">
-          <h3>Important here, and you haven’t said</h3>
+          <h3>Important here, and not answered or not sure</h3>
           <p className="quiet">You may already have these. Tick the ones you want to work on.</p>
           <ul className="goal-list">{lead.map((row) => goal(row))}</ul>
         </div>
@@ -125,12 +125,6 @@ export function GoalPicker({
   );
 }
 
-const words = {
-  has_skill: "you have it",
-  does_not_have_skill: "you said not yet",
-  unknown: "you haven’t said",
-};
-
 function Goal({
   row,
   ticked,
@@ -160,7 +154,7 @@ function Goal({
           <small>{detail}</small>
         </span>
         <Marker status={row.status} colour={lineColour(skill)} />
-        <span className="sr-only">{words[row.status]}</span>
+        <span className="sr-only">{answerWords(row)}</span>
       </label>
     </li>
   );
