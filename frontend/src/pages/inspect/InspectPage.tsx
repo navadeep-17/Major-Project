@@ -33,7 +33,8 @@ export function InspectPage({ code }: { code?: string }) {
             </li>
             <li>
               <strong>Subjects, interests and goals you add can change the order.</strong> They
-              never rule a career out.
+              never rule a career out. Today the model treats “I know this” and “I want this” alike.
+              Explanations and plans keep them apart.
             </li>
             <li>
               <strong>A trained model adds patterns from similar careers.</strong> This can suggest a

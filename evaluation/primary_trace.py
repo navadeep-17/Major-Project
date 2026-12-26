@@ -13,7 +13,7 @@ import torch
 from backend.app.core.config import get_settings
 from backend.app.repositories.catalogue import CatalogueRepository
 from backend.app.schemas.profiles import StudentProfile
-from backend.app.services.ranking.inspection import decompose
+from backend.app.services.ranking.inspection import decompose, neighbours
 from backend.app.services.ranking.skills import bundle, features, published, reviewed, score
 from evaluation.cases import CASES, profile
 from ml.sk10.data import DOC
@@ -94,6 +94,14 @@ def run():
             decompose(
                 model, trace, data["nodes"], found, choices, data["codes"][j], j, scores[j].item()
             )
+        if not count:
+            # Every stored neighbourhood must follow from the graph links, for all occupations.
+            links = sum(
+                g.count
+                for j in range(len(data["codes"]))
+                for g in neighbours(model, trace, data["nodes"], j)
+            )
+            assert links == model.links.size(1), "Graph links differ from the stored tensors"
         digest.update(json.dumps([data["codes"][j] for j in order[:8]]).encode())
         count += 1
         if case[0] == "Worked example":
@@ -109,6 +117,7 @@ def run():
         profiles=count,
         candidates=len(data["codes"]),
         max_error=worst,
+        links=links,
         rankings=digest.hexdigest(),
         features=list(FEATURES),
         example=example,
@@ -131,7 +140,9 @@ if __name__ == "__main__":
     stable = ("profiles", "candidates", *(("checkpoint", "rankings") if ours else ()))
     if any(result[k] != expected[k] for k in stable):
         raise SystemExit("Deployed rankings differ from the published trace.")
-    summary = {k: result[k] for k in (*stable, "checkpoint", "max_error")} | {"published": ours}
+    summary = {k: result[k] for k in (*stable, "checkpoint", "max_error", "links")} | {
+        "published": ours
+    }
     e = result["example"]
     summary["example"] = {k: e[k] for k in ("title", "gcn", "gmf", "evidence", "score")}
     print(json.dumps(summary, indent=2))

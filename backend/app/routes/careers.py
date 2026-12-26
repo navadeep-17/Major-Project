@@ -1,11 +1,12 @@
 """Read-only career browsing; never personal ranking or eligibility assessment."""
 
+from collections import Counter
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from backend.app.repositories.catalogue import CatalogueUnavailable
-from backend.app.schemas.careers import CareerDetailResponse, CareerListResponse
+from backend.app.schemas.careers import CareerDetailResponse, CareerListResponse, FamilyCount
 from backend.app.schemas.evidence import EvidenceRequest, EvidenceResponse
 from backend.app.schemas.gaps import GapAnalysis, GapRequest
 
@@ -25,9 +26,12 @@ def unavailable(exc):
 def list_careers(
     request: Request,
     q: Annotated[str, Query(max_length=120)] = "",
+    family: Annotated[str | None, Query(pattern=r"^[0-9]{2}$")] = None,
     page: Annotated[int, Query(ge=1, le=1_000_000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=50)] = 20,
 ):
+    from backend.app.services.families import FAMILIES
+
     try:
         snapshot = request.app.state.catalogue.snapshot()
     except CatalogueUnavailable as exc:
@@ -39,6 +43,10 @@ def list_careers(
         for item in snapshot.summaries
         if needle in snapshot.search_text[item.occupation_id] or needle in item.occupation_id
     ]
+    # Counted before the family filter, so every family stays one step away.
+    counts = Counter(item.occupation_id[:2] for item in matches)
+    if family:
+        matches = [item for item in matches if item.occupation_id.startswith(family)]
     total = len(matches)
     pages = (total + page_size - 1) // page_size
     start = (page - 1) * page_size
@@ -51,6 +59,12 @@ def list_careers(
         has_next=page < pages,
         has_previous=page > 1 and pages > 0,
         query=query,
+        family=family,
+        families=[
+            FamilyCount(code=code, title=title, count=counts[code])
+            for code, title in FAMILIES.items()
+            if counts[code]
+        ],
         generation=snapshot.generation,
         source=snapshot.source,
         attribution=snapshot.attribution,

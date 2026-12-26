@@ -10,7 +10,7 @@ Start with `python -m scripts.start`. Use a fictional student.
 4. **How the score is made.** Open the score breakdown and read out GCN, GMF and direct evidence. They add up to the score. The [worked example](primary_methodology.md#worked-example) has the same numbers.
 5. **Next steps.** Compare two careers, show that an unmentioned skill is "unknown", and build a plan.
 
-`python -m evaluation.primary_workflow` runs the same path without a browser. It also shows a forged quote and a provider outage being refused while the ranking stays the same.
+`python -m evaluation.primary_workflow` runs the same path without a browser. It also shows an invented skill and a provider outage being refused while the ranking stays the same.
 
 ## Questions to expect
 
@@ -26,6 +26,16 @@ Start with `python -m scripts.start`. Use a fictional student.
 
 **How accurate is it?** We cannot say how accurate it is for students. We can say how well it retrieves published related occupations.
 
-**Can Gemini change the ranking or invent facts?** No. It sees public quotes and may choose which come first. Text, quote and citation are checked, and the student only ever sees sentences written by our code.
+**Can Gemini change the ranking?** No. It never sees a score or rank, and its text is shown apart from the ranking and the calculation.
+
+**Can Gemini invent facts?** It can try. Every word of a sentence must come from the rows it cites or from a short list of ordinary words, so an invented tool, number, qualification or duty is refused. It is a word check, not proof. A sentence can still combine true words wrongly, so each one is printed with its source, and our own explanation stays below it.
+
+**Why not let a second model judge the first?** That would be one more model to trust and one more request with student data. A word check gives the same answer every time and can be explained on paper.
 
 **What happens with very few skills?** The list is weak and the interface says so.
+
+**Does the GCN add anything beyond GMF?** Not measurably in the served model. In the rejected CC-SK11 it did on development careers (+.008, .004 to .012), but there GMF added nothing measurable to the GCN. We report both.
+
+**Why was CC-SK11 rejected when its average was higher?** Its rules were fixed before scoring. It might rank skills-only profiles worse and favoured careers with long attribute lists. An average cannot excuse that.
+
+**Is Neo4j part of the ranking?** The graph is, the database is not. Both come from the same catalogue, and a check rebuilds the model's inputs from all 93,805 links.

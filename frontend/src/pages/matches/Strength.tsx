@@ -1,7 +1,10 @@
-import type { Matches } from "../../api/matches";
+import { useState } from "react";
+import type { Matches, Question } from "../../api/matches";
 import type { StudentProfile } from "../../api/types";
+import { Marker } from "../../components/Marker";
 import { unusedInRanking } from "../../lib/ranking";
 import { count, listNames, nameKey, shortName } from "../../lib/text";
+import { useStore } from "../../state/store";
 
 const headings = {
   none: "We couldn’t match any of your skills yet",
@@ -27,14 +30,30 @@ function leftOut(data: Matches, { skills }: StudentProfile) {
 
 /** Plain words for how much the profile gave us to work with. */
 export function StrengthNotice({ data, ranked }: { data: Matches; ranked: StudentProfile }) {
-  const { level, recognized, suggestions } = data.profile_strength;
+  const { level, recognized, suggestions, questions = [] } = data.profile_strength;
   if (level === "good") return null;
+  // Something to tick says more than advice about what to add.
+  if (questions.length)
+    return (
+      <section className="notice tip strength asking" aria-labelledby="strength-title">
+        <div>
+          <h2 id="strength-title">{headings[level]}</h2>
+          <p>
+            These matches use {count(recognized, "skill")}. Tick what’s true to sort them better. A
+            blank never counts against you.
+          </p>
+        </div>
+        <Questions questions={questions} />
+      </section>
+    );
   const { tools } = leftOut(data, ranked);
   const only = level === "none" && tools.length > 0;
   return (
     <section className="notice tip strength" aria-labelledby="strength-title">
       <h2 id="strength-title">
-        {only ? "Add another skill to get matches" : (headings[level] ?? "Add more to your profile")}
+        {only
+          ? "Add another skill to get matches"
+          : (headings[level] ?? "Add more to your profile")}
       </h2>
       {only && (
         <p>
@@ -65,6 +84,78 @@ export function StrengthNotice({ data, ranked }: { data: Matches; ranked: Studen
         )}
       </div>
     </section>
+  );
+}
+
+/** Asked because the answers would separate the careers now in front. Each starts as a dashed
+ *  ring, "you haven't said", and only a tick fills it. */
+function Questions({ questions }: { questions: Question[] }) {
+  const { answer } = useStore();
+  const [ticked, setTicked] = useState<string[]>([]);
+  const groups = [
+    ["skill", "Have you used or practised any of these?"],
+    ["activity", "Would you enjoy any of these?"],
+  ] as const;
+  function update() {
+    const chosen = questions.filter((q) => ticked.includes(q.key));
+    answer(
+      chosen
+        .filter((q) => q.kind === "skill")
+        .map((q) => ({
+          name: q.name,
+          canonical_element_id: q.key,
+          possession: "has_skill",
+          proficiency: "unknown",
+          source: "self_reported",
+        })),
+      chosen
+        .filter((q) => q.kind === "activity")
+        .map((q) => ({ role: "activity", key: q.key, name: q.name, confirmed: true })),
+    );
+    // This button is about to go, so the keyboard moves to the page it refreshes.
+    document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
+  }
+  return (
+    <div className="questions">
+      {groups.map(([kind, title]) => {
+        const some = questions.filter((q) => q.kind === kind);
+        if (!some.length) return null;
+        return (
+          <fieldset key={kind}>
+            <legend>{title}</legend>
+            <div className="chips">
+              {some.map((q) => {
+                const on = ticked.includes(q.key);
+                return (
+                  <label key={q.key} className="chip ask">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() =>
+                        setTicked((now) => (on ? now.filter((k) => k !== q.key) : [...now, q.key]))
+                      }
+                    />
+                    <Marker status={on ? "has_skill" : "unknown"} />
+                    {shortName(q.name).replace(/\.$/, "")}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        );
+      })}
+      <div className="row">
+        <button
+          type="button"
+          className="button small primary"
+          disabled={!ticked.length}
+          onClick={update}
+        >
+          Update my matches
+        </button>
+        <a href="#profile">Add something else</a>
+      </div>
+    </div>
   );
 }
 

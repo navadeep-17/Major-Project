@@ -6,7 +6,7 @@ from hashlib import sha256
 
 from backend.app.core.config import PROJECT_ROOT
 from backend.app.repositories.occupation_facts import label_key
-from backend.app.schemas.guidance import Basis, GraphReason, SkillPreview, SkillRow
+from backend.app.schemas.guidance import Basis, GraphReason, Question, SkillPreview, SkillRow
 from backend.app.services.ranking import ModelUnavailable
 from backend.app.services.ranking.graph import _graph_index
 from backend.app.services.ranking.present import family, preparation, profile_strength
@@ -15,6 +15,7 @@ from backend.app.services.software import identifier, key
 ROOT = PROJECT_ROOT / "private/cc-sk10"
 LOCK = PROJECT_ROOT / "docs/skill_model/sk10/lock.json"
 SHOWN = 8
+ASKED = 4
 
 
 def checked(path, expected):
@@ -193,6 +194,30 @@ def score(model, found, choices):
     return scores, trace
 
 
+def follow_up(profile, model, nodes, scores, found, choices):
+    """What to ask next. Anything the student already answered, in any way, is not asked again."""
+    from backend.app.services.ranking.questions import askable, informative
+
+    def address(node):
+        return node["uid"] if node["kind"] == "DWA" else identifier(node)
+
+    names = {key(s.name) for s in profile.skills}
+    ids = {s.canonical_element_id for s in profile.skills}
+    stated = {*found, *(i for _, i in choices)}
+    free = askable(nodes, model.observed)
+    for i in free.nonzero().flatten().tolist():
+        if i in stated or key(nodes[i]["name"]) in names or address(nodes[i]) in ids:
+            free[i] = False
+    return [
+        Question(
+            kind="activity" if nodes[i]["kind"] == "DWA" else "skill",
+            key=address(nodes[i]),
+            name=nodes[i]["name"],
+        )
+        for i in informative(scores, model.observed, free, ASKED)
+    ]
+
+
 def skills_preview(profile, state, *, diagnostics=None):
     snap = state.catalogue.snapshot()
     model, data, checkpoint = bundle(snap.generation)
@@ -201,18 +226,22 @@ def skills_preview(profile, state, *, diagnostics=None):
     choices, unmatched = reviewed(profile, nodes)
     excluded += unmatched
     shared = model.observed.sum(1).int().tolist()
+    strength = profile_strength(found, choices, shared, len(codes))
     rows = []
     if any(field == "skills" for field, _ in found.values()):
-        from backend.app.services.ranking.inspection import decompose
+        from backend.app.services.ranking.inspection import decompose, neighbours
 
         scores, trace = score(model, found, choices)
         graph = _graph_index(state.catalogue, snap.generation)
         jobs = {s.occupation_id: s for s in snap.summaries}
+        if strength.level in ("sparse", "limited"):
+            strength.questions = follow_up(profile, model, nodes, scores, found, choices)
         order = scores.argsort(descending=True, stable=True)[:SHOWN].tolist()
         for rank, j in enumerate(order, 1):
             code = codes[j]
             parts = decompose(model, trace, nodes, found, choices, code, j, scores[j].item())
             if diagnostics is not None:
+                parts.links = neighbours(model, trace, nodes, j)
                 diagnostics.append(parts)
             try:
                 reasons = [
@@ -247,7 +276,7 @@ def skills_preview(profile, state, *, diagnostics=None):
         encoded=[nodes[i]["name"] for i in found] if rows else [],
         context_used=[f"{role} · {label}" for (role, _), label in choices.items()] if rows else [],
         excluded=excluded,
-        profile_strength=profile_strength(found, choices, shared, len(codes)),
+        profile_strength=strength,
         suggestions=rows,
         source=snap.source,
         attribution=snap.attribution,

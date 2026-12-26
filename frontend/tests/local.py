@@ -21,7 +21,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[2]
 FRONTEND = ROOT / "frontend"
 VITE = FRONTEND / "node_modules/vite/bin/vite.js"
-SUITES = ("journeys", "resumes", "accounts", "skills")
+SUITES = ("journeys", "explanation", "resumes", "accounts", "skills")
 WINDOWS = os.name == "nt"
 
 

@@ -52,12 +52,21 @@ class Family(Schema):
     title: str
 
 
+class Question(Schema):
+    """Something the student may confirm. Never a claim about them, and never a gap."""
+
+    kind: Literal["skill", "activity"]
+    key: str
+    name: str
+
+
 class ProfileStrength(Schema):
     level: Literal["none", "sparse", "limited", "good"]
     recognized: int
     distinctive: int
     context: int
     suggestions: list[str]
+    questions: list[Question] = Field(default_factory=list)
 
 
 class SkillRow(Schema):
@@ -89,6 +98,17 @@ class SkillPreview(Schema):
     persisted: Literal[False] = False
 
 
+class LinkGroup(Schema):
+    """One kind of O*NET link of a career, as the graph branch read it for this student."""
+
+    relation: str
+    count: int
+    examples: list[str]
+    score: float  # Student vector times relation vector, before the softmax.
+    attention: float
+    vector: list[float]
+
+
 class ScoreTrace(Schema):
     """Every quantity behind one score. score = gcn + gmf + sum(evidence)."""
 
@@ -115,3 +135,4 @@ class ScoreTrace(Schema):
     evidence: dict[str, float]
     score: float
     reconstructed: float
+    links: list[LinkGroup] = Field(default_factory=list)

@@ -35,12 +35,19 @@ export interface Match {
   preparation: Preparation | null;
   reasons: Reason[];
 }
+/** Something to confirm. Leaving it unticked says nothing about the student. */
+export interface Question {
+  kind: "skill" | "activity";
+  key: string;
+  name: string;
+}
 export interface Strength {
   level: "none" | "sparse" | "limited" | "good";
   recognized: number;
   distinctive: number;
   context: number;
   suggestions: string[];
+  questions?: Question[];
 }
 export interface Matches {
   strategy: "skills_joint";

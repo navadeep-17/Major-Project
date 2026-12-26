@@ -64,6 +64,9 @@ export interface CareerListResponse {
   has_next: boolean;
   has_previous: boolean;
   query: string;
+  family: string | null;
+  /** Every career family among the searched careers, before one is chosen. */
+  families: { code: string; title: string; count: number }[];
   generation: string;
   source: OccupationSource;
   attribution: string;

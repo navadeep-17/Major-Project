@@ -1,8 +1,8 @@
-"""Explain a suggestion from cited public facts. All wording is composed on this machine.
+"""Explain a suggestion from cited public facts. These claims are composed on this machine.
 
 Ranked matches are joined to their exact source row. Vector retrieval only adds context, such
-as the tasks closest to a student's tools. Gemini is optional. It may choose which evidence
-comes first, and it never writes text that reaches the student.
+as the tasks closest to a student's tools. Gemini is optional. What it writes is checked in
+synthesis.py and shown apart from these claims, which stay the same with or without it.
 """
 
 from dataclasses import dataclass
@@ -23,6 +23,7 @@ from backend.app.services.gap_service import compare_skills
 from backend.app.services.ranking.present import most_common
 from backend.app.services.retrieval import MIN_SIMILARITY, rank_statements
 from backend.app.services.software import key as tool_key
+from backend.app.services.synthesis import synthesize
 
 LABELS = {
     "field": "study area",
@@ -34,19 +35,15 @@ LABELS = {
     "interest": "interest",
     "activity": "preferred activity",
 }
-ALIGNMENT = {
-    "interests",
-    "preferred_activities",
-    "interest",
-    "domain",
-    "activity",
-    "career",
-    "learning",
+ROLES = LABELS | {
+    "skills": "confirmed skill",
+    "interests": "interest",
+    "preferred_activities": "preferred activity",
 }
 LIMITS = {"skills": 8, "interests": 6}
 MAX_TASKS = 4
 MAX_CHECKS = 3
-MAX_OPTIONS = 12
+LOW = 3  # Below this an item plays a small part in the career.
 FAMILIES = {
     "career_interest_types": ("OI", "career interest types"),
     "specific_interest_areas": ("OI", "interest areas"),
@@ -237,6 +234,7 @@ def cite(item, text, section, *, kind="reason", quote=None):
         section=section,
         quote=quote or fact.text,
         inputs=list(item.inputs),
+        student=ROLES[item.reason.input_field] if item.reason else None,
         citation=RetrievedPassage(
             **item.passage.model_dump(),
             similarity=1.0 if item.similarity is None else round(item.similarity, 6),
@@ -316,7 +314,7 @@ def match_claim(item, evidence):
     text = f"{opening} O*NET rates it {fact.value:g} out of {top} {measure} in this career"
     place = evidence.standing.get(fact.element_id)
     text += f", {ordinal(place[0])} of {place[1]} {place[2]}." if place else "."
-    if fact.value < 3:
+    if fact.value < LOW:
         text += " That is low, so it plays a small part here."
     return cite(item, text, section)
 
@@ -374,63 +372,40 @@ def check_claims(evidence):
         seen.add(key)
         count += 1
         kind = "unknown"
+        student = "not mentioned"
         ending = "You have not told us about it, so it is an open question and not a gap."
         if row.basis == "conflicting_reports":
+            student = None
             ending = "Your answers about it disagree. Review your profile."
         elif row.status == "does_not_have_skill":
             kind = "reported_absence"
+            student = "not yet"
             ending = "You said you do not have it yet. It could be a learning goal."
         elif row.basis == "self_reported" and row.status == "unknown":
+            student = "not sure"
             ending = "You said you are not sure about it, so it is an open question and not a gap."
         fact, passage = index[key]
         detail = tool_text(row) if hasattr(row, "sources") else skill_text(row, evidence.gaps)
         inputs = () if row.basis == "unreported" else (row.name,)
-        yield cite(
+        claim = cite(
             Item(fact, passage, inputs=inputs),
             f"“{fact.text}”: {detail} {ending}",
             "next_checks",
             kind=kind,
         )
+        claim.student = student
+        yield claim
 
 
-def compose(options, title):
-    """Public context for the provider. No profile text, scores or ranks."""
-    return {
-        "career": title,
-        "matches": [
-            dict(
-                reason_id=i,
-                category=item.reason.input_field if item.reason else "occupation",
-                quote=item.fact.text,
-                citation=item.passage.evidence_id,
-            )
-            for i, item in enumerate(options)
-        ],
-    }
+def notable(claim):
+    return claim.reference.value is None or claim.reference.value >= LOW
 
 
-def validate_claims(draft, matches, *, contextual=False):
-    """Return the chosen positions once every copied field matches its own candidate."""
-    seen = []
-    for choice in draft.claims:
-        i = choice.reason_id
-        if i in seen:
-            raise gemini.GenerationError("invalid", "duplicate")
-        if not 0 <= i < len(matches):
-            raise gemini.GenerationError("invalid", "reason_id")
-        reason, fact, passage = matches[i]
-        if passage is None or choice.citation != passage.evidence_id:
-            raise gemini.GenerationError("invalid", "citation")
-        if fact is None or choice.quote != fact.text:
-            raise gemini.GenerationError("invalid", "quote")
-        if reason is None:
-            expected = "occupation" if contextual else None
-        else:
-            expected = "interest" if reason.input_field in ALIGNMENT else "preparation"
-        if choice.focus != expected:
-            raise gemini.GenerationError("invalid", "focus")
-        seen.append(i)
-    return seen
+def sendable(claim):
+    """Public facts may go to Gemini, and entries of the student that say something clear."""
+    if claim.section in ("skills", "interests"):
+        return notable(claim)
+    return claim.section != "next_checks" or claim.student is not None
 
 
 def verify(claims, pairs):
@@ -469,12 +444,7 @@ def summarize(claims):
         return SummaryLine(text=text.format(joined(names)), supported_by=[i for i, _ in rows])
 
     numbered = list(enumerate(claims))
-    shared = [
-        (i, c)
-        for i, c in numbered
-        if c.section in ("skills", "interests")
-        and (c.reference.value is None or c.reference.value >= 3)
-    ]
+    shared = [(i, c) for i, c in numbered if c.section in ("skills", "interests") and notable(c)]
     tasks = [(i, c) for i, c in numbered if c.section == "tasks" and c.inputs]
     checks = [(i, c) for i, c in numbered if c.section == "next_checks"]
     lines = []
@@ -494,26 +464,22 @@ def descriptions(evidence):
     return [Item(f, p) for f, p in facts if f.source_field == "description"][:1]
 
 
-def build(evidence, chosen=()):
-    """Compose every section. Chosen items lead, and nothing else about them changes."""
+def build(evidence):
+    """Compose every section of the local explanation."""
     sections = {name: [] for name in LIMITS}
     for item in evidence.matches:
         section = match_claim(item, evidence).section
         if len(sections[section]) < LIMITS[section]:
             sections[section].append(item)
-    items = [(item, True) for item in chosen]
-    items += [
-        (item, False)
-        for item in [
-            *descriptions(evidence),
-            *sections["skills"],
-            *sections["interests"],
-            *evidence.tasks,
-        ]
+    items = [
+        *descriptions(evidence),
+        *sections["skills"],
+        *sections["interests"],
+        *evidence.tasks,
     ]
     result = []
     used = set()
-    for item, highlighted in items:
+    for item in items:
         key = item.fact.source_file, item.fact.source_row, item.fact.source_field, item.inputs
         if key in used:
             continue
@@ -524,16 +490,17 @@ def build(evidence, chosen=()):
             claim = task_claim(item)
         else:
             claim = cite(item, f"What the job involves: “{item.fact.text}”", "overview")
-        claim.highlighted = highlighted
         result.append(claim)
     result.extend(preparation_claims(evidence.pairs))
     result.extend(check_claims(evidence))
     if not any(c.kind == "reason" for c in result):
         raise gemini.GenerationError("insufficient")
+    for claim in result:
+        claim.can_send = sendable(claim)
     return verify(result, evidence.pairs)
 
 
-def respond(payload, evidence, claims, mode):
+def respond(payload, evidence, claims, mode, **written):
     return Explanation(
         occupation_id=evidence.code,
         generation=payload.generation,
@@ -544,6 +511,7 @@ def respond(payload, evidence, claims, mode):
         without_evidence=evidence.without,
         source=evidence.snapshot.source,
         attribution=evidence.snapshot.attribution,
+        **written,
     )
 
 
@@ -551,16 +519,6 @@ def explain_local(payload, state):
     """Full cited explanation without a provider. Works without the vector index too."""
     evidence = evidence_for(payload, state, need_index=False)
     return respond(payload, evidence, build(evidence), "local")
-
-
-def options_for(evidence):
-    """Candidates for selection: ranked matches, leading tasks, else the description."""
-    matches = evidence.matches
-    if any(m.reason.node_kind in ("Knowledge", "DWA") for m in matches):
-        matches = sorted(matches, key=lambda m: m.reason.node_kind not in ("Knowledge", "DWA"))
-    # The link a task has to the student's entries stays here.
-    options = matches[: MAX_OPTIONS - len(evidence.tasks)] + evidence.tasks
-    return options or descriptions(evidence)
 
 
 def explain(payload, state):
@@ -572,10 +530,8 @@ def explain(payload, state):
     ):
         raise gemini.GenerationError("unavailable")
     evidence = evidence_for(payload, state)
-    options = options_for(evidence)
-    if not options:
-        raise gemini.GenerationError("insufficient")
-    draft = gemini.generate(settings, compose(options, options[0].passage.title))
-    candidates = [(o.reason, o.fact, o.passage) for o in options]
-    chosen = [options[i] for i in validate_claims(draft, candidates, contextual=True)]
-    return respond(payload, evidence, build(evidence, chosen), "gemini")
+    claims = build(evidence)
+    narrative, withheld = synthesize(
+        settings, evidence.snapshot, payload.profile, claims, evidence.gaps
+    )
+    return respond(payload, evidence, claims, "gemini", narrative=narrative, withheld=withheld)

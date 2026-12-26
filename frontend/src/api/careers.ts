@@ -36,9 +36,9 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
   }
 }
 
-export const listCareers = (q: string, page: number, signal: AbortSignal) =>
+export const listCareers = (q: string, family: string, page: number, signal: AbortSignal) =>
   get<CareerListResponse>(
-    `/careers?${new URLSearchParams({ q, page: String(page), page_size: "20" })}`,
+    `/careers?${new URLSearchParams({ q, page: String(page), page_size: "20", ...(family && { family }) })}`,
     signal,
   );
 

@@ -20,6 +20,7 @@ import {
   findSkill,
   forRanking,
   fromProfile,
+  MAX_CONTEXTS,
   MAX_SKILLS,
   mergeAdditions,
   nextId,
@@ -73,6 +74,8 @@ interface Store {
   /** True when the answers that affect matching changed after the last ranking. */
   stale: boolean;
   explore: () => Promise<void>;
+  /** Add confirmed answers and refresh the matches they were asked about, in one step. */
+  answer: (skills: StudentSkill[], contexts: ContextChoice[]) => void;
   retry: () => void;
   picked: string[];
   togglePick: (code: string) => void;
@@ -219,6 +222,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     explore: async () => {
       const validated = await validateProfile(profile);
       void rank(key, forRanking(validated.profile));
+    },
+    answer: (skills, contexts) => {
+      const kept = draft.skills.filter((s) => !skills.some((n) => findSkill([s], n)));
+      const next = withLines({
+        ...draft,
+        skills: skills
+          .reduce<SkillEntry[]>((all, s) => [...all, { ...s, id: nextId([...draft.skills, ...all]) }], kept)
+          .slice(0, MAX_SKILLS),
+        contexts: [...draft.contexts, ...contexts].slice(0, MAX_CONTEXTS),
+      });
+      const answers = toProfile(next);
+      commit(next);
+      void rank(rankingKey(answers), forRanking(answers));
     },
     retry: () => {
       if (exploration) void rank(exploration.key, exploration.profile);

@@ -184,6 +184,60 @@
 .search .field {
   flex: 1;
 }
+.browse-body {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: var(--s5) var(--s7);
+  align-items: start;
+}
+.browse-results {
+  grid-column: 2;
+  min-width: 0;
+}
+.families h2 {
+  margin-bottom: var(--s3);
+  font-size: var(--text-lg);
+}
+.families a {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 0.4rem var(--s3);
+  border-left: 4px solid var(--rule);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-decoration: none;
+}
+.families a:hover {
+  border-color: var(--ink);
+  background: var(--platform);
+}
+.families a[aria-current] {
+  border-color: var(--ink);
+  background: var(--signal);
+  font-weight: 700;
+}
+.families a > :last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.family-choice {
+  display: none;
+}
+@media (max-width: 60rem) {
+  .browse-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .browse-results {
+    grid-column: 1;
+  }
+  .families {
+    display: none;
+  }
+  .family-choice {
+    display: grid;
+  }
+}
 .career-list {
   max-width: 52rem;
   margin-block: var(--s4) var(--s5);

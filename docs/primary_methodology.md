@@ -113,7 +113,7 @@ Fictional student: Programming, SQL, Python and "Design software applications." 
 5. Size correction .938. All three skills match: 3/(3 + 2) × .938 = .563, times 4.859 gives **2.736**. Importance .274 × 1.592 gives **.436**. The chosen activity .938 × 2.540 gives **2.383**. No study area was given.
 6. 3.391 + 2.736 + .436 + 2.383 = **8.946**.
 
-`python -m evaluation.primary_trace` repeats this from stored weights without calling the model, for 21 profiles and all 920 occupations. The largest difference was 1.5 × 10⁻⁶. The application shows the same breakdown under each career.
+`python -m evaluation.primary_trace` repeats this from stored weights without calling the model, for 21 profiles and all 920 occupations. The largest difference was 1.5 × 10⁻⁶. The same command rebuilds every stored neighbourhood from its 93,805 graph links. The application shows this breakdown under each career, with the links the GCN averaged and the attention each kind received.
 
 ## After ranking
 
@@ -125,16 +125,43 @@ flowchart TD
   C --> Q{Quote and source row<br/>recheck}
   Q -->|pass| E[Cited explanation]
   Q -->|fail| N[No explanation shown]
-  C -.optional, adult consent.-> G[Gemini orders public quotes]
-  G -->|identifier, quote and citation must match| C
-  G -->|failure| E2[Local explanation and ranking stay]
+  E -.optional, adult consent.-> G[Gemini writes from numbered evidence]
+  G --> W{Every sentence checked<br/>against its cited rows}
+  W -->|pass| S[Shown with its sources,<br/>above the local explanation]
+  W -->|fail| E2[Local explanation and ranking stay]
 ~~~
 
-- **Explanation.** The [service](../backend/app/services/explanations.py) writes every sentence locally from a cited source row. Gemini is optional. It receives the career title and public quotes, never the profile, résumé or scores, and may only choose which evidence comes first.
+- **Explanation.** The [service](../backend/app/services/explanations.py) writes these sentences locally from cited source rows. Text by Gemini is optional, separate and described below.
 - **Retrieval.** Ranked matches join their exact source row. [MiniLM and Chroma](../backend/app/services/retrieval.py) serve free-text search and find tasks close to a student's tools. They shortlist passages of one occupation, then compare single statements, with a cosine floor of .35. They never affect the score.
+- **Follow-up questions.** With a thin profile, the [server asks](../backend/app/services/ranking/questions.py) about up to four concepts. It treats the softmax of the scores as belief over careers and picks the concepts whose yes or no answer is least predictable. Nothing is ticked in advance, and a blank answer is never a gap. [Measured](skill_model/sk11/README.md#what-the-study-leaves-in-use) with simulated students only.
 - **Skill comparison.** [Unknown stays unknown](../backend/app/services/gap_service.py). A skill the student did not mention is an open question. Reading order comes from O*NET importance, how distinctive an item is, and job-posting flags.
 - **Learning plan.** [Plans](../backend/app/services/learning_plan.py) use reviewed resources only and say when none exists. Each goal also gets a practice step that quotes one of the career's own tasks. A resource is flagged 90 days after review and withdrawn after a year.
 - **Résumé.** [Parsing](../backend/app/services/resume_parser.py) runs in a local worker. It proposes, and the student confirms.
+
+### Text written by Gemini
+
+An adult can ask for a short summary with five topics: how confirmed skills line up with the career, how it relates to what the student chose, what the work involves, what to explore next, and which reviewed resources fit. [`synthesis.py`](../backend/app/services/synthesis.py) builds the request and [`sentence_check.py`](../backend/app/services/sentence_check.py) decides what is shown.
+
+**Sent.** The career title and up to 27 numbered evidence rows taken from the local explanation: O*NET names and statements, O*NET definitions, and the titles, kinds and providers of resources that the learning plan would pick for the open items. A row about the student adds one label, such as "confirmed skill", "study area" or "not mentioned". Names are O*NET's own, never what was typed. The page lists these names before the student agrees.
+
+**Not sent.** Résumé, notes, education text, account, proficiency, unmatched entries, O*NET ratings, scores, ranks and links.
+
+**Checked.** Gemini returns sentences, each with a topic and the rows it used. A sentence is refused if it breaks one rule:
+
+| Rule | A sentence must |
+|---|---|
+| Evidence | Cite one to five known rows, at least one of its own topic, and name something from each. A skill may be tied to a task only where the local matcher already tied them |
+| Source | Take every word from its cited rows, the career title or a fixed list of about 260 ordinary words such as "involves" or "relates". Word endings may differ. Qualifications and resource titles appear in full |
+| Order | Cite one task at most and keep that task's words in order |
+| Claim | Never mention suitability, guarantees, pay, licences, likelihood, percentages, scores or missing skills, even if a source does. Only an exact copy of a whole row is exempt |
+| Student | Say "not mentioned", "not yet" or "not sure" exactly as the student's answer was. After "you", use only words such as "confirmed", "chose" or "may" |
+| Shape | Be one plain sentence of 5 to 40 words, at most 280 characters, without quotes, markup or links |
+
+The source rule replaces separate lists of names, numbers and tools. An invented one is not in the sources, so it is refused.
+
+**Dropped or refused.** One bad sentence removes its topic. The rest is shown only if no other topic failed, at least two remain, and one of them is about the student's own skills or choices. Otherwise nothing by Gemini is shown and the local explanation stays, as it does after a timeout or an unreadable answer.
+
+**Limits.** This compares words, not meaning. A sentence can recombine true words into something false, and one of 102 written false sentences did: "use pruning hooks, shears and knives to repair fences", from a source that lists both but not together. Mild opinions made of ordinary words, such as "this work is worth considering", also pass. The page therefore prints the cited text under every sentence and says that it can still be wrong. The rule is also strict: honest sentences in Gemini's own words are usually refused. [Measurements](verification.md#check-on-text-written-by-gemini).
 
 ## Relation to the base paper
 
@@ -169,5 +196,6 @@ The paper reports accuracy and AUC on interaction data. This project has none, s
 | CC-SK8 | Graded shared activities did not beat the matched SK7 control. |
 | CC-SK9 | Better activity retrieval, but missed its overlap and variety limits. |
 | CC-SK10 | Two rounds not adopted, the final round adopted. |
+| CC-SK11 | [Not adopted](skill_model/sk11/README.md). Separate *have* and *want* encoding gained overall on development but failed two fixed rules. Reserved careers were not opened. |
 
 Reports for SK5 to SK9 are in the [archived tree](https://github.com/navadeep-17/Major-Project/tree/8514cfe487a5445526dd615a8b9f3d47231ab086/docs/skill_model). The SCIBS questionnaire studies are separate and their sealed partition was not opened.

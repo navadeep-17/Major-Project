@@ -66,6 +66,14 @@ class CareerDetail(CareerSummary):
     software_skills: list[SoftwareObservation] | None
 
 
+class FamilyCount(CatalogueSchema):
+    """One official occupation group, with how many of the searched careers it holds."""
+
+    code: str = Field(pattern=r"^[0-9]{2}$")
+    title: str
+    count: int
+
+
 class CareerListResponse(CatalogueSchema):
     items: list[CareerSummary]
     total: int
@@ -75,6 +83,8 @@ class CareerListResponse(CatalogueSchema):
     has_next: bool
     has_previous: bool
     query: str
+    family: str | None
+    families: list[FamilyCount]
     generation: str
     source: OccupationSource
     attribution: str

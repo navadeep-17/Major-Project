@@ -130,9 +130,8 @@ function Results({
   const { draft, profile: answers, picked, togglePick } = useStore();
   // Same order either way, but the newest answers make for a truer explanation.
   const profile = useMemo(() => forRanking(answers), [answers]);
-  const selected = data.suggestions.find(
-    (m) => m.occupation.occupation_id === requested,
-  )?.occupation.occupation_id;
+  const selected = data.suggestions.find((m) => m.occupation.occupation_id === requested)
+    ?.occupation.occupation_id;
   const { skills } = draft;
   const [family, setFamily] = useState("");
   const [zone, setZone] = useState("");
@@ -161,11 +160,9 @@ function Results({
     ...new Map(data.suggestions.map(pick).filter((x) => x !== null)).entries(),
   ];
   const families = unique((m) => [m.family.code, m.family.title]);
-  const zones = unique((m) =>
-    m.preparation && [
-      m.preparation.zone,
-      sentence(m.preparation.label.replace(/ needed$/i, "")),
-    ],
+  const zones = unique(
+    (m) =>
+      m.preparation && [m.preparation.zone, sentence(m.preparation.label.replace(/ needed$/i, ""))],
   ).sort();
   const visible = data.suggestions.filter(
     (m) => (!family || m.family.code === family) && (!zone || m.preparation?.zone === zone),
@@ -183,115 +180,117 @@ function Results({
       </div>
     );
   return (
-    <div className="matches" data-selected={selected ? "" : undefined}>
-      <div className="matches-list stack">
-        {requested && !selected && (
-          <p className="notice" role="status">
-            <span>
-              That career isn’t in your matches.{" "}
-              <a href={careerLink(requested)}>See its own page</a>.
-            </span>
+    <>
+      <StrengthNotice data={data} ranked={ranked} />
+      <div className="matches" data-selected={selected ? "" : undefined}>
+        <div className="matches-list stack">
+          {requested && !selected && (
+            <p className="notice" role="status">
+              <span>
+                That career isn’t in your matches.{" "}
+                <a href={careerLink(requested)}>See its own page</a>.
+              </span>
+            </p>
+          )}
+          {(families.length > 1 || zones.length > 1) && (
+            <div className="filters">
+              {families.length > 1 && (
+                <label className="field">
+                  Career family
+                  <select value={family} onChange={(e) => setFamily(e.target.value)}>
+                    <option value="">All families</option>
+                    {families.map(([id, title]) => (
+                      <option key={id} value={id}>
+                        {title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {zones.length > 1 && (
+                <label className="field">
+                  Preparation
+                  <select value={zone} onChange={(e) => setZone(e.target.value)}>
+                    <option value="">Any amount</option>
+                    {zones.map(([id, label]) => (
+                      <option key={id} value={id}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
+          <p role="status" className="sr-only">
+            Showing {visible.length} of {data.suggestions.length} careers
           </p>
-        )}
-        <StrengthNotice data={data} ranked={ranked} />
-        {(families.length > 1 || zones.length > 1) && (
-          <div className="filters">
-            {families.length > 1 && (
-              <label className="field">
-                Career family
-                <select value={family} onChange={(e) => setFamily(e.target.value)}>
-                  <option value="">All families</option>
-                  {families.map(([id, title]) => (
-                    <option key={id} value={id}>
-                      {title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {zones.length > 1 && (
-              <label className="field">
-                Preparation
-                <select value={zone} onChange={(e) => setZone(e.target.value)}>
-                  <option value="">Any amount</option>
-                  {zones.map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
-        )}
-        <p role="status" className="sr-only">
-          Showing {visible.length} of {data.suggestions.length} careers
-        </p>
-        {visible.length ? (
-          <MatchList
-            matches={visible}
-            lines={lines}
-            hidden={hidden}
-            selected={selected ?? current.occupation.occupation_id}
+          {visible.length ? (
+            <MatchList
+              matches={visible}
+              lines={lines}
+              hidden={hidden}
+              selected={selected ?? current.occupation.occupation_id}
+            />
+          ) : (
+            <div className="notice">
+              <p>None of your matches fit both filters.</p>
+              <div className="row">
+                <button
+                  type="button"
+                  className="button small"
+                  onClick={() => {
+                    setFamily("");
+                    setZone("");
+                  }}
+                >
+                  Clear filters
+                </button>
+              </div>
+            </div>
+          )}
+          <LeftOut data={data} ranked={ranked} profile={profile} />
+          <p className="quiet">
+            <a href="#profile">Edit my profile</a>
+          </p>
+          <SourceNote source={data.source} />
+        </div>
+        <div className="match-detail" ref={pane}>
+          <a className="back" href="#results">
+            <Icon name="back" size={18} /> All matches
+          </a>
+          <MatchDetail
+            key={current.occupation.occupation_id}
+            match={current}
+            data={data}
+            profile={profile}
+            heading={heading}
           />
-        ) : (
-          <div className="notice">
-            <p>None of your matches fit both filters.</p>
+        </div>
+        {picked.length > 0 && (
+          <div className="compare-bar" role="region" aria-label="Careers to compare">
+            <p>
+              {picked.length === 1
+                ? "Pick one or two more to compare"
+                : `${picked.length} careers picked`}
+            </p>
             <div className="row">
+              {picked.length > 1 && (
+                <a className="button primary" href={`#compare/${picked.join(",")}`}>
+                  Compare them
+                </a>
+              )}
               <button
                 type="button"
-                className="button small"
-                onClick={() => {
-                  setFamily("");
-                  setZone("");
-                }}
+                className="link-button"
+                onClick={() => picked.forEach(togglePick)}
               >
-                Clear filters
+                Clear
               </button>
             </div>
           </div>
         )}
-        <LeftOut data={data} ranked={ranked} profile={profile} />
-        <p className="quiet">
-          <a href="#profile">Edit my profile</a>
-        </p>
-        <SourceNote source={data.source} />
       </div>
-      <div className="match-detail" ref={pane}>
-        <a className="back" href="#results">
-          <Icon name="back" size={18} /> All matches
-        </a>
-        <MatchDetail
-          key={current.occupation.occupation_id}
-          match={current}
-          data={data}
-          profile={profile}
-          heading={heading}
-        />
-      </div>
-      {picked.length > 0 && (
-        <div className="compare-bar" role="region" aria-label="Careers to compare">
-          <p>
-            {picked.length === 1
-              ? "Pick one or two more to compare"
-              : `${picked.length} careers picked`}
-          </p>
-          <div className="row">
-            {picked.length > 1 && (
-              <a className="button primary" href={`#compare/${picked.join(",")}`}>
-                Compare them
-              </a>
-            )}
-            <button
-              type="button"
-              className="link-button"
-              onClick={() => picked.forEach(togglePick)}
-            >
-              Clear
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

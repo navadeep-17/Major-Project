@@ -1,15 +1,15 @@
 """Offline checks on context semantics, verification, and aggregate promotion evidence."""
 
 import json
-from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
 
 from backend.app.schemas.profiles import StudentProfile
 from backend.app.services import context_graph as cg
-from backend.app.services import gemini
-from backend.app.services.explanations import validate_claims
+from backend.app.services.gemini import Sentence
+from backend.app.services.sentence_check import problem
+from backend.app.services.synthesis import Row, cited
 
 
 def test_explicit_context_only():
@@ -61,24 +61,19 @@ def test_context_pack_integrity(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "focus,citation,quote",
+    "topic,identifier,activity,accepted",
     [
-        ("preparation", "ok", "task"),
-        ("interest", "other", "task"),
-        ("interest", "ok", "unverified"),
+        ("interests", "interests-1", "design bridges", True),
+        ("preparation", "interests-1", "design bridges", False),
+        ("interests", "interests-2", "design bridges", False),
+        ("interests", "interests-1", "fly unverified aircraft", False),
     ],
 )
-def test_context_evidence_rejects_unsupported_selection(focus, citation, quote):
-    choice = gemini.Selection(reason_id=0, citation=citation, quote=quote, focus=focus)
-    matches = [
-        (
-            SimpleNamespace(input_field="activity"),
-            SimpleNamespace(text="task"),
-            SimpleNamespace(evidence_id="ok"),
-        )
-    ]
-    with pytest.raises(gemini.GenerationError):
-        validate_claims(gemini.Draft(claims=[choice]), matches, contextual=True)
+def test_context_evidence_rejects_unsupported_selection(topic, identifier, activity, accepted):
+    text = f"You chose to {activity} as a preferred activity."
+    row = Row("interests-1", "interests", "Design bridges.", student="preferred activity")
+    rows = cited(Sentence(topic=topic, text=text, evidence=[identifier]), {row.id: row})
+    assert (bool(rows) and problem(topic, text, rows, "Fixture") is None) == accepted
 
 
 def test_public_decision_and_integrity():

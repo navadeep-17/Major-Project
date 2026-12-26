@@ -1,6 +1,6 @@
 # Restoring the model
 
-Git holds no weights, student data or secrets. A Mac with Apple Silicon rebuilds the served ranker from the public O*NET 31.0 archive. Other computers use a pack made on such a Mac.
+Git holds no weights, student data or secrets. A Mac with Apple Silicon rebuilds the served ranker from the public O*NET 31.0 archive. Other computers train a near-identical copy with `--local`, or install the exact model from a pack made on such a Mac.
 
 ## Mac with Apple Silicon
 

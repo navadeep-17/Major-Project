@@ -18,6 +18,7 @@ h1,
 h2,
 h3,
 h4,
+h5,
 p,
 ul,
 ol,
@@ -30,7 +31,8 @@ fieldset {
 h1,
 h2,
 h3,
-h4 {
+h4,
+h5 {
   line-height: 1.18;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -51,6 +53,10 @@ h3 {
 }
 h4 {
   font-size: var(--text-md);
+  font-weight: 700;
+}
+h5 {
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 p,

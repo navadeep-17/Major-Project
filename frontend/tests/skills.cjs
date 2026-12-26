@@ -130,6 +130,13 @@ run(async (browser) => {
     .locator("tfoot td")
     .innerText();
   assert(Math.abs(Number(terms) - trace.score) < 1e-3);
+  // The links shown must account for all of the attention.
+  await page.getByText("O*NET links the graph network read").click();
+  const kinds = page.getByRole("region", { name: "O*NET links" }).locator("tbody tr");
+  await kinds.first().waitFor();
+  assert.equal(await kinds.count(), trace.links.length);
+  assert(Math.abs(trace.links.reduce((all, g) => all + g.attention, 0) - 1) < 1e-4);
+  await fits(page, "links");
   await page.getByText("Attention on each of your skills").click();
   await page.locator(".trace .bars li").nth(5).waitFor();
   assert.equal(await page.locator(".trace .bars li").count(), 6);

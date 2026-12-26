@@ -9,6 +9,7 @@ import {
 } from "../api/explanations";
 import { useRemote } from "../lib/remote";
 import { GeminiRequest } from "./GeminiRequest";
+import { Narrative } from "./Narrative";
 import { Loading, Problem } from "./Notice";
 
 const sections: [Section, string][] = [
@@ -20,7 +21,8 @@ const sections: [Section, string][] = [
 ];
 
 /** Why this career came up, one checkable statement at a time. Opens with an explanation this
- *  server writes from its own O*NET copy. Gemini is an extra that needs consent. */
+ *  server writes from its own O*NET copy. Gemini is an extra that needs consent, appears above it
+ *  and never replaces it. */
 export function Explanation(input: ExplanationInput) {
   const [gemini, setGemini] = useState<Result | null>(null);
   const [off, setOff] = useState(false);
@@ -50,8 +52,11 @@ export function Explanation(input: ExplanationInput) {
           </p>
         </div>
       )}
+      {gemini && <Narrative result={gemini} />}
       {shown && <Reasons result={shown} />}
-      {!loading && !gemini && <GeminiRequest input={input} onResult={setGemini} />}
+      {!loading && !gemini && (
+        <GeminiRequest input={input} claims={data?.claims ?? []} onResult={setGemini} />
+      )}
     </div>
   );
 }
@@ -63,11 +68,7 @@ function Reasons({ result }: { result: Result }) {
   const loose = claims.filter((c) => !c.section || (!placed.has(c.section) && c.section !== "overview"));
   return (
     <div aria-live="polite" className="stack">
-      {result.mode === "gemini" && (
-        <p className="quiet">
-          Google Gemini chose which facts to highlight. This server checked every citation.
-        </p>
-      )}
+      {result.mode === "gemini" && <h4>Straight from the records</h4>}
       {summary.map((line) => (
         <p key={line.text}>{line.text}</p>
       ))}
@@ -76,8 +77,9 @@ function Reasons({ result }: { result: Result }) {
       ))}
       <Claims title="Reasons" claims={loose} />
       <p className="fine">
-        Every statement comes from an O*NET record or your own answers. None of it decides whether a
-        career suits you, and skills you haven’t mentioned stay unknown.
+        {result.mode === "gemini" ? "Every statement from the records" : "Every statement"} comes
+        from an O*NET record or your own answers. None of it decides whether a career suits you, and
+        skills you haven’t mentioned stay unknown.
       </p>
     </div>
   );
@@ -91,7 +93,7 @@ function Claims({ title, claims }: { title: string; claims: Claim[] }) {
       <ul className="claims">
         {claims.map((claim, i) => (
           <li key={i} data-kind={claim.kind}>
-            <p>{claim.highlighted ? <mark>{claim.text}</mark> : claim.text}</p>
+            <p>{claim.text}</p>
             <Citation claim={claim} />
           </li>
         ))}

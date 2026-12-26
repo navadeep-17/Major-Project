@@ -18,7 +18,25 @@ export interface Claim {
   section?: Section;
   quote?: string;
   reference?: EvidenceResponse["passages"][number]["references"][number];
-  highlighted?: boolean;
+  /** What the student said about this item, such as “study area” or “not mentioned”. */
+  student?: string | null;
+  /** Google receives this quote if the student asks Gemini to write. */
+  can_send?: boolean;
+}
+
+export type Topic = "skills" | "interests" | "work" | "preparation" | "resources";
+
+/** One sentence by Gemini that passed the server’s check, with the text it was checked against. */
+export interface Sentence {
+  topic: Topic;
+  text: string;
+  sources: {
+    text: string;
+    note: string;
+    student: string;
+    reference: NonNullable<Claim["reference"]> | null;
+    url: string | null;
+  }[];
 }
 
 export interface Explanation {
@@ -26,6 +44,9 @@ export interface Explanation {
   mode?: "gemini" | "local";
   summary?: { text: string; supported_by: number[] }[];
   claims: Claim[];
+  narrative?: Sentence[];
+  /** The topic left out because one of its sentences failed the check. */
+  withheld?: Topic | null;
 }
 
 /** An explanation never affects matches, so the page can say it is off instead of raising an alarm. */
@@ -35,15 +56,20 @@ export class ExplanationUnavailable extends Error {}
 export const explainLocally = (input: ExplanationInput, signal: AbortSignal) =>
   request("/recommendations/explain/local", input, {}, signal);
 
-/** Sends public facts and matched categories to Google, so it needs consent every time. */
+/** Sends public facts and the names of matching entries to Google, so it needs consent every time. */
 export async function explainWithGemini(
   input: ExplanationInput,
   consent: boolean,
   signal: AbortSignal,
 ) {
   if (!consent) throw new Error("Consent required.");
-  return request("/recommendations/explain", input, { adult_consent: consent }, signal);
+  const result = await request("/recommendations/explain", input, { adult_consent: consent }, signal);
+  if (!result.narrative?.length || result.narrative.some((s) => !s.text || !s.sources?.length))
+    throw new Error(unreadable);
+  return result;
 }
+
+const unreadable = "The explanation came back in a form we can’t check, so it isn’t shown.";
 
 async function request(
   path: string,
@@ -82,6 +108,6 @@ async function request(
         !Array.isArray(claim.citation.references),
     )
   )
-    throw new Error("The explanation came back in a form we can’t check, so it isn’t shown.");
+    throw new Error(unreadable);
   return data;
 }

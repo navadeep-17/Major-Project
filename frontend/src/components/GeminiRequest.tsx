@@ -2,17 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import {
   explainWithGemini,
   ExplanationUnavailable,
+  type Claim,
   type Explanation,
   type ExplanationInput,
 } from "../api/explanations";
+import { listNames } from "../lib/text";
 import { Loading } from "./Notice";
 
-/** Asking Google is optional, needs consent for each request, and changes no match. */
+/** Asking Google is optional, needs consent for each request, and changes no match. `claims` are
+ *  the ones on screen. The server builds its request from the same list. */
 export function GeminiRequest({
   input,
+  claims,
   onResult,
 }: {
   input: ExplanationInput;
+  claims: Claim[];
   onResult: (result: Explanation) => void;
 }) {
   const [consent, setConsent] = useState(false);
@@ -49,20 +54,35 @@ export function GeminiRequest({
       if (!controller.signal.aborted) setLoading(false);
     }
   }
+  const sent = new Map<string, string[]>();
+  for (const { can_send, student, quote } of claims)
+    if (can_send && student && quote) sent.set(student, [...(sent.get(student) ?? []), quote]);
   return (
     <details className="gemini">
-      <summary>Have Google Gemini pick out the key facts</summary>
+      <summary>Have Google Gemini write a summary</summary>
       <div className="stack">
         <p className="quiet">
-          If you agree, Google receives this career, public O*NET facts and which categories matched
-          your profile. These can reveal your interests or skills. What you typed stays on this
-          server, and Gemini never sees scores or ranks. Google may keep or review requests under
-          its{" "}
+          If you agree, Google receives this career’s title, public O*NET text about it, titles of
+          learning resources, and the names of skills and interests from your profile that relate to
+          this career. It doesn’t receive your résumé, your notes, education details, account, scores or
+          ranks. Google may keep or review requests under its{" "}
           <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">
             service terms
           </a>
           . Skipping this changes nothing.
         </p>
+        {sent.size > 0 && (
+          <div className="stack stack-sm">
+            <p className="quiet">What it would say about you:</p>
+            <ul className="records sent">
+              {[...sent].map(([role, names]) => (
+                <li key={role} className="quiet">
+                  <strong>{role[0].toUpperCase() + role.slice(1)}</strong> {listNames(names)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <label className="check">
           <input
             type="checkbox"
@@ -82,7 +102,7 @@ export function GeminiRequest({
             Ask Gemini
           </button>
         </div>
-        {loading && <Loading>Asking Gemini, then checking its sources</Loading>}
+        {loading && <Loading>Asking Gemini, then checking each sentence</Loading>}
         {unavailable && (
           <p role="status" className="notice">
             Gemini isn’t switched on here. The reasons above don’t need it.

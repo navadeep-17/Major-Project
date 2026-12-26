@@ -32,6 +32,7 @@ Say "retrieval of documented related occupations". Do not say accuracy, suitabil
 - Earlier, rejected models trained on the final test occupations and shaped the general design.
 - O*NET describes US work. Education and licensing differ in India.
 - Profiles with only one or two general skills give weak lists. [Failure cases](skill_model/sk10/README.md#where-it-still-fails).
+- The model does not separate what a student has from what they want. A [study that tried](skill_model/sk11/README.md) gained overall on development but failed two of its fixed rules, so it was not adopted.
 - The questionnaire (SCIBS) work is separate. Its sealed partition was not opened.
 
 ## Suggested chapters

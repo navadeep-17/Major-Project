@@ -87,11 +87,19 @@ def index(client, tmp_path, monkeypatch):
     monkeypatch.setattr(retrieval, "local_encoder", FixtureEncoder)
 
 
-def draft(context, **changes):
-    match = context["matches"][0].copy()
-    field = match.pop("category")
-    focus = "interest" if field in ("interests", "preferred_activities") else "preparation"
-    return {"claims": [dict(match, focus=focus) | changes]}
+def draft(**changes):
+    """An answer the fixture career supports. Changes apply to the sentence about a skill."""
+    skill = dict(
+        topic="skills",
+        text="You confirmed Writing, a skill that O*NET lists for this career.",
+        evidence=["skills-1"],
+    )
+    work = dict(
+        topic="work",
+        text="The work involves some synthetic biology exposure.",
+        evidence=["work-1"],
+    )
+    return {"sentences": [skill | changes, work]}
 
 
 @pytest.mark.parametrize(
@@ -114,8 +122,7 @@ def test_sdk_to_cited_result(client, tmp_path, monkeypatch, possession, expected
     def respond(self, request):
         payload = json.loads(request.content)
         calls.append(payload)
-        context = json.loads(payload["contents"][0]["parts"][0]["text"])
-        part = {"text": json.dumps(draft(context))}
+        part = {"text": json.dumps(draft())}
         return httpx.Response(
             200,
             json={
@@ -132,14 +139,26 @@ def test_sdk_to_cited_result(client, tmp_path, monkeypatch, possession, expected
     assert len(calls) == 1 and calls[0]["generationConfig"]["responseJsonSchema"]
     for private in ("AGRICULTURE", "private fixture goal", "does_not_have_skill", "fixture-only"):
         assert private not in json.dumps(calls)
+    # The student typed WRITING. Only the catalogue's own name leaves.
+    assert "WRITING" not in json.dumps(calls)
     result = response.json()
     assert not result["persisted"] and "fixture-only" not in response.text
     assert result["mode"] == "gemini"
-    # The provider chose one match. It leads, and the wording stays local.
-    chosen, *rest = result["claims"]
-    assert chosen["highlighted"] and not any(c["highlighted"] for c in rest)
-    assert chosen["kind"] == "reason" and chosen["inputs"] == ["WRITING"]
-    checks = [c for c in rest if c["section"] == "next_checks" and c["quote"] == "Writing"]
+    # The provider's sentences stand apart. The local claims are the ones shown without it.
+    assert [s["text"] for s in result["narrative"]] == [s["text"] for s in draft()["sentences"]]
+    assert [s["sources"][0]["text"] for s in result["narrative"]] == [
+        "Writing",
+        "Synthetic biology exposure.",
+    ]
+    del body["adult_consent"]
+    local = client.post(LOCAL, json=body).json()
+    assert local["claims"] == result["claims"] and local["summary"] == result["summary"]
+    assert local["narrative"] == [] and local["withheld"] is None
+    (match,) = [c for c in result["claims"] if c["section"] == "skills"]
+    assert match["kind"] == "reason" and match["inputs"] == ["WRITING"]
+    checks = [
+        c for c in result["claims"] if c["section"] == "next_checks" and c["quote"] == "Writing"
+    ]
     if possession == "has_skill":
         assert not checks
     else:
@@ -151,24 +170,26 @@ def test_sdk_to_cited_result(client, tmp_path, monkeypatch, possession, expected
 def test_invalid_claims(client, tmp_path, monkeypatch):
     index(client, tmp_path, monkeypatch)
     body = request_body(client)
-    for changes in [
-        {},
-        {"citation": "wrong"},
-        {"focus": "interest"},
-        {"quote": "unsupported"},
-        {"reason_id": -1},
-        {"reason_id": 10},
+    for changes, diagnostic in [
+        ({}, None),
+        ({"evidence": ["wrong"]}, "evidence"),
+        ({"evidence": ["skills-10"]}, "evidence"),
+        ({"evidence": ["skills-1", "skills-1"]}, "evidence"),
+        ({"evidence": ["work-1"]}, "evidence"),
+        ({"topic": "interests"}, "evidence"),
+        ({"text": "You confirmed Writing and unsupported Kubernetes for this career."}, "source"),
+        ({"text": "Writing makes you ideal for this unsupported career."}, "claim"),
     ]:
 
-        def generate(_, context, changes=changes):
-            return gemini.Draft.model_validate(draft(context, **changes))
+        def generate(*_, changes=changes):
+            return gemini.Draft.model_validate(draft(**changes))
 
         monkeypatch.setattr(gemini, "generate", generate)
         response = client.post(URL, json=body)
         assert response.status_code == (502 if changes else 200)
         assert "unsupported" not in response.text
         if changes:
-            assert response.json()["detail"]["diagnostic"] == next(iter(changes))
+            assert response.json()["detail"]["diagnostic"] == diagnostic
 
 
 @pytest.mark.parametrize(
@@ -303,8 +324,7 @@ def test_forged_claims_are_discarded(client, change, diagnostic):
 
 
 def success():
-    row = dict(reason_id=0, citation="fixture", quote="fixture", focus="interest")
-    part = {"text": json.dumps({"claims": [row]})}
+    part = {"text": json.dumps(draft())}
     content = {"role": "model", "parts": [part]}
     return httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": content}]})
 
@@ -348,7 +368,7 @@ def test_one_retry_for_transient_failures_only(settings, monkeypatch, script, ca
             gemini.generate(settings, {})
         assert str(exc.value) == outcome and "sensitive" not in repr(exc.value.__dict__)
     else:
-        assert gemini.generate(settings, {}).claims[0].quote == "fixture"
+        assert gemini.generate(settings, {}).model_dump() == draft()
     assert len(sent) == calls and waits == [gemini.RETRY_DELAY] * (calls - 1)
 
 
@@ -403,13 +423,23 @@ def test_task_choice_uses_exact_links_then_wording_then_core_order(monkeypatch):
     assert choose_tasks(tasks[:2], [other], {})[0].link == ""
 
 
-@pytest.mark.parametrize("bad", [{"rank": 1}, {"reason_id": True}, {"text": "unsupported"}])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"rank": 1},
+        {"text": True},
+        {"text": "x" * 401},
+        {"evidence": "skills-1"},
+        {"evidence": []},
+        {"topic": "suitability"},
+    ],
+)
 def test_draft_rejects_extra_claims_and_type_coercion(bad):
     from pydantic import ValidationError
 
-    match = dict(reason_id=0, citation="fixture", quote="fixture", focus="interest")
+    assert gemini.Draft.model_validate(draft())
     with pytest.raises(ValidationError):
-        gemini.Draft.model_validate({"claims": [match | bad]})
+        gemini.Draft.model_validate(draft(**bad))
 
 
 @pytest.mark.parametrize(
@@ -418,7 +448,7 @@ def test_draft_rejects_extra_claims_and_type_coercion(bad):
         ("MAX_TOKENS", "private", "truncated"),
         ("SAFETY", "private", "finish"),
         ("STOP", "private", "json"),
-        ("STOP", '{"claims":[]}', "schema"),
+        ("STOP", '{"sentences":[]}', "schema"),
     ],
 )
 def test_safe_diagnostics(finish, body, expected):
@@ -432,10 +462,10 @@ def test_safe_diagnostics(finish, body, expected):
 
 
 def test_schema_binds_candidates_without_cross_request_state():
-    options = [{"quote": "A", "citation": "one"}, {"quote": "B", "citation": "two"}]
-    schema = gemini.response_schema({"matches": options})
-    fields = schema["$defs"]["Selection"]["properties"]
-    assert fields["citation"]["enum"] == ["one", "two"]
-    assert fields["quote"]["enum"] == ["A", "B"]
-    assert fields["reason_id"]["maximum"] == 1
-    assert "enum" not in gemini.response_schema({})["$defs"]["Selection"]["properties"]["quote"]
+    evidence = {"skills": [{"id": "skills-1"}], "work": [{"id": "work-1"}, {"id": "work-2"}]}
+    schema = gemini.response_schema({"evidence": evidence})
+    fields = schema["$defs"]["Sentence"]["properties"]
+    assert fields["evidence"]["items"]["enum"] == ["skills-1", "work-1", "work-2"]
+    assert fields["topic"]["enum"] == ["skills", "work"]
+    fields = gemini.response_schema({})["$defs"]["Sentence"]["properties"]
+    assert "enum" not in fields["evidence"]["items"] and len(fields["topic"]["enum"]) == 5

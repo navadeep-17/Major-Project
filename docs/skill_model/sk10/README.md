@@ -83,7 +83,7 @@ A [fictional check](disciplines.json) across 28 student profiles asks how many o
 - **Agriculture with factory-style skills.** Half the list is machine operation.
 - **One or two general skills.** The evidence is thin and the order is close to arbitrary. The interface says so.
 
-Other limits: O*NET describes US work. Related occupations partly derive from tasks and knowledge, so the target is not independent of the inputs. The reserved occupations were training data for the rejected rounds, so the final round is not fully independent of earlier design choices. No student has rated these lists. The concept list leaves out 151 tools that O*NET files under two categories, among them Microsoft Outlook, SQL Server, MySQL and SolidWorks, so they cannot affect a ranking.
+Other limits: O*NET describes US work. Related occupations partly derive from tasks and knowledge, so the target is not independent of the inputs. The reserved occupations were training data for the rejected rounds, so the final round is not fully independent of earlier design choices. No student has rated these lists. The concept list leaves out 151 tools that O*NET files under two categories, among them Microsoft Outlook, SQL Server, MySQL and SolidWorks, so they cannot affect a ranking. The model reads "I know this" and "I want this" as the same input. The [CC-SK11 study](../sk11/README.md) tried to separate them and was rejected.
 
 ## Reproduce
 

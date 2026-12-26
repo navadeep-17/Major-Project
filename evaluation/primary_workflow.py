@@ -1,7 +1,7 @@
 """Follow one fictional student through the real API, offline, and check every join.
 
 Résumé, confirmed skills, ranking, evidence, explanation, skill comparison and learning plan.
-A forged quote and a provider outage must be rejected without changing the ranking.
+An invented skill and a provider outage must be rejected without changing the ranking.
 """
 
 import json
@@ -34,9 +34,10 @@ def provider(failure):
         if failure == "provider_503":
             return httpx.Response(503, json={"error": {"code": 503, "message": "discard-me"}})
         sent = json.loads(json.loads(request.content)["contents"][0]["parts"][0]["text"])
-        row = {k: v for k, v in sent["matches"][0].items() if k != "category"}
-        text = json.dumps({"claims": [row | dict(quote="discard-me", focus="interest")]})
-        content = {"role": "model", "parts": [{"text": text}]}
+        skill = sent["evidence"]["skills"][0]
+        text = f"You confirmed {skill['text']} and Discard-Me, listed for this career."
+        row = dict(topic="skills", text=text, evidence=[skill["id"]])
+        content = {"role": "model", "parts": [{"text": json.dumps({"sentences": [row]})}]}
         return httpx.Response(
             200, json={"candidates": [{"finishReason": "STOP", "content": content}]}
         )
@@ -94,13 +95,13 @@ def run(client):
     consent = dict(ask, adult_consent=True)
     refused = client.post("/recommendations/explain", json=dict(ask, adult_consent=False))
     assert refused.status_code == 403
-    for failure, status in (("quote", 502), ("provider_503", 503)):
+    for failure, status in (("source", 502), ("provider_503", 503)):
         with provider(failure):
             answer = client.post("/recommendations/explain", json=consent)
-        assert answer.status_code == status and "discard-me" not in answer.text
+        assert answer.status_code == status and "discard-me" not in answer.text.casefold()
         assert answer.json()["detail"]["diagnostic"] == failure
         assert ranked == post("/recommendations/skills", student)
-    print("Provider: no consent, forged quote and outage all refused, ranking unchanged")
+    print("Provider: no consent, invented skill and outage all refused, ranking unchanged")
 
     gaps = post(f"/careers/{code}/skill-gaps", base)
     assert not gaps["learning_need_ids"]

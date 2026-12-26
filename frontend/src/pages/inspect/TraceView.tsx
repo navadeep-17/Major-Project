@@ -23,6 +23,16 @@ const evidenceNotes: Record<string, string> = {
   direction: "Your interests, activities and goals",
 };
 
+interface LinkGroup {
+  relation: string;
+  count: number;
+  examples: string[];
+  score: number;
+  attention: number;
+}
+const isLinks = (v: unknown): v is LinkGroup[] =>
+  Array.isArray(v) && v.length > 0 && v.every((x) => x && Array.isArray(x.examples));
+
 const label = (key: string) => {
   const text = key.replace(/_/g, " ");
   return /^(gcn|gmf|mlp)$/i.test(text) ? text.toUpperCase() : text[0].toUpperCase() + text.slice(1);
@@ -88,6 +98,48 @@ export function TraceView({ trace }: { trace: Trace }) {
                     <td>{show((features as Record<string, number>)[key])}</td>
                     <td>{show((weights as Record<string, number>)[key])}</td>
                     <td>{show((evidence as Record<string, number>)[key])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Disclosure>
+      )}
+      {isLinks(trace.links) && (
+        <Disclosure
+          title="O*NET links the graph network read"
+          note={count(
+            trace.links.reduce((all, g) => all + g.count, 0),
+            "link",
+          )}
+        >
+          <p className="fine">
+            The network averages the links of each kind, then weighs the kinds by how well they fit
+            your profile. The server rebuilt these averages from the links before showing them.
+          </p>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="O*NET links">
+            <table className="numbers wide">
+              <thead>
+                <tr>
+                  <th scope="col">Kind of link</th>
+                  <th scope="col">Links</th>
+                  <th scope="col">Fit with you</th>
+                  <th scope="col">Attention</th>
+                  <th scope="col">For example</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trace.links.map((g) => (
+                  <tr key={g.relation}>
+                    <th scope="row">
+                      {g.relation === "MAPS_TO_DWA"
+                        ? "Has detailed task activity"
+                        : label(g.relation.toLowerCase())}
+                    </th>
+                    <td>{g.count}</td>
+                    <td>{show(g.score)}</td>
+                    <td>{show(g.attention)}</td>
+                    <td>{g.examples.map((name) => name.replace(/\.$/, "")).join("; ")}</td>
                   </tr>
                 ))}
               </tbody>

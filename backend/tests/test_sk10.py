@@ -178,3 +178,82 @@ def test_rejected_rounds_stay_on_the_record():
         rows = json.loads((DOC / folder / "results.json").read_bytes())
         assert not rows["adopted"]
         assert {k for k, v in rows["gates"].items() if not v} == failed
+
+
+def test_the_first_question_splits_belief_and_the_second_adds_something_new():
+    from backend.app.services.ranking.questions import informative
+
+    scores = torch.zeros(4)
+    observed = torch.tensor(
+        [[1, 1, 1, 1], [1, 1, 0, 0], [1, 1, 0, 0], [1, 0, 1, 0], [0, 0, 0, 1]]
+    ).float()
+    free = torch.ones(5, dtype=torch.bool)
+    # Everyone lists 0, so it teaches nothing. 2 repeats 1, so 3 comes next.
+    assert informative(scores, observed, free, 2) == [1, 3]
+    free[1] = False
+    assert informative(scores, observed, free, 1) == [2]
+    assert informative(scores, observed, free * 0 > 0, 3) == []
+    # A leading career makes a question about the others less useful.
+    assert informative(torch.tensor([0, 0, 9.0, 9.0]), observed, free, 1)[0] in (3, 4)
+
+
+def test_questions_never_repeat_an_answer_of_any_kind():
+    from backend.app.schemas.profiles import StudentProfile
+    from backend.app.services.ranking.skills import follow_up
+
+    names = ["Writing", "Speaking", "Python", "Plan work.", "Design things."]
+    kinds = ["Skill", "Skill", "Software", "DWA", "DWA"]
+    nodes = [
+        # As in the served mapping, an activity has no element_id.
+        dict(name=n, kind=k, uid=f"DWA:{i}")
+        if k == "DWA"
+        else dict(name=n, kind=k, uid=f"u{i}", element_id=f"e{i}")
+        for i, (n, k) in enumerate(zip(names, kinds, strict=True))
+    ]
+    model = SimpleNamespace(observed=torch.ones(5, 6) * torch.tensor([1, 1, 1, 1, 1, 0]))
+    student = StudentProfile(
+        skills=[
+            dict(name="Writing", possession="has_skill"),
+            dict(name="speaking", possession="does_not_have_skill"),
+            dict(name="Python", possession="unknown"),
+        ]
+    )
+    found, choices = {0: ("skills", "Writing")}, {("activity", 3): "Plan work."}
+    asked = follow_up(student, model, nodes, torch.zeros(6), found, choices)
+    assert [(q.kind, q.name, q.key) for q in asked] == [("activity", "Design things.", "DWA:4")]
+
+
+def test_shown_links_must_rebuild_the_stored_neighbourhood():
+    from backend.app.services.ranking import ModelUnavailable
+    from backend.app.services.ranking.inspection import neighbours
+    from ml.sk10.model import Ranker, means
+
+    # Kinds and element ids decide the relation, as in the served mapping.
+    nodes = [
+        dict(name="Reading", kind="Skill", element_id="2.A.1.a"),
+        dict(name="Planning", kind="Skill", element_id="2.B.5.a"),
+        dict(name="Python", kind="Software", element_id="s"),
+        dict(name="Biology", kind="Knowledge"),
+    ]
+    triples = torch.tensor([[0, 2, 0], [0, 3, 1], [0, 5, 2], [1, 5, 2], [1, 6, 3]])
+    entity = torch.randn(6, 32)
+    typed, present = means(entity, triples, 2)
+    strength = torch.tensor([0.4, 0.5, 1, 1, 0.8])
+    kind = torch.tensor([0, 0, 1, 2])
+    links = triples[:, [0, 2]].T
+    model = Ranker(entity, torch.randn(8, 32), typed, present, links, strength, kind).eval()
+    trace = {}
+    model(torch.tensor([[0]]), torch.tensor([[-1]]), trace)
+    rows = neighbours(model, trace, nodes, 0)
+    assert [(r.relation, r.examples) for r in rows] == [
+        ("HAS_ESSENTIAL_SKILL", ["Reading"]),
+        ("HAS_TRANSFERABLE_SKILL", ["Planning"]),
+        ("USES_SOFTWARE", ["Python"]),
+    ]
+    assert sum(r.attention for r in rows) == pytest.approx(1)
+    assert torch.tensor([r.score for r in rows]).softmax(0).tolist() == pytest.approx(
+        [r.attention for r in rows]
+    )
+    model.typed[0, 2] += 0.01
+    with pytest.raises(ModelUnavailable):
+        neighbours(model, trace, nodes, 0)

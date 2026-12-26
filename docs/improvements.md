@@ -56,11 +56,12 @@ An independent review of the project at [0715278](https://github.com/navadeep-17
 
 - **Problem.** Matches lost their citations, and explanations needed a paid or keyed provider.
 - **Root cause.** Exact facts were looked up by approximate search over passages that mix up to six facts.
-- **Correction.** Ranked matches join their exact source row. Search compares single statements. Sentences are composed locally. Gemini may only choose the order. An education level is called the most common only when no withheld level could be larger.
+- **Correction.** Ranked matches join their exact source row. Search compares single statements. Sentences are composed locally. Gemini could only choose the order. An education level is called the most common only when no withheld level could be larger.
 - **Code.** `explanations.py`, `career_tasks.py`, `retrieval.py`, `gemini.py`.
 - **Architecture.** Ranking, explanation and provider are separate. Every claim is rechecked against its source before it is returned.
 - **Evidence.** Lost matches 243 of 1,752 → 0. On 150 held-out careers, recall@4 rose from .799 to .997 for software, .520 to 1.000 for knowledge and .767 to .963 for tasks. 4,823 claims audited against the O*NET archive without a failure.
 - **Limits.** Clearer text has not been shown to help students decide.
+- **Later change.** Choosing the order added almost nothing. Gemini now writes a short summary from the same evidence, and [each sentence is checked](primary_methodology.md#text-written-by-gemini) before it is shown.
 
 ## 4. Skill comparison and learning plans (findings 6, 8)
 

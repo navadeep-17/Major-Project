@@ -246,3 +246,22 @@ def test_source_zero_false_and_suppression_are_not_unknown(tmp_path, records):
         assert row["n"] == 0 and row["standard_error"] == 0.0
         assert row["recommend_suppress"] is True and row["not_relevant"] is False
         assert row["value"] == 3.0  # API retains observation even when UI withholds it.
+
+
+def test_a_family_narrows_the_list_and_every_family_stays_counted(client):
+    everything = client.get("/careers").json()
+    assert everything["family"] is None
+    assert [(f["code"], f["count"]) for f in everything["families"]] == [
+        ("11", 1),
+        ("19", 1),
+        ("27", 1),
+        ("29", 1),
+    ]
+    arts = client.get("/careers?family=27").json()
+    assert [row["occupation_id"] for row in arts["items"]] == ["27-0000.00"]
+    assert arts["total"] == 1 and arts["families"] == everything["families"]
+    # The search decides which families are worth offering.
+    found = client.get("/careers?q=alpha art&family=19").json()
+    assert found["total"] == 1 and [f["code"] for f in found["families"]] == ["19", "27"]
+    assert client.get("/careers?family=99").json()["items"] == []
+    assert client.get("/careers?family=art").status_code == 422
