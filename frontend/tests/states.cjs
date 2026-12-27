@@ -92,11 +92,37 @@ run(async (browser) => {
     "Instructing",
   ])
     await addSkill(page, skill);
-  await findMatches(page);
-  const first = page.locator(".match-list > li").first();
-  const read = await first.locator(".match-row > .sr-only").innerText();
-  const said = Number(/Uses (\d+) of your skills/.exec(read)[1]);
-  assert(said > (await first.locator(".tracks [data-on]").count()), read);
+  // Local training can change which career comes first. Check each career against
+  // its own source rows, including careers with no directly shared skill.
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (r) => r.request().method() === "POST" && r.url().endsWith("/recommendations/skills"),
+    ),
+    findMatches(page),
+  ]);
+  assert.equal(response.status(), 200);
+  const { suggestions } = await response.json();
+  const rows = page.locator(".match-list > li");
+  assert.equal(await rows.count(), suggestions.length);
+  let overflow = false;
+  for (const { occupation, reasons } of suggestions) {
+    const code = occupation.occupation_id;
+    const row = page.locator(`.match-list > li[data-code="${code}"]`);
+    const skills = [...new Set(
+      reasons.filter((r) => r.input_field === "skills").map((r) => r.input_text),
+    )];
+    const expected = skills.length
+      ? `Uses ${skills.length} of your skills: ${skills.join(", ")}`
+      : "No direct link to your listed skills";
+    const label = row.locator(".match-row > .sr-only");
+    await label.waitFor({ state: "attached" });
+    const actual = await label.textContent();
+    assert.equal(actual, expected, `${code}: expected "${expected}", saw "${actual}"`);
+    const dots = await row.locator(".tracks [data-on]").count();
+    assert(dots <= skills.length, `${code}: extra skill dots`);
+    if (skills.length > dots) overflow = true;
+  }
+  assert(overflow, "The profile must include shared skills beyond the eight drawn lines");
 
   // Filters outlast a look at one career, and the next ranking starts without them.
   const family = page.getByLabel("Career family");

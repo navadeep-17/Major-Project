@@ -7,7 +7,7 @@ export interface Concept {
   description: string | null;
   match: string;
   /** False for a tool that counts in comparisons and plans but can't change the matches. */
-  used_in_ranking: boolean;
+  used_in_ranking: boolean | null;
 }
 export interface ContextOption {
   key: string;

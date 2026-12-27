@@ -77,6 +77,9 @@ export function SkillReview({
             {chosen?.description && <p className="quiet">{chosen.description}</p>}
           </>
         )}
+        {chosen?.used_in_ranking === null && (
+          <p className="quiet">We couldn’t check whether this skill affects your matches.</p>
+        )}
         {chosen?.used_in_ranking === false && <p className="quiet">{unrankedNote}</p>}
         {existing && (
           <p className="conflict">

@@ -37,7 +37,7 @@ def minimal_profile():
 def test_health_without_ai_or_databases(client):
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "milestone": "foundation"}
+    assert response.json() == {"status": "ok"}
     # Check startup in a fresh interpreter, not modules imported by pytest collection.
     subprocess.run(
         [
@@ -84,6 +84,7 @@ def test_only_implemented_routes_registered(client):
         "/account/feedback",
         "/account/feedback/withdraw",
         "/health",
+        "/ready",
         "/profiles/validate",
         "/resumes/review",
         "/careers",
@@ -462,3 +463,49 @@ def test_inspection_origin(client):
 @pytest.mark.parametrize("method", ["preview", "graph", "guidance", "learned"])
 def test_retired_methods_are_not_registered(client, method):
     assert client.post(f"/recommendations/{method}", json={}).status_code == 404
+
+
+def test_readiness_distinguishes_ranking_and_optional_assets(client, monkeypatch):
+    from types import SimpleNamespace
+
+    from backend.app.repositories.catalogue import CatalogueUnavailable
+    from backend.app.services import embeddings, retrieval
+    from backend.app.services.ranking import ModelUnavailable, inference
+
+    def missing():
+        raise CatalogueUnavailable("catalogue_missing")
+
+    repo = client.app.state.catalogue
+    monkeypatch.setattr(repo, "snapshot", missing)
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert not any(response.json().values())
+    assert response.headers["cache-control"] == "no-store"
+
+    snapshot = SimpleNamespace(generation="fixture")
+    monkeypatch.setattr(repo, "snapshot", lambda: snapshot)
+
+    def unavailable(generation):
+        assert generation == snapshot.generation
+        raise ModelUnavailable
+
+    def no_encoder():
+        raise embeddings.EmbeddingsUnavailable
+
+    monkeypatch.setattr(inference, "bundle", unavailable)
+    monkeypatch.setattr(embeddings, "local_encoder", no_encoder)
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json()["catalogue"] and not response.json()["model"]
+    monkeypatch.setattr(inference, "bundle", lambda generation: object())
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {
+        "catalogue": True,
+        "model": True,
+        "evidence_index": False,
+        "encoder": False,
+    }
+    monkeypatch.setattr(retrieval, "open_index", lambda snap, path: object())
+    monkeypatch.setattr(embeddings, "local_encoder", object)
+    assert all(client.get("/ready").json().values())

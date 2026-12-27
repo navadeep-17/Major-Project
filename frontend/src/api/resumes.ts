@@ -13,7 +13,7 @@ export type Candidate = {
   element_id: string;
   name: string;
   description: string | null;
-  used_in_ranking: boolean;
+  used_in_ranking: boolean | null;
 };
 export interface Row {
   field: Section | "skills";

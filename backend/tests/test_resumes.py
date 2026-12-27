@@ -426,7 +426,7 @@ def test_unranked_tools_are_marked_like_typed_ones(monkeypatch):
 
     monkeypatch.setattr(concept_review, "bundle", missing)
     flag(mappings, snapshot)
-    assert all(c.used_in_ranking for m in mappings for c in m.candidates)
+    assert all(c.used_in_ranking is None for m in mappings for c in m.candidates)
 
     monkeypatch.setattr(concept_review, "identifier", lambda node: node["name"])
     nodes = {"nodes": [{"kind": "Software", "name": "Python"}]}
