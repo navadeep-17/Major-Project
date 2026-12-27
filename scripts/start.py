@@ -136,7 +136,8 @@ def run(services):
                             waiting.remove(port)
             if not waiting and not announced:
                 print(
-                    f"Career Compass ready at http://{HOST}:5173/. Ctrl+C stops all services.",
+                    f"Servers listening. Open http://{HOST}:5173/. "
+                    f"Check local assets at http://{HOST}:8000/ready. Ctrl+C stops both.",
                     flush=True,
                 )
                 announced = True

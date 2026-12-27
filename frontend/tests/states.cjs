@@ -94,8 +94,20 @@ run(async (browser) => {
     await addSkill(page, skill);
   await findMatches(page);
   const first = page.locator(".match-list > li").first();
-  const read = await first.locator(".match-row > .sr-only").innerText();
-  const said = Number(/Uses (\d+) of your skills/.exec(read)[1]);
+  const label = first.locator(".match-row > .sr-only");
+  const pattern = /^Uses (\d+) of your skills:/;
+  try {
+    await label.filter({ hasText: pattern }).waitFor({ state: "attached", timeout: 5000 });
+  } catch (error) {
+    const actual = await label.allTextContents();
+    throw new Error(`Expected a skill count on the first match, saw ${JSON.stringify(actual)}`, {
+      cause: error,
+    });
+  }
+  const read = await label.textContent();
+  const match = pattern.exec(read);
+  assert(match, `Unexpected skill label: ${JSON.stringify(read)}`);
+  const said = Number(match[1]);
   assert(said > (await first.locator(".tracks [data-on]").count()), read);
 
   // Filters outlast a look at one career, and the next ranking starts without them.

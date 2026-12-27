@@ -21,6 +21,12 @@ Nothing is stored without an account and consent. Refreshing the page clears uns
 
 A session ends after 30 minutes without typing or pointer use. Answers that came from the account are then hidden until the same student signs in again. If a session ends while the student is working, the answers stay on screen. Signing out, deleting the account or turning saving off clears every open tab.
 
+## Local diagnostics
+
+Use `GET /health` for liveness and `GET /ready` for catalogue, ranking model,
+encoder and evidence index checks. Résumé suggestions show unknown ranking
+eligibility when the model cannot be checked. See the [setup guide](../README.md#check-the-installation).
+
 ## Not implemented
 
 - The ranker reads "I know this" and "I want this" alike. [CC-SK11](history.md#cc-sk11) tried to separate them and was not adopted.

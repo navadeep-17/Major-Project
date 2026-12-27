@@ -70,7 +70,17 @@ More detail is in [Data and model files](docs/data.md#model).
 ### Optional features
 
 - **Search inside career evidence:** run `python -m scripts.build_evidence`. It can take up to 10 minutes.
-- **Gemini summary:** copy `.env.example` to `.env`, fill in `LLM_MODEL` and `LLM_API_KEY`, and start with `python -m scripts.start --gemini`. Google may charge for its use.
+- **Gemini summary:** first run `python -m scripts.fetch_encoder` and `python -m scripts.build_evidence` if you skipped either step. Gemini requires both. Then copy `.env.example` to `.env`, fill in `LLM_MODEL` and `LLM_API_KEY`, and start with `python -m scripts.start --gemini`. Google may charge for its use.
+
+### Check the installation
+
+With the servers running, open [local readiness](http://127.0.0.1:8000/ready).
+The first check may take a moment to load local files. Ranking requires both
+`catalogue` and `model` to be true. Otherwise the response is HTTP 503.
+If the catalogue is unavailable, its dependent checks are skipped and shown as false.
+`encoder` and `evidence_index` are optional for ranking and required for
+evidence search and Gemini. This check does not contact Google or verify credentials.
+Local cited explanations work without Gemini. `/health` only checks server liveness.
 
 ### If something goes wrong
 

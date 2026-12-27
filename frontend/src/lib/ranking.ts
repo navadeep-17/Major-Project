@@ -1,6 +1,6 @@
 import type { StudentSkill } from "../api/types";
 
-type Found = { element_id: string; used_in_ranking: boolean };
+type Found = { element_id: string; used_in_ranking: boolean | null };
 
 // O*NET ids of tools the ranker doesn't have, as the server names them. Nothing about the student.
 const unranked = new Set<string>();

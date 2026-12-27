@@ -52,6 +52,10 @@ class Review(Schema):
 
 
 def flag(mappings, snapshot):
+    # Unknown until the current catalogue and model have been checked together.
+    for mapping in mappings:
+        for candidate in mapping.candidates:
+            candidate.used_in_ranking = None
     try:
         from backend.app.services.concept_review import mark_unranked
     except ImportError:
