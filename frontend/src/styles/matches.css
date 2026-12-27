@@ -406,7 +406,15 @@ mark {
   padding: var(--s1) var(--s4) var(--s1) var(--s3);
   cursor: pointer;
 }
-.ask:hover {
+.ask:has(:disabled),
+.ask input:disabled {
+  cursor: not-allowed;
+}
+.ask:has(:disabled) {
+  color: var(--slate);
+  border-style: dashed;
+}
+.ask:has(:enabled):hover {
   border-color: var(--ink);
 }
 .ask:has(:checked) {

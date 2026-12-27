@@ -4,6 +4,7 @@ import type { StudentProfile } from "../../api/types";
 import { Marker } from "../../components/Marker";
 import { unusedInRanking } from "../../lib/ranking";
 import { count, listNames, nameKey, shortName } from "../../lib/text";
+import { MAX_CONTEXTS, MAX_SKILLS } from "../../state/draft";
 import { useStore } from "../../state/store";
 
 const headings = {
@@ -90,7 +91,12 @@ export function StrengthNotice({ data, ranked }: { data: Matches; ranked: Studen
 /** Asked because the answers would separate the careers now in front. Each starts as a dashed
  *  ring, "you haven't said", and only a tick fills it. */
 function Questions({ questions }: { questions: Question[] }) {
-  const { answer } = useStore();
+  const { answer, draft } = useStore();
+  const [rejected, setRejected] = useState(false);
+  const capacity = {
+    skill: MAX_SKILLS - draft.skills.length,
+    activity: MAX_CONTEXTS - draft.contexts.length,
+  };
   const [ticked, setTicked] = useState<string[]>([]);
   const groups = [
     ["skill", "Have you used or practised any of these?"],
@@ -98,7 +104,7 @@ function Questions({ questions }: { questions: Question[] }) {
   ] as const;
   function update() {
     const chosen = questions.filter((q) => ticked.includes(q.key));
-    answer(
+    const accepted = answer(
       chosen
         .filter((q) => q.kind === "skill")
         .map((q) => ({
@@ -112,6 +118,10 @@ function Questions({ questions }: { questions: Question[] }) {
         .filter((q) => q.kind === "activity")
         .map((q) => ({ role: "activity", key: q.key, name: q.name, confirmed: true })),
     );
+    if (!accepted) {
+      setRejected(true);
+      return;
+    }
     // This button is about to go, so the keyboard moves to the page it refreshes.
     document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
   }
@@ -120,9 +130,20 @@ function Questions({ questions }: { questions: Question[] }) {
       {groups.map(([kind, title]) => {
         const some = questions.filter((q) => q.kind === kind);
         if (!some.length) return null;
+        const remaining = capacity[kind] - some.filter((q) => ticked.includes(q.key)).length;
+        const group = kind === "skill" ? "skills" : "study, interests and goals";
         return (
           <fieldset key={kind}>
             <legend>{title}</legend>
+            {capacity[kind] < some.length && (
+              <p className="fine" role="status">
+                {capacity[kind] === 0
+                  ? <>No room for more {group}. <a href="#profile">Edit your profile</a> to free a place.</>
+                  : remaining > 0
+                    ? `You can select ${remaining} more here.`
+                    : "Limit reached. Untick an answer to choose another."}
+              </p>
+            )}
             <div className="chips">
               {some.map((q) => {
                 const on = ticked.includes(q.key);
@@ -131,9 +152,11 @@ function Questions({ questions }: { questions: Question[] }) {
                     <input
                       type="checkbox"
                       checked={on}
-                      onChange={() =>
-                        setTicked((now) => (on ? now.filter((k) => k !== q.key) : [...now, q.key]))
-                      }
+                      disabled={!on && remaining <= 0}
+                      onChange={() => {
+                        setRejected(false);
+                        setTicked((now) => (on ? now.filter((k) => k !== q.key) : [...now, q.key]));
+                      }}
                     />
                     <Marker status={on ? "has_skill" : "unknown"} />
                     {shortName(q.name).replace(/\.$/, "")}
@@ -144,6 +167,9 @@ function Questions({ questions }: { questions: Question[] }) {
           </fieldset>
         );
       })}
+      {rejected && (
+        <p role="alert">Nothing was added. Untick an answer or make room in your profile.</p>
+      )}
       <div className="row">
         <button
           type="button"

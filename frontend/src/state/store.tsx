@@ -81,7 +81,7 @@ interface Store {
   stale: boolean;
   explore: () => Promise<void>;
   /** Add confirmed answers and refresh the matches they were asked about, in one step. */
-  answer: (skills: StudentSkill[], contexts: ContextChoice[]) => void;
+  answer: (skills: StudentSkill[], contexts: ContextChoice[]) => boolean;
   retry: () => void;
   picked: string[];
   togglePick: (code: string) => void;
@@ -237,16 +237,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     answer: (skills, contexts) => {
       const kept = draft.skills.filter((s) => !skills.some((n) => findSkill([s], n)));
-      const next = withLines({
-        ...draft,
-        skills: skills
-          .reduce<SkillEntry[]>((all, s) => [...all, { ...s, id: nextId([...draft.skills, ...all]) }], kept)
-          .slice(0, MAX_SKILLS),
-        contexts: [...draft.contexts, ...contexts].slice(0, MAX_CONTEXTS),
-      });
+      // Commit the whole update or none of it. Never rank a truncated answer set.
+      const combined = [...draft.contexts, ...contexts];
+      if (kept.length + skills.length > MAX_SKILLS || combined.length > MAX_CONTEXTS)
+        return false;
+      for (const skill of skills) {
+        kept.push({ ...skill, id: nextId([...draft.skills, ...kept]) });
+      }
+      const next = withLines({ ...draft, skills: kept, contexts: combined });
       const answers = toProfile(next);
       commit(next);
       void rank(rankingKey(answers), forRanking(answers));
+      return true;
     },
     retry: () => {
       if (exploration) void rank(exploration.key, exploration.profile);

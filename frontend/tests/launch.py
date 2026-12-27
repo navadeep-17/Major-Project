@@ -61,6 +61,9 @@ def main():
                 raise SystemExit("The application stopped while starting.")
             with urlopen(f"http://127.0.0.1:{WEB}/", timeout=30) as page:
                 assert b'id="root"' in page.read()
+            with urlopen(f"http://127.0.0.1:{API}/ready", timeout=90) as response:
+                checks = json.load(response)
+                assert checks["catalogue"] and checks["model"] and checks["context_graph"], checks
             skill = {"name": "Writing", "possession": "has_skill"}
             result = post("/recommendations/skills", {"skills": [skill]})
             assert len(result["suggestions"]) == 8, "Expected eight careers"

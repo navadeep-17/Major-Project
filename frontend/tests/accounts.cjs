@@ -94,6 +94,65 @@ run(async (browser) => {
   await page.locator("[name=goals]").fill("run a farm");
   assert.equal(await page.getByText("Saved to your account.").count(), 0);
   await save("Save my profile");
+  // Exercise real form limits without modifying the saved account. Only the profile
+  // size and the offered questions are fixtures. The server still ranks both requests.
+  const limits = await context.newPage();
+  await limits.route("**/account/dashboard", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    while (data.profile.skills.length < 49) {
+      data.profile.skills.push({
+        name: "Note " + data.profile.skills.length, possession: "unknown",
+        proficiency: "unknown", source: "self_reported",
+      });
+    }
+    data.profile.contexts = Array.from({ length: 15 }, (_, i) => ({
+      role: "subject", key: "fixture-" + i, name: "Topic " + i, confirmed: true,
+    }));
+    await route.fulfill({ response, json: data });
+  });
+  const requests = [];
+  await limits.route("**/recommendations/skills", async (route) => {
+    requests.push(route.request().postDataJSON());
+    const response = await route.fetch();
+    const data = await response.json();
+    data.profile_strength.questions = [
+      { kind: "skill", key: "2.A.1.d", name: "Speaking" },
+      { kind: "skill", key: "2.A.1.e", name: "Mathematics" },
+      { kind: "activity", key: "fixture-a", name: "Activity A" },
+      { kind: "activity", key: "fixture-b", name: "Activity B" },
+    ];
+    await route.fulfill({ response, json: data });
+  });
+  await limits.goto(url("#dashboard"));
+  await limits.getByRole("button", { name: "View and edit profile" }).click();
+  await findMatches(limits);
+  const boxes = limits.locator(".questions input");
+  assert.equal(await boxes.count(), 4);
+  const [skillA, skillB, activityA, activityB] = await boxes.all();
+  await skillA.check();
+  assert(await skillB.isDisabled());
+  assert(await activityA.isEnabled());
+  await skillA.uncheck();
+  await skillB.check();
+  await activityA.check();
+  assert(await activityB.isDisabled());
+  assert(await skillB.isEnabled());
+  await limits.locator(".questions button").click();
+  await limits.getByText("No room for more skills.", { exact: false }).waitFor();
+  assert.equal(await limits.locator(".questions input:disabled").count(), 4);
+  assert(await limits.locator(".questions button").isDisabled());
+  assert.equal(requests.length, 2);
+  const [before, after] = requests;
+  assert.equal(after.skills.length, 50);
+  assert.equal(after.contexts.length, 16);
+  assert.deepEqual(after.skills.slice(0, 49), before.skills);
+  assert.deepEqual(after.contexts.slice(0, 15), before.contexts);
+  assert.equal(after.skills.at(-1).name, "Mathematics");
+  assert.equal(after.contexts.at(-1).key, "fixture-a");
+  await limits.close();
+  console.log("follow-up limits and mixed answers preserved");
+
   await findMatches(page);
   await save("Save this match");
   await save("Bookmark career");

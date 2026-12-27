@@ -75,8 +75,10 @@ More detail is in [Data and model files](docs/data.md#model).
 ### Check the installation
 
 With the servers running, open [local readiness](http://127.0.0.1:8000/ready).
-The first check may take a moment to load local files. Ranking requires both
-`catalogue` and `model` to be true. Otherwise the response is HTTP 503.
+The first check may take a moment to load local files. Ranking requires
+`catalogue`, `model` and `context_graph` to be true. Otherwise the response is HTTP 503.
+Every match uses the context graph for career preparation details, even with no
+optional profile information. If it is missing, repeat the model restore step above.
 If the catalogue is unavailable, its dependent checks are skipped and shown as false.
 `encoder` and `evidence_index` are optional for ranking and required for
 evidence search and Gemini. This check does not contact Google or verify credentials.
