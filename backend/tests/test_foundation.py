@@ -469,7 +469,7 @@ def test_readiness_distinguishes_ranking_and_optional_assets(client, monkeypatch
     from types import SimpleNamespace
 
     from backend.app.repositories.catalogue import CatalogueUnavailable
-    from backend.app.services import embeddings, retrieval
+    from backend.app.services import context_graph, embeddings, retrieval
     from backend.app.services.ranking import ModelUnavailable, inference
 
     def missing():
@@ -492,6 +492,7 @@ def test_readiness_distinguishes_ranking_and_optional_assets(client, monkeypatch
     def no_encoder():
         raise embeddings.EmbeddingsUnavailable
 
+    monkeypatch.setattr(context_graph, "graph", dict)
     monkeypatch.setattr(inference, "bundle", unavailable)
     monkeypatch.setattr(embeddings, "local_encoder", no_encoder)
     response = client.get("/ready")
@@ -503,9 +504,42 @@ def test_readiness_distinguishes_ranking_and_optional_assets(client, monkeypatch
     assert response.json() == {
         "catalogue": True,
         "model": True,
+        "context_graph": True,
         "evidence_index": False,
         "encoder": False,
     }
     monkeypatch.setattr(retrieval, "open_index", lambda snap, path: object())
     monkeypatch.setattr(embeddings, "local_encoder", object)
     assert all(client.get("/ready").json().values())
+
+
+@pytest.mark.parametrize("corrupt", [False, True], ids=["missing", "corrupt"])
+def test_ranking_needs_context_graph(client, monkeypatch, tmp_path, corrupt):
+    import gzip
+    from types import SimpleNamespace
+
+    from backend.app.services import context_graph, embeddings, retrieval
+    from backend.app.services.ranking import inference
+
+    snapshot = SimpleNamespace(generation=context_graph.GEN)
+    monkeypatch.setattr(client.app.state.catalogue, "snapshot", lambda: snapshot)
+    monkeypatch.setattr(inference, "bundle", lambda generation: object())
+    monkeypatch.setattr(retrieval, "open_index", lambda snap, path: object())
+    monkeypatch.setattr(embeddings, "local_encoder", object)
+    path = tmp_path / "context.json.gz"
+    monkeypatch.setattr(context_graph, "FILE", path)
+    if corrupt:
+        path.write_bytes(gzip.compress(b"{}"))
+    try:
+        response = client.get("/ready")
+        assert response.status_code == 503
+        assert response.json() == {
+            "catalogue": True,
+            "model": True,
+            "context_graph": False,
+            "evidence_index": True,
+            "encoder": True,
+        }
+        assert client.get("/health").status_code == 200
+    finally:
+        path.unlink(missing_ok=True)

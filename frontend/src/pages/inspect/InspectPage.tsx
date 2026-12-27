@@ -32,9 +32,10 @@ export function InspectPage({ code }: { code?: string }) {
               it lists a skill, and more again when few other careers list it.
             </li>
             <li>
-              <strong>Subjects, interests and goals you add can change the order.</strong> They
-              never rule a career out. Today the model treats “I know this” and “I want this” alike.
-              Explanations and plans keep them apart.
+              <strong>Confirmed subjects, interests and goals can change the order.</strong> They
+              never rule a career out. The same topic gets the same score whether you say “I know
+              this” or “I want to learn this”. Explanations reflect your choice. Learning plans use
+              your reported skills, selected objectives and preferences.
             </li>
             <li>
               <strong>A trained model adds patterns from similar careers.</strong> This can suggest a

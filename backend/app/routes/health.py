@@ -18,6 +18,7 @@ class HealthResponse(BaseModel):
 class Readiness(BaseModel):
     catalogue: bool = False
     model: bool = False
+    context_graph: bool = False
     evidence_index: bool = False
     encoder: bool = False
 
@@ -29,7 +30,7 @@ def health() -> HealthResponse:
 
 @router.get("/ready", responses={503: {"model": Readiness}})
 def readiness(request: Request, response: Response) -> Readiness:
-    """Ranking needs the catalogue and model. Evidence search is optional."""
+    """Ranking needs the catalogue, context graph and model. Evidence search is optional."""
     response.headers["Cache-Control"] = "no-store"
     state = request.app.state
     checks = Readiness()
@@ -48,9 +49,17 @@ def readiness(request: Request, response: Response) -> Readiness:
     except (ImportError, ModelUnavailable):
         response.status_code = 503
 
+    from backend.app.services import context_graph
     from backend.app.services.embeddings import EmbeddingsUnavailable, local_encoder
     from backend.app.services.evidence_corpus import EvidenceUnavailable
     from backend.app.services.retrieval import open_index
+
+    # Every ranked career reads preparation data, even without student context.
+    try:
+        context_graph.graph()
+        checks.context_graph = True
+    except (OSError, ValueError):
+        response.status_code = 503
 
     try:
         open_index(snapshot, state.chroma_path)

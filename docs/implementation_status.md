@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated 26 December 2026. Academic sign-off is pending.
+Updated 27 December 2026. Academic sign-off is pending.
 
 | Area | State |
 |---|---|
@@ -14,7 +14,7 @@ Updated 26 December 2026. Academic sign-off is pending.
 | Learning plan | 62 reviewed resources plus practice steps from the career's own tasks |
 | Accounts | Optional. Consent before storage, then save, progress, removal and deletion |
 | Restore | `restore_model` rebuilds the ranker from public data on a Mac with Apple Silicon. Elsewhere, `--pack` installs a copy and `--local` trains one |
-| Follow-up questions | A thin profile is offered up to four questions that best separate its leading careers. Ticking one refreshes the matches in place. [Measured](evaluation.md#follow-up-questions) on simulated students only |
+| Follow-up questions | A thin profile is offered up to four questions that best separate its leading careers. Students can confirm answers up to 50 skills and 16 context entries. When one group fills up, the other stays available. [Measured](evaluation.md#follow-up-questions) on simulated students only |
 | Checks | GitHub runs the tests on Windows and Linux for every push |
 
 Nothing is stored without an account and consent. Refreshing the page clears unsaved work.
@@ -24,7 +24,7 @@ A session ends after 30 minutes without typing or pointer use. Answers that came
 ## Local diagnostics
 
 Use `GET /health` for liveness and `GET /ready` for catalogue, ranking model,
-encoder and evidence index checks. Résumé suggestions show unknown ranking
+required context graph, encoder and evidence index checks. Résumé suggestions show unknown ranking
 eligibility when the model cannot be checked. See the [setup guide](../README.md#check-the-installation).
 
 ## Not implemented
